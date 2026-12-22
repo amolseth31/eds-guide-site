@@ -1,0 +1,31 @@
+.steps ol {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+}
+
+.steps li {
+  counter-increment: step;
+  position: relative;
+  margin-bottom: 20px;
+  padding: 4px 0 4px 56px;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--link-color);
+  color: #fff;
+  font-weight: 700;
+  line-height: 38px;
+  text-align: center;
+}
+
+.steps li > :first-child { margin-top: 0; }
+.steps li p { margin: 6px 0 0; }

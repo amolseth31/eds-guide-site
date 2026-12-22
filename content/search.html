@@ -1,0 +1,17 @@
+<body><header></header><main><div><h1>Search in EDS with da.live</h1><p>Search runs in the browser. EDS builds a lightweight JSON index whenever pages are published, and a block fetches and filters it.</p></div><div><h2>How it works</h2><ul><li>Spreadsheet-based index storage is not used with da.live. EDS serves the index directly as JSON, by default at <code>/query-index.json</code>.</li><li>Publishing or unpublishing a document updates the index entry for that path.</li><li>You can define several indexes, for example a global one and <code>/blog/query-index.json</code>, to keep payloads small.</li></ul></div><div><h2>Step 1: configure the index</h2><p>Put <code>helix-query.yaml</code> in the repository root. This project includes one.</p><pre><code>version: 1
+indices:
+  site:
+    include:
+      - /**
+    exclude:
+      - /nav
+      - /footer
+      - /fragments/**
+    target: /query-index.json
+    properties:
+      title:
+        select: head &gt; meta[property=&quot;og:title&quot;]
+        value: attribute(el, &quot;content&quot;)
+      description:
+        select: head &gt; meta[name=&quot;description&quot;]
+        value: attribute(el, &quot;content&quot;)</code></pre><p>If you manage configuration through the Configuration Service instead, upload the definition to <code>https://admin.hlx.page/config/&lt;org&gt;/sites/&lt;site&gt;/content/query.yaml</code>.</p></div><div><h2>Step 2: verify</h2><ul><li>Locally: <code>aem up --print-index</code> shows the extracted properties.</li><li>One page: <code>https://admin.hlx.page/index/&lt;org&gt;/&lt;site&gt;/&lt;branch&gt;/&lt;path&gt;</code>.</li><li>Published feed: <code>https://main--example-site--example-org.aem.live/query-index.json</code> returns <code>total</code>, <code>offset</code>, <code>limit</code> and <code>data</code>.</li><li>After changing index rules, republish the affected pages or use the Bulk Operations app.</li></ul></div><div><h2>Step 3: the search block</h2><p>This project ships a <code>search</code> block in <code>blocks/search/</code>. Add it to any page; an optional link in the block points to another index. Try it on the <a href="/">home page</a>.</p><div class="callout tip"><div><div>Fetch the index on the first keystroke, not on page load, so the initial page stays fast. For sites over roughly 500 to 1,000 pages, page through <code>?offset=&amp;limit=500</code> or split indexes by language.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Search in EDS with da.live: Query Index and a Search Block</div></div><div><div>description</div><div>Configure the query index, verify its output and add a client-side search block.</div></div><div><div>tags</div><div>eds, search, query index</div></div></div></div></main><footer></footer></body>

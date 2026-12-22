@@ -1,0 +1,23 @@
+.search .search-box input {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: var(--body-font-size-s);
+  border: 2px solid var(--dark-color);
+  border-radius: 8px;
+}
+
+.search .search-results-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.search .search-results-list li a {
+  display: block;
+  padding: 16px 0;
+  border-bottom: 1px solid #ddd;
+  color: var(--text-color);
+}
+
+.search .search-results-list h3 { margin: 0 0 4px; color: var(--link-color); }
+.search .search-results-list p { margin: 0; }

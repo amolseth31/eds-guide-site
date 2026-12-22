@@ -1,0 +1,15 @@
+.accordion details {
+  border: 1px solid #d5d5d5;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background: var(--background-color);
+}
+
+.accordion summary {
+  padding: 16px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.accordion .accordion-item-body { padding: 0 20px 16px; }
+.accordion .accordion-item-body > :first-child { margin-top: 0; }

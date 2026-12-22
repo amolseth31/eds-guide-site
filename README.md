@@ -1,0 +1,28 @@
+# eds-guide-site
+
+A content-rich Edge Delivery Services (EDS) site authored in da.live. It explains: own-repo setup with Bring Your Own Git, building a site, search, languages, metadata, stale-page cleanup, Content Fragments, assets, admin tools and an FAQ.
+
+All names are placeholders: `example-org`, `example-site`, `www.example.com`.
+
+## What is in here
+- `blocks/` – `hero`, `cards`, `columns`, `header`, `footer`, `fragment`, plus new `search`, `accordion`, `steps`, `callout`
+- `scripts/scripts.js` – adds Section Metadata handling (`style` value becomes a section class)
+- `styles/styles.css` – adds `highlight` and `hero` section styles
+- `helix-query.yaml` – query index for the search block
+- `content/` – 13 page sources in da.live HTML format (home, 9 guides, FAQ, nav, footer)
+- `tools/gen_content.py` – regenerates `content/` · `tools/push-to-da.mjs` – uploads it to da.live
+
+## Setup
+1. Create your own repo, copy these files in without `.git`, then `npm install` and `npm run lint`.
+2. Push, and connect the repo to your site (see `content/starter-code.html`, or the Bring Your Own Git steps in the starter README).
+3. Check `https://main--example-site--example-org.aem.page/scripts/aem.js` loads.
+
+## Create the pages in da.live
+Two options:
+- **By hand:** in da.live create each document with the same name as the file in `content/` (`index`, `nav`, `footer`, `starter-code`, ...), open it in the editor, and paste the content from the matching file.
+- **By script:** `DA_TOKEN=<your-auth-token> node tools/push-to-da.mjs <org> <site>` uploads every file to `https://admin.da.live/source/<org>/<site>/<name>.html`. Add `--preview` (and `ADMIN_TOKEN=<your-auth-token>`) to preview them too.
+
+Then preview and publish with the Sidekick. After publishing, `/query-index.json` fills and the home-page search works.
+
+## Checks done
+`npm run lint` passes. Pages were rendered locally with the blocks (no console errors). Not tested: upload to a real da.live org, or a real Edge Delivery deployment.

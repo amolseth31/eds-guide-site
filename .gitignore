@@ -1,0 +1,12 @@
+.hlx/*
+coverage/*
+logs/*
+node_modules/*
+
+.DS_Store
+*.bak
+.idea
+
+# Ensure these files are tracked
+!CLAUDE.md
+!AGENTS.md
