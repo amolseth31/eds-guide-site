@@ -1,6 +1,8 @@
 """Generates da.live-ready page sources into ../content. Run: python3 tools/gen_content.py"""
 import os, html
 OUT = os.path.join(os.path.dirname(__file__), '..', 'content')
+import shutil
+shutil.rmtree(OUT, ignore_errors=True)
 BASE = 'https://main--example-site--example-org.aem.page'
 
 def blk(name, rows):
@@ -8,9 +10,10 @@ def blk(name, rows):
     body = ''.join('<div>' + ''.join(f'<div>{c}</div>' for c in r) + '</div>' for r in rows)
     return f'<div class="{name}">{body}</div>'
 
-def meta(title, desc, tags=''):
+def meta(title, desc, tags='', extra=None):
     rows = [['title', title], ['description', desc]]
     if tags: rows.append(['tags', tags])
+    for k, v in (extra or {}).items(): rows.append([k, v])
     return blk('metadata', rows)
 
 def code(s): return f'<pre><code>{html.escape(s)}</code></pre>'
@@ -23,11 +26,56 @@ def sec(*parts, style=None):
     if style: s += blk('section-metadata', [['style', style]])
     return f'<div>{s}</div>'
 
+GUIDES = {
+    # slug: (category, order, medium url or None)
+    'setup': ('Setup', 1, 'https://medium.com/@seth.amol0992/how-to-set-up-an-aem-edge-delivery-services-site-with-cloud-manager-github-enterprise-and-da-live-9b54f727bb4c'),
+    'starter-code': ('Setup', 2, None),
+    'build-your-site': ('Authoring', 3, 'https://medium.com/@seth.amol0992/building-an-aem-edge-delivery-site-in-da-live-step-by-step-81242bf4879f'),
+    'metadata': ('Authoring', 4, 'https://medium.com/@seth.amol0992/metadata-without-a-dialog-a-step-guide-to-site-and-page-metadata-in-eds-dc5a7ea663a6'),
+    'assets': ('Content', 5, 'https://medium.com/@seth.amol0992/configure-aem-assets-as-a-cloud-service-for-authoring-in-aem-edge-delivery-da-live-9df913e1eb0e'),
+    'content-fragments': ('Content', 6, 'https://medium.com/@seth.amol0992/use-content-fragments-in-da-live-via-cloud-manager-a-step-by-step-guide-b0aac148789b'),
+    'search': ('Search', 7, 'https://medium.com/@seth.amol0992/implement-search-in-eds-aem-edge-delivery-da-live-a-step-by-step-guide-3efb2c2d2c27'),
+    'locales': ('Languages', 8, 'https://medium.com/@seth.amol0992/rolling-out-pages-to-multiple-languages-and-locales-in-da-live-aem-edge-delivery-52566f6663b9'),
+    'translate-site': ('Languages', 9, 'https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286'),
+    'stale-pages': ('Tools', 10, None),
+    'stale-page-check-utility': ('Tools', 11, 'https://medium.com/@seth.amol0992/build-a-stale-page-check-utility-for-aem-edge-delivery-in-da-live-b8a7669b195e'),
+    'admin-tools': ('Tools', 12, 'https://medium.com/@seth.amol0992/aem-edge-delivery-admin-tools-a-step-by-step-guide-to-tools-aem-live-32c7f3626a54'),
+}
+TITLES = {
+    'metadata': 'Metadata Without a Dialog: A Step Guide to Site and Page Metadata in EDS',
+    'assets': 'Configure AEM Assets as a Cloud Service for Authoring in AEM Edge Delivery (da.live)',
+    'content-fragments': 'Use Content Fragments in da.live via Cloud Manager: A Step-by-Step Guide',
+    'search': 'Implement Search in EDS (AEM Edge Delivery, da.live): A Step-by-Step Guide',
+    'admin-tools': 'AEM Edge Delivery Admin Tools: A Step-by-Step Guide to tools.aem.live',
+    'build-your-site': 'Building an AEM Edge Delivery Site in da.live, Step by Step',
+    'translate-site': 'Translating an AEM Edge Delivery Site into Multiple Languages and Fixing the Links',
+    'stale-pages': 'AEM Edge Delivery: Find and Unpublish Pages Deleted Without Unpublishing',
+    'stale-page-check-utility': 'Build a Stale Page Check Utility for AEM Edge Delivery in da.live',
+    'locales': 'Rolling Out Pages to Multiple Languages and Locales in da.live (AEM Edge Delivery)',
+    'setup': 'How to Set Up an AEM Edge Delivery Services (EDS) Site with Cloud Manager, GitHub and da.live',
+}
+SUMMARY_ONLY = {'metadata', 'assets', 'content-fragments', 'search', 'locales', 'admin-tools', 'setup'}
+
 def page(slug, title, desc, tags, *sections):
-    doc = '<body><header></header><main>' + ''.join(sections) + sec(meta(title, desc, tags)) + '</main><footer></footer></body>'
+    extra = None
+    sections = list(sections)
+    title = TITLES.get(slug, title)
+    if slug in GUIDES:
+        cat, order, medium = GUIDES[slug]
+        extra = {'template': 'guide', 'category': cat, 'order': str(order), 'image': f'/images/thumbs/{slug}.jpg'}
+        if medium:
+            if slug in SUMMARY_ONLY:
+                msg = f'This page is a summary. Read the full step-by-step article, with all screenshots, on <a href="{medium}">Medium</a>.'
+            else:
+                msg = f'Also published on <a href="{medium}">Medium</a>.'
+            sections.append(sec(note(msg, 'tip')))
+    doc = '<body><header></header><main>' + ''.join(sections) + sec(meta(title, desc, tags, extra)) + '</main><footer></footer></body>'
     path = os.path.join(OUT, slug + '.html')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w').write(doc)
+
+def imported(slug):
+    return open(os.path.join(os.path.dirname(__file__), '..', 'content-src', slug + '.body.html')).read()
 
 def card(title, text, link):
     return [f'<p><strong>{title}</strong></p><p>{text}</p><p><a href="{link}">Read the guide</a></p>']
@@ -41,7 +89,7 @@ page('index', 'Edge Delivery Services with da.live: The Practical Guides',
         card('Own your code', 'Start from a ready-made code base in your own repo, connected with Bring Your Own Git.', '/starter-code'),
         card('Build your site', 'Pages, blocks, templates, navigation, JSON data, redirects and robots.txt.', '/build-your-site'),
         card('Search', 'Query index, verification and a client-side search block.', '/search'),
-        card('Languages', 'Language folders, translation, link fixing, switcher and hreflang.', '/languages'),
+        card('Languages', 'Language folders, translation, link fixing, switcher and hreflang.', '/translate-site'),
         card('Metadata', 'Page and site metadata without a dialog.', '/metadata'),
         card('Stale pages', 'Find and unpublish pages that were deleted without being unpublished.', '/stale-pages'),
         card('Content Fragments', 'Show AEM Content Fragments in an EDS block.', '/content-fragments'),
@@ -143,7 +191,7 @@ page('metadata', 'Metadata Without a Dialog: Site and Page Metadata in EDS',
      'How the Metadata block fills the page head, and how site-wide metadata applies defaults to many pages.', 'eds, metadata, seo',
      sec('<h1>Metadata without a dialog</h1><p>In da.live there is no metadata dialog. You add metadata as a block in the document, and it fills the page <code>&lt;head&gt;</code>. Visitors never see the block.</p>'),
      sec('<h2>Page metadata</h2><p>Add a block named <code>Metadata</code> at the bottom of the page. Two columns: key on the left, value on the right.</p>',
-         blk('metadata', [['title', 'Home - Example Site'], ['description', 'One sentence that appears in search results.'], ['image', 'https://main--example-site--example-org.aem.live/media/social.jpg'], ['template', 'landing']]),
+         code('Metadata\ntitle        | Home - Example Site\ndescription  | One sentence that appears in search results.\nimage        | https://main--example-site--example-org.aem.live/media/social.jpg\ntemplate     | landing'),
          ul(['<code>title</code> and <code>description</code> feed the page head and search results.', '<code>image</code> is the social sharing image.', '<code>template</code> is optional and loads template-specific code or styles.'])),
      sec('<h2>Site-wide metadata</h2><p>A metadata sheet applies default values to many pages at once, matched by URL pattern such as <code>/**</code>. A value set on the page itself wins over the sheet.</p>', style='highlight'),
      sec('<h2>Section Metadata</h2><p>A <code>Section Metadata</code> block at the end of a section styles that section. The value becomes a CSS class.</p>', code('main .section.highlight {\n  background-color: var(--light-color);\n}')))
@@ -197,7 +245,7 @@ page('admin-tools', 'Admin Tools for Edge Delivery Services: Sidekick, Bulk Oper
         ['<p><strong>Sidekick</strong></p><p>Preview, publish and unpublish a single page from da.live.</p>'],
         ['<p><strong>Bulk Operations</strong></p><p>Preview, publish, unpublish or unpreview many pages. Also used to re-index after changing index rules.</p>'],
         ['<p><strong>Page Status</strong></p><p>The Bulk Page Status viewer on tools.aem.live shows the state of many pages.</p>'],
-        ['<p><strong>Traverse and Translate</strong></p><p>Crawl a folder for a URL list, then send it for translation. See <a href="/languages">languages</a>.</p>'],
+        ['<p><strong>Traverse and Translate</strong></p><p>Crawl a folder for a URL list, then send it for translation. See <a href="/translate-site">languages</a>.</p>'],
         ['<p><strong>Stale page check</strong></p><p>Finds pages deleted without unpublishing. See <a href="/stale-pages">stale pages</a>.</p>']])))
 
 # ---------------- FAQ ----------------
@@ -210,9 +258,94 @@ page('faq', 'EDS and da.live FAQ',
         ['Why is my page not in search?', '<p>Check <code>helix-query.yaml</code> includes and excludes, then republish the page. See <a href="/search">search</a>.</p>'],
         ['I deleted a page but it is still live.', '<p>Deleting does not unpublish. See <a href="/stale-pages">stale pages</a>.</p>']])))
 
-# ---------------- NAV + FOOTER ----------------
-nav = '<body><header></header><main><div><p>Edge Delivery Guides</p></div><div><ul>' + ''.join(
-    f'<li><a href="{u}">{t}</a></li>' for u, t in [('/starter-code', 'Starter code'), ('/build-your-site', 'Build'), ('/search', 'Search'), ('/languages', 'Languages'), ('/metadata', 'Metadata'), ('/stale-pages', 'Stale pages'), ('/admin-tools', 'Admin tools'), ('/faq', 'FAQ')]) + '</ul></div></main><footer></footer></body>'
+
+# ================= STAGE 2: imported guides, new pages, index, nav =================
+def body_section(slug): return '<div>' + imported(slug) + '</div>'
+
+page('build-your-site', 'Building an AEM Edge Delivery Site in da.live, Step by Step',
+     'Pages, blocks, block library, templates, navigation, JSON data, redirects, sitemap, headers and robots.txt.', 'eds, da.live, blocks, navigation, json',
+     body_section('build-your-site'))
+page('translate-site', 'Translating an AEM Edge Delivery Site into Multiple Languages and Fixing the Links',
+     'Language folders, the Traverse and Translate apps, link fixing, a language switcher, hreflang, sitemaps and redirects.', 'eds, translation, localization, hreflang',
+     body_section('translate-site'))
+page('stale-pages', 'AEM Edge Delivery: Find and Unpublish Pages Deleted Without Unpublishing',
+     'Why deleted pages stay live, how to find them and how to unpublish them safely.', 'eds, unpublish, stale pages, da.live',
+     body_section('stale-pages'))
+page('stale-page-check-utility', 'Build a Stale Page Check Utility for AEM Edge Delivery in da.live',
+     'Build a da.live app that compares the live index with da.live to find and unpublish stale pages.', 'eds, da.live app, unpublish, utility',
+     body_section('stale-page-check-utility'))
+
+page('locales', 'Rolling Out Pages to Multiple Languages and Locales in da.live (AEM Edge Delivery)',
+     'Roll pages out to several languages and locales in da.live.', 'eds, localization, locales, da.live',
+     sec('<p>This guide is about rolling pages out to several languages and locales in da.live. The step-by-step article is on Medium (link at the end of this page). For the translate-and-fix-links workflow, read <a href="/translate-site">Translating an Edge Delivery Site into Multiple Languages</a>.</p>'))
+
+page('setup', 'How to Set Up an AEM Edge Delivery Services (EDS) Site with Cloud Manager, GitHub and da.live',
+     'Create a repo, add it in Cloud Manager, link it with Bring Your Own Git, and author content in da.live.', 'eds, cloud manager, github, byo git, da.live',
+     sec('<p>This is the shape of the setup: code lives in your Git repository, Cloud Manager links the repository to your site, and content is authored in da.live. A push to <code>main</code> puts code live, and Publish puts content live.</p>',
+         blk('callout', [['<strong>Placeholders used here:</strong> org <code>example-org</code>, site <code>example-site</code>, <code>&lt;program-id&gt;</code>, <code>&lt;repository-id&gt;</code>, <code>&lt;your-auth-token&gt;</code>.']])),
+     sec('<h2>The setup in order</h2>', steps([
+        '<strong>Create a private repository</strong> with a <code>main</code> branch and put the site code in it. Start from the <a href="/starter-code">ready-made code base</a>.',
+        '<strong>Add the repository in Cloud Manager.</strong> On the Repositories page choose <em>Add Repository</em>, select <em>Private Repository</em>, and enter the repository URL, which must end in <code>.git</code>.',
+        '<strong>Validate ownership.</strong> For a github.com repository, install the Cloud Manager GitHub app on the repo, then click <em>Generate</em> in the dialog and create the secret file it asks for in the default branch. The file is named <code>.well-known/adobe/cloud-manager-challenge</code>. Click <em>Validate</em>. The secret is shown once.',
+        '<strong>Create the site in the config service</strong> with your da.live content source, so the site exists before you link the code.',
+        '<strong>Add the Edge Delivery site in Cloud Manager</strong> from the Edge Delivery tab. Site ownership verification is only needed later for custom domains and the CDN.',
+        '<strong>Link the code with Bring Your Own Git.</strong> Post the <code>byogit</code> code source to the config service, then in Cloud Manager use <em>More</em>, <em>Bring your own Git</em>, choose the repo and confirm to get a one-time secret. Save it as the <code>cm-byog</code> secret.',
+        '<strong>Sync the code.</strong> In Cloud Manager use <em>More</em>, <em>Sync code</em>, choose <code>main</code>. Then open <code>https://main--example-site--example-org.aem.page/scripts/aem.js</code>. It should load.',
+        '<strong>Create pages in da.live</strong>, preview them on <code>.aem.page</code> and publish to <code>.aem.live</code>.'])),
+     sec('<h2>Create the site config</h2>', code('curl -X PUT "https://admin.hlx.page/config/example-org/sites/example-site.json" \\\n  -H "content-type: application/json" \\\n  -H "x-auth-token: <your-auth-token>" \\\n  --data \'{"version":1,"code":{"owner":"example-org","repo":"example-site"},"content":{"source":{"url":"https://content.da.live/example-org/example-site/","type":"markup"}}}\''),
+         '<p>Adobe\'s config-service setup page shows this call. It uses a temporary code location that the next steps replace.</p>'),
+     sec('<h2>Link the code with Bring Your Own Git</h2>', code('curl -X POST "https://admin.hlx.page/config/example-org/sites/example-site/code.json" \\\n  -H "content-type: application/json" \\\n  -H "x-auth-token: <your-auth-token>" \\\n  --data \'{"source":{"url":"https://cm-repo.adobe.io/api","raw_url":"https://cm-repo.adobe.io/api/raw","owner":"<program-id>","repo":"<repository-id>","type":"byogit","secretId":"cm-byog"}}\''),
+         code('curl -X POST "https://admin.hlx.page/config/example-org/sites/example-site/secrets/cm-byog.json" \\\n  -H "content-type: application/json" \\\n  -H "x-auth-token: <your-auth-token>" \\\n  --data \'{"value":"<secret from cloud manager>"}\''),
+         blk('callout warning', [['The secret from Cloud Manager is shown once and must never be committed or shared. If you reconfigure the site, Cloud Manager creates a new one.']])),
+     sec('<h2>Common problems</h2>', faq([
+        ['The config call returns 404.', '<p>The site is not in the config service yet. Create it first, then link the code.</p>'],
+        ['Code Sync or the config service says the org does not exist.', '<p>The org is created when the AEM Code Sync app is installed on a repository, by the GitHub user who installs it.</p>'],
+        ['The live URL shows 404.', '<p>Nothing is published yet. Preview and publish a page, and publish <code>nav</code> and <code>footer</code> so the menu appears.</p>']])),
+     sec('<h2>What was not verified</h2><p>These steps follow Adobe\'s Cloud Manager and Bring Your Own Git documentation. The author\'s own run used a github.com repository. The article on Medium covers the GitHub Enterprise route.</p>', style='highlight'),
+     sec('<h2>Sources</h2>', ul(['<a href="https://www.aem.live/developer/byo-git">Bring Your Own Git</a>', '<a href="https://aem.live/docs/config-service-setup">Setting up the configuration service</a>', '<a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/managing-code/byo-github">Add a private GitHub Cloud repository in Cloud Manager</a>', '<a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/using-cloud-manager/edge-delivery-sites/config-edge-delivery-site-with-byog">Configure an Edge Delivery site to use an external Git repository</a>'])))
+
+# starter-code: tabs for the copy command
+page('starter-code', "Start an EDS Site from a Ready-Made Code Base, Without Syncing to Adobe's Repo",
+     'Create your own repo, copy a ready-made code base into it and connect it with Bring Your Own Git.', 'eds, byo git, starter, repository',
+     sec('<p>Use your own repository and a ready-made code base. Nothing in your repo points back to a template repo, so there is nothing to sync or upgrade from outside.</p>'),
+     sec('<h2>The flow</h2>', steps([
+        '<strong>Create your own empty repository</strong> on your Git provider, with a <code>main</code> branch.',
+        '<strong>Get the starter code base.</strong> Clone it with <code>--depth 1</code> into a scratch folder, or download the ZIP.',
+        '<strong>Copy the files without the <code>.git</code> folder</strong> into your repo, run <code>npm install</code> and <code>npm run lint</code>, then commit and push.',
+        '<strong>Connect the repo</strong> as described in <a href="/setup">the setup guide</a>: validate it in Cloud Manager and link it with Bring Your Own Git.',
+        '<strong>Check that nothing links to the starter:</strong> <code>git remote -v</code> shows only your remote.'])),
+     sec('<h2>Copy without history</h2>', code('git clone --depth 1 https://github.com/example-org/eds-starter.git starter-download'),
+         blk('tabs', [['Mac / Linux', code('rsync -a --exclude .git starter-download/ my-site/')], ['Windows', code('robocopy starter-download my-site /E /XD .git')]]),
+         code('cd my-site\nnpm install\nnpm run lint\ngit add -A\ngit commit -m "Import starter code"\ngit push origin main')),
+     sec('<h2>Not verified</h2><p>These steps follow the Bring Your Own Git documentation and were not run end to end for this page.</p>', style='highlight'))
+
+# ---- index + guides pages ----
+page('index', 'Edge Delivery Services with da.live: The Practical Guides',
+     'Step-by-step guides for building an AEM Edge Delivery Services site authored in da.live.', 'eds, da.live, guides',
+     sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Practical, step-by-step guides: set up, build, search, localise and clean up an EDS site authored in da.live.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p>', style='hero'),
+     sec('<h2>Latest guides</h2>', blk('blog-list', [['limit', '6'], ['filters', 'no']]), '<p><a href="/guides">See all guides</a></p>'),
+     sec('<h2>A learning path</h2>', steps([
+        '<strong>Own your code.</strong> Start from the <a href="/starter-code">ready-made code base</a> in your own repository.',
+        '<strong>Connect and set up.</strong> Link the repo and da.live in the <a href="/setup">setup guide</a>.',
+        '<strong>Build the site.</strong> Pages, blocks, templates and navigation in <a href="/build-your-site">build your site</a>.',
+        '<strong>Add features.</strong> <a href="/search">Search</a>, <a href="/translate-site">languages</a>, <a href="/metadata">metadata</a>, Content Fragments and Assets.',
+        '<strong>Keep it clean.</strong> Use the <a href="/admin-tools">admin tools</a> and the <a href="/stale-page-check-utility">stale page check</a>.']), style='highlight'),
+     sec('<h2>How the pieces fit</h2>', ul([
+        '<strong>Authors</strong> write pages in da.live. The page path is the URL.',
+        '<strong>Developers</strong> own the code in a Git repository. There is no build step.',
+        '<strong>Preview</strong> is on <code>.aem.page</code> and live is on <code>.aem.live</code>. Check on preview first.'])))
+
+page('guides', 'All Guides', 'Every Edge Delivery Services guide, with search and filters.', 'eds, guides',
+     sec('<h1>All guides</h1><p>Filter by topic or search by keyword.</p>', blk('blog-list', [['limit', '100']])))
+
+# ---- nav + footer ----
+os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None
+nav = ('<body><header></header><main><div><p>Edge Delivery Guides</p></div><div><ul>'
+       '<li><a href="/guides">Guides</a><ul>'
+       '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/build-your-site">Build your site</a></li>'
+       '<li><a href="/metadata">Metadata</a></li><li><a href="/search">Search</a></li><li><a href="/translate-site">Translate</a></li>'
+       '<li><a href="/stale-page-check-utility">Stale page check</a></li><li><a href="/admin-tools">Admin tools</a></li></ul></li>'
+       '<li><a href="/faq">FAQ</a></li></ul></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)
-open(os.path.join(OUT, 'footer.html'), 'w').write('<body><header></header><main><div><p>Example guides for Edge Delivery Services authored in da.live. Placeholder names only.</p></div></main><footer></footer></body>')
+open(os.path.join(OUT, 'footer.html'), 'w').write('<body><header></header><main><div><p>Example guides for Edge Delivery Services authored in da.live. All names are placeholders.</p></div></main><footer></footer></body>')
 print(sorted(os.listdir(OUT)))

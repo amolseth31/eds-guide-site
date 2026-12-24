@@ -1,0 +1,37 @@
+main .section.toc-container { margin: 24px 0 0; }
+.toc-wrapper { max-width: 760px; margin: auto; padding: 0 24px; }
+
+.toc nav {
+  padding: 16px 20px;
+  border: 1px solid #dfe4f2;
+  border-radius: 12px;
+  background: #f6f8ff;
+}
+
+.toc .toc-title { margin: 0 0 8px; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+.toc ul { margin: 0; padding: 0; list-style: none; }
+.toc li { margin: 4px 0; font-size: 15px; line-height: 1.4; }
+.toc a.active { font-weight: 700; color: var(--link-hover-color); }
+
+@media (width >= 1300px) {
+  main .section.toc-container {
+    position: fixed;
+    top: 110px;
+    right: max(16px, calc((100vw - 1200px) / 2));
+    width: 250px;
+    margin: 0;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  main .section.toc-container.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .toc-wrapper { padding: 0; }
+}
+
+body.guide main .toc ul { padding-left: 0; }

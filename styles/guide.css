@@ -1,0 +1,45 @@
+/* guide template */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, #3b63fb, #7fb6ff);
+}
+
+body.guide main > .section:not(.article-header-container, .toc-container, .blog-list-container) > div {
+  max-width: 760px;
+}
+
+body.guide main > .section:not(.article-header-container) h2 {
+  margin-top: 1.6em;
+  padding-top: 0.4em;
+  border-top: 1px solid #e5e9f5;
+  font-size: var(--heading-font-size-l);
+}
+
+body.guide main > .section h3 {
+  margin-top: 1.4em;
+  font-size: var(--heading-font-size-m);
+}
+
+body.guide main ul,
+body.guide main ol {
+  padding-left: 1.4em;
+}
+
+body.guide main li {
+  margin: 6px 0;
+}
+
+body.guide main .section.blog-list-container {
+  background: var(--light-color);
+  padding: 24px 0 40px;
+  margin-bottom: 0;
+}
+
+body.guide main .section.blog-list-container > div {
+  max-width: 1200px;
+}

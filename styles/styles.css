@@ -330,12 +330,16 @@ main .section.highlight {
 }
 
 main .section.hero {
-  background: linear-gradient(135deg, #0f1b3d 0%, #1d3a8a 100%);
+  background:
+    radial-gradient(circle at 85% 20%, rgb(127 182 255 / 28%), transparent 40%),
+    linear-gradient(135deg, #0f1b3d 0%, #1d3a8a 100%);
   color: #fff;
 }
 
 main .section.hero h1 {
+  max-width: 800px;
   color: #fff;
+  font-size: var(--heading-font-size-xxl);
 }
 
 main .section.hero > div {
@@ -350,4 +354,48 @@ main .section.hero p a:any-link {
 
 main pre {
   overflow-x: auto;
+}
+
+p code,
+li code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #eef1fb;
+  font-size: 0.9em;
+}
+
+/* code blocks */
+.code-wrap { position: relative; margin: 16px 0; }
+.code-wrap pre { margin: 0; padding-top: 36px; background: #0f1b3d; color: #e6edff; border-radius: 10px; }
+.code-wrap pre code { color: inherit; background: none; }
+
+.code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 12px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.code-copy:hover { background: rgb(255 255 255 / 22%); }
+
+main .section.hero p {
+  max-width: 640px;
+  color: #d6e2ff;
+}
+
+main .section.hero a.button.primary {
+  background: #fff;
+  border-color: #fff;
+  color: #0f1b3d;
+}
+
+main .section.hero a.button.secondary {
+  border-color: #fff;
+  color: #fff;
 }

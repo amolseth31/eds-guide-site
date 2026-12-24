@@ -1,0 +1,16 @@
+.tabs { margin: 24px 0; border: 1px solid #dfe4f2; border-radius: 12px; overflow: hidden; }
+.tabs .tabs-list { display: flex; gap: 4px; padding: 8px 8px 0; background: #f6f8ff; border-bottom: 1px solid #dfe4f2; }
+
+.tabs .tabs-tab {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--dark-color);
+}
+
+.tabs .tabs-tab[aria-selected="true"] { background: #fff; color: var(--link-color); }
+.tabs .tabs-panel { padding: 8px 20px 16px; }
+.tabs .tabs-panel pre { margin-top: 8px; }

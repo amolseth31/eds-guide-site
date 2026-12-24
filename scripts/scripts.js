@@ -10,6 +10,7 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
+  getMetadata,
 } from './aem.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
@@ -165,6 +166,72 @@ function decorateSectionMetadata(main) {
 }
 
 /**
+ * Guide template: adds an article header, table of contents and related guides.
+ * @param {Element} main The main element
+ */
+function buildGuideChrome(main) {
+  if (getMetadata('template') !== 'guide' || main !== document.querySelector('main')) return;
+  const h1 = main.querySelector('h1');
+  if (h1) {
+    const section = h1.parentElement;
+    h1.remove();
+    if (section && section !== main && !section.children.length) section.remove();
+  }
+  const header = document.createElement('div');
+  header.append(buildBlock('article-header', [['']]));
+  const toc = document.createElement('div');
+  toc.append(buildBlock('toc', [['']]));
+  const related = document.createElement('div');
+  const title = document.createElement('h2');
+  title.textContent = 'More guides';
+  related.append(title, buildBlock('blog-list', [['related', 'yes'], ['limit', '3']]));
+  main.prepend(header, toc);
+  main.append(related);
+}
+
+/**
+ * Adds a copy button to every code block.
+ * @param {Element} main The main element
+ */
+function decorateCodeBlocks(main) {
+  main.querySelectorAll('pre').forEach((pre) => {
+    if (pre.parentElement.classList.contains('code-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    pre.replaceWith(wrap);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = 'Copied';
+      } catch (e) {
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    });
+    wrap.append(pre, btn);
+  });
+}
+
+/**
+ * Thin reading-progress bar for guide pages.
+ */
+function addReadingProgress() {
+  const bar = document.createElement('div');
+  bar.className = 'reading-progress';
+  document.body.append(bar);
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : '0';
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
+/**
  * Decorates the main element.
  * @param {Element} main The main element
  */
@@ -172,10 +239,12 @@ function decorateSectionMetadata(main) {
 export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
+  buildGuideChrome(main);
   decorateSections(main);
   decorateSectionMetadata(main);
   decorateBlocks(main);
   decorateButtons(main);
+  decorateCodeBlocks(main);
 }
 
 /**
@@ -185,6 +254,11 @@ export function decorateMain(main) {
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
   decorateTemplateAndTheme();
+  const isGuide = getMetadata('template') === 'guide';
+  if (isGuide) {
+    await loadCSS(`${window.hlx.codeBasePath}/styles/guide.css`);
+    addReadingProgress();
+  }
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);

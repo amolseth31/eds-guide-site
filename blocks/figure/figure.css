@@ -1,0 +1,33 @@
+.figure figure { margin: 24px 0; }
+
+.figure .figure-zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid #dfe4f2;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  cursor: zoom-in;
+  box-shadow: 0 6px 20px rgb(15 27 61 / 8%);
+}
+
+.figure img { display: block; width: 100%; height: auto; }
+
+.figure figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--dark-color);
+}
+
+.figure-dialog {
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.figure-dialog::backdrop { background: rgb(0 0 0 / 80%); }
+.figure-dialog img { max-width: 94vw; max-height: 94vh; border-radius: 8px; cursor: zoom-out; }

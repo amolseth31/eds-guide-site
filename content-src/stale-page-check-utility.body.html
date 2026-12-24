@@ -1,0 +1,1156 @@
+
+<h2>Overview</h2>
+<p>In an Edge Delivery Services (EDS) site, deleting a page in da.live does <strong>not</strong> remove it from the live site. A page exists in three places: the da.live source, the .aem.page preview and the .aem.live live copy. If only the source is deleted, the page stays public and keeps showing in search and indexes.</p>
+<p>This guide builds a small admin tool, <strong>Stale Page Check</strong>, that lives inside your own EDS repo at tools/stale-page-check/. It:</p>
+<ul>
+<li><p>reads the live site's full-index.json and lists every page the live site knows about;</p></li>
+<li><p>lists every document that exists in da.live (using the DA Admin API);</p></li>
+<li><p>shows the difference: pages that are live but have no source in da.live (stale pages);</p></li>
+<li><p>lets you tick the genuinely stale ones and unpublish them (preview and live) through the AEM Admin API;</p></li>
+<li><p>has a manual box for single paths, with an option to delete the da.live source too.</p></li>
+</ul>
+<p>All names in this guide are placeholders: org example-org, site/repo example-site, website https://www.example.com. Replace them with your own.</p>
+<div class="figure"><div><div><img alt="Stale Page Check, start screen" src="/images/stale-page-check-utility/image1.png"/></div><div>Stale Page Check, start screen</div></div></div>
+<h3>Prerequisites</h3>
+<ul>
+<li><p>An EDS project in GitHub with da.live as the authoring source, and permission to publish and unpublish.</p></li>
+<li><p>The live site publishes a query index at /full-index.json that lists every page (each row has a path). If yours uses another name, change the Live index URL field.</p></li>
+<li><p>Access to da.live, so the tool can read your session token through the DA App SDK.</p></li>
+</ul>
+<h3>How it decides what is stale</h3>
+<p>The tool compares two lists using a normalised path (leading slash, no trailing slash, no .html). A page in the live index with no matching document in da.live is reported as stale. Before showing results it runs sanity checks and warns if the live index is empty, da.live returned nothing, nothing matched, or more than half of the live pages look stale, because that usually means a wrong org, repo or index URL rather than real stale pages.</p>
+<h2>Step 1: Create the folder and the HTML</h2>
+<p>In the root of your repo create three files:</p>
+<pre><code>tools/
+  stale-page-check/
+    stale-page-check.html
+    stale-page-check.css
+    stale-page-check.js</code></pre>
+<p>Commit them to main and push; EDS serves them from /tools/stale-page-check/... on your code bus. Start with the HTML.</p>
+<p><strong>What matters in it</strong></p>
+<ul>
+<li><p>The &lt;script src="https://da.live/nx/utils/sdk.js" type="module"&gt; line loads the DA App SDK, which hands your page an authenticated da.live token. It only works when the page is opened through the da.live app URL (see Step 5).</p></li>
+<li><p>The ids (cfg-org, cfg-repo, cfg-branch, cfg-index, cfg-da-token, cfg-hlx-token, scan-btn, results-body, delete-btn, manual-paths, log, and so on) are used by the JavaScript. Do not rename them without changing the JS.</p></li>
+<li><p>Defaults are placeholders. Set your own org, repo and live index URL.</p></li>
+</ul>
+<p><strong>stale-page-check.html</strong></p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Stale Page Check&lt;/title&gt;
+    &lt;meta charset="utf-8" /&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
+    &lt;link rel="icon" href="data:," /&gt;
+    &lt;link rel="stylesheet" href="/tools/stale-page-check/stale-page-check.css" /&gt;
+    &lt;!-- DA App SDK: authenticated da.live token via postMessage.
+         Only works when opened through the da.live app URL. --&gt;
+    &lt;script src="https://da.live/nx/utils/sdk.js" type="module"&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;main&gt;
+      &lt;h1&gt;Stale Page Check&lt;/h1&gt;
+      &lt;p class="intro"&gt;
+        Finds pages that are live on the production site but no longer exist in da.live —
+        deleted, renamed, or otherwise missed during publishing. Review the list, select the
+        ones that are genuinely stale, then unpublish them.
+      &lt;/p&gt;
+      &lt;p class="sdk-note" id="sdk-note"&gt;
+        Checking for an authenticated da.live session…
+      &lt;/p&gt;
+      &lt;section class="config"&gt;
+        &lt;label&gt;
+          Org
+          &lt;input id="cfg-org" type="text" value="example-org" /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Repo
+          &lt;input id="cfg-repo" type="text" value="example-site" /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Branch
+          &lt;input id="cfg-branch" type="text" value="main" /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Live index URL
+          &lt;input id="cfg-index" type="text" value="https://www.example.com/full-index.json" /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          da.live auth token &lt;span class="hint"&gt;(optional fallback — auto-filled from your da.live session when opened via the da.live app URL)&lt;/span&gt;
+          &lt;input id="cfg-da-token" type="password" placeholder="auto-filled, or paste one manually" /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          admin.hlx.page auth token &lt;span class="hint"&gt;(optional — leave blank to try the logged-in session first)&lt;/span&gt;
+          &lt;input id="cfg-hlx-token" type="password" placeholder="paste X-Auth-Token, if needed" /&gt;
+        &lt;/label&gt;
+      &lt;/section&gt;
+      &lt;div class="actions"&gt;
+        &lt;button id="scan-btn" type="button"&gt;Scan for stale pages&lt;/button&gt;
+        &lt;span id="scan-status" class="status"&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;p id="scan-warning" class="scan-warning" hidden&gt;&lt;/p&gt;
+      &lt;section id="results-section" hidden&gt;
+        &lt;div class="results-header"&gt;
+          &lt;label class="select-all"&gt;
+            &lt;input id="select-all" type="checkbox" /&gt;
+            Select all
+          &lt;/label&gt;
+          &lt;span id="results-count"&gt;&lt;/span&gt;
+          &lt;button id="delete-btn" type="button" disabled&gt;Unpublish selected&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;table id="results-table"&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th&gt;&lt;/th&gt;
+              &lt;th&gt;Path&lt;/th&gt;
+              &lt;th&gt;Live URL&lt;/th&gt;
+              &lt;th&gt;Status&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody id="results-body"&gt;&lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/section&gt;
+      &lt;section id="manual-section"&gt;
+        &lt;h2&gt;Unpublish paths manually&lt;/h2&gt;
+        &lt;p class="manual-help"&gt;
+          Missed a page, or left it unchecked above? Paste one or more paths (or full live URLs),
+          separated by commas or new lines. Preview and live are both removed. The homepage
+          (&lt;code&gt;/&lt;/code&gt;) is not accepted.
+        &lt;/p&gt;
+        &lt;textarea id="manual-paths" rows="3" placeholder="/en/products/old-page, /en/news/2019/some-article"&gt;&lt;/textarea&gt;
+        &lt;label class="manual-option"&gt;
+          &lt;input id="manual-delete-da" type="checkbox" /&gt;
+          Also delete from da.live if it exists &lt;span class="hint"&gt;(removes the source document; needs the da.live token)&lt;/span&gt;
+        &lt;/label&gt;
+        &lt;div class="actions"&gt;
+          &lt;button id="manual-btn" type="button"&gt;Unpublish these paths&lt;/button&gt;
+          &lt;span id="manual-note" class="status"&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;table id="manual-table" hidden&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th&gt;Path&lt;/th&gt;
+              &lt;th&gt;Status&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody id="manual-body"&gt;&lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/section&gt;
+      &lt;section id="log-section"&gt;
+        &lt;h2&gt;Log&lt;/h2&gt;
+        &lt;pre id="log"&gt;&lt;/pre&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+    &lt;script src="/tools/stale-page-check/stale-page-check.js" type="module"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h2>Step 2: The CSS</h2>
+<p>Plain, dependency-free styling: a centred 960px column, a grey config panel in a two-column grid, status banners (.sdk-note grey/green/amber, .scan-warning red), a red destructive button, per-row status colours and a dark log panel.</p>
+<p><strong>stale-page-check.css</strong></p>
+<pre><code>body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 0 20px;
+  color: #1a1a1a;
+}
+h1 {
+  margin-bottom: 4px;
+}
+.intro {
+  color: #555;
+  max-width: 720px;
+}
+.sdk-note {
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #eee;
+  color: #555;
+  max-width: 720px;
+}
+.sdk-note.ok {
+  background: #e6f4ea;
+  color: #1a7d3a;
+}
+.sdk-note.warn {
+  background: #fdf2e3;
+  color: #a15c00;
+}
+.scan-warning {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: #fdecea;
+  color: #c0392b;
+  border: 1px solid #f5c6c0;
+  max-width: 720px;
+  margin: 0 0 20px;
+}
+.config {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 20px;
+  background: #f5f5f4;
+  padding: 16px;
+  border-radius: 6px;
+  margin: 20px 0;
+}
+.config label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: #444;
+  gap: 4px;
+}
+.config .hint {
+  font-weight: normal;
+  color: #888;
+  font-size: 12px;
+}
+.config input {
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background: #1a1a1a;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+#delete-btn {
+  background: #c0392b;
+}
+#delete-btn:disabled {
+  background: #999;
+}
+.status {
+  font-size: 13px;
+  color: #555;
+}
+.results-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.select-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+#results-count {
+  font-size: 13px;
+  color: #555;
+  flex: 1;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e5e5e5;
+}
+th {
+  background: #f5f5f4;
+  font-weight: 600;
+}
+.row-status {
+  font-size: 12px;
+  color: #555;
+}
+.row-status.ok {
+  color: #1a7d3a;
+}
+.row-status.fail {
+  color: #c0392b;
+}
+#log-section {
+  margin-top: 30px;
+}
+#log {
+  background: #1a1a1a;
+  color: #e5e5e5;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+#manual-section {
+  margin-top: 30px;
+}
+.manual-help {
+  font-size: 13px;
+  color: #555;
+  max-width: 720px;
+}
+#manual-paths {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  margin-bottom: 12px;
+  resize: vertical;
+}
+#manual-btn {
+  background: #c0392b;
+}
+#manual-btn:disabled {
+  background: #999;
+}
+.manual-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #444;
+  margin-bottom: 12px;
+}
+.manual-option .hint {
+  color: #888;
+  font-size: 12px;
+}</code></pre>
+<h2>Step 3: The JavaScript</h2>
+<p>The script is one ES module, stale-page-check.js, about 880 lines. Create the file and paste the parts below <strong>in order, one after another, into the same file</strong> (Parts 1 to 4). Each part is followed by a short note on what it does.</p>
+<h3>Part 1: setup, DA App SDK, path helpers, token helpers</h3>
+<pre><code>/**
+ * Stale Page Check
+ *
+ * Finds pages that are live on production but no longer exist in da.live —
+ * deleted, renamed, or missed during publishing — and lets an operator
+ * select and unpublish them.
+ *
+ * Only paths that are IN the live index and NOT in da.live are listed.
+ *
+ * Auth (da.live): uses the official DA App SDK (https://docs.da.live/developers/
+ * guides/developing-apps-and-plugins), which hands us an already-authenticated
+ * token via a postMessage handshake with da.live. This ONLY works when the
+ * page is opened through da.live's app URL:
+ *
+ *     https://da.live/app/{org}/{repo}/tools/stale-page-check
+ *
+ * Opened directly, the manual "da.live auth token" field is the fallback.
+ *
+ * Auth (admin.hlx.page): uses the logged-in browser session
+ * (credentials: "include"); the token field is optional.
+ *
+ * Safety: the scan REFUSES to show results if the da.live listing is empty,
+ * failed, or shares zero paths with the live index (which would mean the two
+ * path formats don't line up and every live page would look "stale").
+ */
+const DA_LIST_BASE = "https://admin.da.live/list";
+const DA_SOURCE_BASE = "https://admin.da.live/source";
+const LIST_CONCURRENCY = 6;
+// If more than this share of live pages is flagged stale, show a warning.
+const SUSPICIOUS_STALE_RATIO = 0.5;
+const state = {
+  stalePages: [], // [path]
+  sdkToken: null,
+  suspicious: false,
+  daKeys: null, // Set of da.live paths from the last scan (for the manual-unpublish warning)
+  daScope: "", // "org/repo" the daKeys belong to
+};
+const $ = (id) =&gt; document.getElementById(id);
+function log(msg) {
+  const el = $("log");
+  const time = new Date().toLocaleTimeString();
+  el.textContent += `[${time}] ${msg}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+// Never serve scan data from the browser cache: `cache: "no-store"` skips the
+// HTTP cache entirely, and the `_` query param makes each URL unique so no
+// intermediate cache can hand back an old copy either. (Neither adds request
+// headers, so no CORS preflight is triggered.)
+const NO_CACHE = { cache: "no-store" };
+function withCacheBuster(url) {
+  const u = new URL(url);
+  u.searchParams.set("_", Date.now());
+  return u.toString();
+}
+// ---------- Keep Live index URL in sync with Org/Repo/Branch ----------
+let lastAutoIndexUrl = null;
+function deriveIndexUrl(org, repo, branch) {
+  return `https://${branch}--${repo}--${org}.aem.live/full-index.json`;
+}
+function updateDefaultIndexUrl() {
+  const org = $("cfg-org").value.trim();
+  const repo = $("cfg-repo").value.trim();
+  const branch = $("cfg-branch").value.trim() || "main";
+  if (!org || !repo) return;
+  const derived = deriveIndexUrl(org, repo, branch);
+  const current = $("cfg-index").value.trim();
+  // Only auto-fill if the field is empty, or still holds whatever we last
+  // auto-generated ourselves — never clobber a URL typed in by hand.
+  if (!current || current === lastAutoIndexUrl) {
+    $("cfg-index").value = derived;
+    lastAutoIndexUrl = derived;
+    log(`Live index URL auto-set to ${derived} (based on org/repo/branch)`);
+  }
+}
+// ---------- DA App SDK: get an authenticated token + context ----------
+async function initDaSdk() {
+  const note = $("sdk-note");
+  try {
+    const mod = await import("https://da.live/nx/utils/sdk.js");
+    const DA_SDK = mod.default;
+    log(`DA SDK loaded. Running inside an iframe: ${window.self !== window.top}`);
+    // The SDK only resolves once da.live answers the postMessage handshake.
+    // Without a timeout the banner would sit on "Checking…" forever.
+    const { context, token } = await Promise.race([
+      DA_SDK,
+      sleep(8000).then(() =&gt; {
+        throw new Error(
+          "no answer from da.live within 8s — open this tool via da.live/app/{org}/{repo}/tools/stale-page-check (not the direct aem.page URL)",
+        );
+      }),
+    ]);
+    if (token) {
+      state.sdkToken = token;
+      $("cfg-da-token").value = token;
+      $("cfg-da-token").placeholder = "auto-filled from da.live session";
+      // The token is scoped to this org/repo, so lock the fields.
+      $("cfg-org").disabled = true;
+      $("cfg-repo").disabled = true;
+    }
+    if (context) {
+      if (context.org) $("cfg-org").value = context.org;
+      if (context.repo || context.site) $("cfg-repo").value = context.repo || context.site;
+    }
+    if (token) {
+      note.textContent = `✓ Authenticated via da.live for ${$("cfg-org").value}/${$("cfg-repo").value}. To check a different repo, open this tool via da.live/app/{org}/{other-repo}/tools/stale-page-check instead — the org/repo fields are locked because the token only works for the repo you opened this from.`;
+      note.className = "sdk-note ok";
+    } else {
+      note.textContent = "Opened outside da.live — no token received. Paste one manually below, or open this tool via da.live/app/{org}/{repo}/tools/stale-page-check instead.";
+      note.className = "sdk-note warn";
+    }
+  } catch (err) {
+    note.textContent = "Opened outside da.live (or SDK failed to load) — paste a da.live token manually below.";
+    note.className = "sdk-note warn";
+    log(`DA SDK not available: ${err.message}`);
+  }
+  updateDefaultIndexUrl();
+}
+// ---------- Path helpers ----------
+/**
+ * Bring any path (live index or da.live) to one canonical form:
+ *   - full URLs -&gt; pathname only; query/hash removed
+ *   - leading slash, no trailing slash
+ *   - .html / .md / .json extension removed
+ *   - /index -&gt; folder path  (/en/index.html -&gt; /en, /index.html -&gt; /)
+ */
+function normalizePath(p) {
+  if (!p) return "";
+  let path = String(p).trim();
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      path = new URL(path).pathname;
+    } catch (e) {
+      return "";
+    }
+  }
+  path = path.split(/[?#]/)[0];
+  try {
+    path = decodeURI(path);
+  } catch (e) {
+    /* keep as-is */
+  }
+  if (!path.startsWith("/")) path = `/${path}`;
+  path = path.replace(/\.(html|md|json)$/i, "");
+  path = path.replace(/\/index$/i, "/");
+  if (path.length &gt; 1) path = path.replace(/\/+$/, "");
+  return path || "/";
+}
+// Comparison key: EDS paths are case-insensitive in practice, so compare lowercase.
+const pathKey = (p) =&gt; p.toLowerCase();
+/**
+ * Live-index paths are normalized EXACTLY like the original version of this
+ * tool (no lowercasing, no decoding, no query stripping) so the number of
+ * live pages is counted the same way as before. The richer normalization
+ * above is only used to build the lookup key for matching against da.live.
+ */
+function normalizeLivePath(p) {
+  if (!p) return "";
+  let path = String(p).trim();
+  if (!path.startsWith("/")) path = `/${path}`;
+  path = path.replace(/\.(html|md|json)$/i, "");
+  path = path.replace(/\/index$/i, "/");
+  if (path.length &gt; 1) path = path.replace(/\/$/, "");
+  return path;
+}
+const matchKey = (livePath) =&gt; pathKey(normalizePath(livePath));
+/**
+ * da.live list entries come back as /{org}/{repo}/some/path. Make them
+ * relative to the repo root so they line up with the live index paths.
+ */
+function toRelativePath(entryPath, org, repo) {
+  const prefix = `/${org}/${repo}`.toLowerCase();
+  let p = entryPath || "";
+  const lower = p.toLowerCase();
+  if (lower === prefix || lower.startsWith(`${prefix}/`)) {
+    p = p.slice(prefix.length);
+  }
+  return p || "/";
+}
+// ---------- da.live token helpers ----------
+/**
+ * Accepts whatever the operator pastes and returns just the bearer token:
+ *   - the raw JWT
+ *   - "Bearer &lt;jwt&gt;"
+ *   - the whole JSON blob from da.live's localStorage (we pull out tokenValue)
+ */
+function extractDaToken(raw) {
+  let value = (raw || "").trim();
+  if (!value) return "";
+  if (value.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed &amp;&amp; parsed.tokenValue) value = parsed.tokenValue;
+    } catch (e) {
+      /* not JSON — fall through */
+    }
+  }
+  return value.replace(/^Bearer\s+/i, "").replace(/^"|"$/g, "").trim();
+}</code></pre>
+<p><strong>What Part 1 does:</strong> defines the constants and shared state, a log() that writes to the on-page log, cache-busting helpers (scan data is never served from cache), initDaSdk() which waits up to 8 seconds for da.live to hand over the token, locks the org and repo fields to the opened repo, and sets the green or amber banner, and the path helpers that bring live paths and da.live paths to the same form so they can be compared.</p>
+<h3>Part 2: token expiry, live index, da.live listing, diff, unpublish call</h3>
+<pre><code>/** Returns the token's expiry as a Date, or null if it can't be read. */
+function getTokenExpiry(token) {
+  try {
+    const payload = JSON.parse(
+      atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+    );
+    const exp = Number(payload.created_at) + Number(payload.expires_in);
+    return Number.isFinite(exp) ? new Date(exp) : null;
+  } catch (e) {
+    return null;
+  }
+}
+function onDaTokenInput() {
+  const field = $("cfg-da-token");
+  const token = extractDaToken(field.value);
+  if (token !== field.value.trim()) field.value = token; // collapsed JSON/Bearer paste
+  const expiry = token ? getTokenExpiry(token) : null;
+  if (expiry) {
+    if (expiry.getTime() &lt; Date.now()) {
+      log(`⚠ da.live token expired at ${expiry.toLocaleString()} — grab a fresh one.`);
+    } else {
+      log(`da.live token accepted — valid until ${expiry.toLocaleString()}`);
+    }
+  }
+}
+// ---------- Step 1: fetch the live index ----------
+// Returns Map&lt;live path (as in the index), lookup key used to match da.live&gt;
+function readSheet(json) {
+  if (json[":names"] &amp;&amp; Array.isArray(json[":names"]) &amp;&amp; json[":names"].length) {
+    return json[json[":names"][0]];
+  }
+  return json;
+}
+// Adds entries to the map; returns how many entries had a usable path.
+function addEntries(map, entries) {
+  let seen = 0;
+  entries.forEach((e) =&gt; {
+    const p = normalizeLivePath(e.path);
+    if (!p) return;
+    seen += 1;
+    if (!map.has(p)) map.set(p, matchKey(p));
+  });
+  return seen;
+}
+async function fetchLiveIndex(indexUrl) {
+  log(`Fetching live index: ${indexUrl}`);
+  const live = new Map();
+  // Try one big request first — some EDS index endpoints return everything.
+  const bigUrl = new URL(indexUrl);
+  bigUrl.searchParams.set("offset", 0);
+  bigUrl.searchParams.set("limit", 100000);
+  const firstResp = await fetch(withCacheBuster(bigUrl.toString()), NO_CACHE);
+  if (!firstResp.ok) {
+    throw new Error(`Failed to fetch live index: ${firstResp.status} ${firstResp.statusText}`);
+  }
+  const sheet = readSheet(await firstResp.json());
+  const entries = sheet.data || [];
+  const total = typeof sheet.total === "number" ? sheet.total : entries.length;
+  let rawSeen = addEntries(live, entries);
+  if (entries.length &gt;= total) {
+    log(`Live index: ${live.size} unique paths from ${rawSeen} entries (index reports ${total}) — single request`);
+    return live;
+  }
+  // Server capped the response — paginate the rest.
+  log(`Server capped the single request at ${entries.length} of ${total} — paginating the rest`);
+  const pageSize = sheet.limit || entries.length || 500;
+  let offset = entries.length;
+  while (offset &lt; total) {
+    const url = new URL(indexUrl);
+    url.searchParams.set("offset", offset);
+    url.searchParams.set("limit", pageSize);
+    const resp = await fetch(withCacheBuster(url.toString()), NO_CACHE);
+    if (!resp.ok) {
+      throw new Error(`Failed to fetch live index at offset ${offset}: ${resp.status} ${resp.statusText}`);
+    }
+    const pageEntries = readSheet(await resp.json()).data || [];
+    rawSeen += addEntries(live, pageEntries);
+    log(`  fetched ${offset}–${offset + pageEntries.length} of ${total}`);
+    if (pageEntries.length === 0) break;
+    offset += pageEntries.length;
+  }
+  log(`Live index: ${live.size} unique paths from ${rawSeen} entries (index reports ${total})`);
+  return live;
+}
+// ---------- Step 2: recursively list the da.live source tree ----------
+/**
+ * Lists ONE folder. Follows da.live's continuation token if the folder has
+ * more entries than fit in a single response, so big folders aren't silently
+ * truncated (which would make the missing pages look stale).
+ */
+async function listDaFolder(org, repo, path, daToken) {
+  const url = `${DA_LIST_BASE}/${org}/${repo}${path}`;
+  const all = [];
+  let token = null;
+  for (let page = 0; page &lt; 1000; page += 1) {
+    const headers = {};
+    if (daToken) headers.Authorization = `Bearer ${daToken}`;
+    if (token) headers["da-continuation-token"] = token;
+    const resp = await fetch(url, { headers, cache: "no-store" });
+    if (resp.status === 401 || resp.status === 403) {
+      throw new Error(
+        `da.live rejected the request for "${path || "/"}" (${resp.status}). Check the da.live auth token.`,
+      );
+    }
+    if (!resp.ok) {
+      throw new Error(`Failed to list DA path "${path || "/"}": ${resp.status} ${resp.statusText}`);
+    }
+    const json = await resp.json();
+    if (!Array.isArray(json)) {
+      throw new Error(`Unexpected da.live list response for "${path || "/"}" (expected an array)`);
+    }
+    all.push(...json);
+    const next = resp.headers.get("da-continuation-token");
+    if (!next || next === token) break;
+    token = next;
+  }
+  return all;
+}
+/**
+ * Walks the whole da.live tree with a small worker pool.
+ * Returns Set&lt;lowercased normalized path&gt; of every source file.
+ * ANY listing error aborts the whole scan — a partial listing must never be
+ * compared against the live index, or missing folders would look "stale".
+ */
+async function getAllDaPaths(org, repo, daToken) {
+  const keys = new Set();
+  const queue = [""]; // "" = repo root
+  const visited = new Set([""]);
+  let active = 0;
+  let failure = null;
+  let foldersListed = 0;
+  const worker = async () =&gt; {
+    while (!failure) {
+      const folder = queue.shift();
+      if (folder === undefined) {
+        if (active === 0) return; // nothing queued, nobody working -&gt; done
+        await sleep(25);
+        continue;
+      }
+      active += 1;
+      try {
+        const entries = await listDaFolder(org, repo, folder, daToken);
+        foldersListed += 1;
+        entries.forEach((entry) =&gt; {
+          const rel = toRelativePath(entry.path, org, repo);
+          if (!entry.ext) {
+            // folder
+            const folderKey = rel.replace(/\/+$/, "");
+            if (folderKey &amp;&amp; !visited.has(folderKey)) {
+              visited.add(folderKey);
+              queue.push(folderKey);
+            }
+          } else {
+            const p = normalizePath(rel);
+            if (p) keys.add(pathKey(p));
+          }
+        });
+      } catch (err) {
+        failure = err;
+      } finally {
+        active -= 1;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: LIST_CONCURRENCY }, worker));
+  if (failure) throw failure;
+  log(`da.live: listed ${foldersListed} folder(s)`);
+  return keys;
+}
+// ---------- Step 3: diff — pages live but NOT found in da.live ----------
+function diff(liveMap, daKeys) {
+  const stale = [];
+  liveMap.forEach((key, path) =&gt; {
+    if (!daKeys.has(key)) stale.push(path);
+  });
+  return stale.sort();
+}
+const sample = (iterable, n = 3) =&gt; [...iterable].slice(0, n).join("  |  ") || "(none)";
+// ---------- Step 4: unpublish selected paths ----------
+async function unpublishPath(org, repo, branch, path, hlxToken) {
+  const headers = {};
+  if (hlxToken) headers["X-Auth-Token"] = hlxToken;
+  const fetchOpts = {
+    method: "DELETE",
+    headers,
+    credentials: hlxToken ? "omit" : "include",
+  };
+  // Matches da.live's own delete flow: remove both preview and live.
+  const encoded = encodeURI(path);
+  const previewUrl = `https://admin.hlx.page/preview/${org}/${repo}/${branch}${encoded}`;
+  const liveUrl = `https://admin.hlx.page/live/${org}/${repo}/${branch}${encoded}`;
+  const [previewResp, liveResp] = await Promise.all([
+    fetch(previewUrl, fetchOpts),
+    fetch(liveUrl, fetchOpts),
+  ]);
+  // 404 = already gone, which is the outcome we want.
+  return {
+    previewOk: previewResp.ok || previewResp.status === 404,
+    liveOk: liveResp.ok || liveResp.status === 404,
+  };
+}</code></pre>
+<p><strong>What Part 2 does:</strong> reads the live index (one big request, then pagination if the server caps it), walks the whole da.live tree with six parallel workers and follows the continuation token, aborts if any folder listing fails (a partial listing would make healthy pages look stale), computes the difference, and defines unpublishPath(), the one function that actually changes anything: a DELETE on the preview and the live Admin API URLs, in parallel. A 404 counts as success because the page is already gone.</p>
+<h3>Part 3: scan, results table, bulk unpublish</h3>
+<pre><code>// ---------- UI wiring ----------
+function setWarning(message) {
+  const el = $("scan-warning");
+  if (message) {
+    el.textContent = message;
+    el.hidden = false;
+  } else {
+    el.textContent = "";
+    el.hidden = true;
+  }
+}
+function renderResults(stalePages, liveOrigin) {
+  const tbody = $("results-body");
+  tbody.innerHTML = "";
+  $("select-all").checked = false;
+  // Only pages that are live but missing from da.live ever reach this function.
+  stalePages.forEach((path) =&gt; {
+    const tr = document.createElement("tr");
+    tr.dataset.path = path;
+    const liveUrl = `${liveOrigin}${encodeURI(path)}`;
+    const tdCheck = document.createElement("td");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "row-check";
+    cb.addEventListener("change", updateDeleteButtonState);
+    tdCheck.appendChild(cb);
+    const tdPath = document.createElement("td");
+    tdPath.textContent = path;
+    const tdLive = document.createElement("td");
+    const a = document.createElement("a");
+    a.href = liveUrl;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = liveUrl;
+    tdLive.appendChild(a);
+    const tdStatus = document.createElement("td");
+    tdStatus.className = "row-status";
+    tdStatus.textContent = "not yet unpublished";
+    tr.append(tdCheck, tdPath, tdLive, tdStatus);
+    tbody.appendChild(tr);
+  });
+  $("results-count").textContent = `${stalePages.length} stale path(s) found`;
+  $("results-section").hidden = stalePages.length === 0;
+  updateDeleteButtonState();
+}
+function updateDeleteButtonState() {
+  const anyChecked = !!document.querySelector(".row-check:checked");
+  $("delete-btn").disabled = !anyChecked;
+}
+async function handleScan() {
+  const org = $("cfg-org").value.trim();
+  const repo = $("cfg-repo").value.trim();
+  const branch = $("cfg-branch").value.trim();
+  const indexUrl = $("cfg-index").value.trim();
+  $("scan-btn").disabled = true;
+  $("scan-status").textContent = "Scanning…";
+  $("log").textContent = "";
+  $("results-section").hidden = true;
+  $("results-body").innerHTML = "";
+  setWarning("");
+  state.stalePages = [];
+  state.suspicious = false;
+  log(`Scanning org=${org} repo=${repo} branch=${branch} against index=${indexUrl}`);
+  try {
+    const liveOrigin = new URL(indexUrl).origin;
+    const daToken = extractDaToken($("cfg-da-token").value);
+    const expiry = daToken ? getTokenExpiry(daToken) : null;
+    if (expiry &amp;&amp; expiry.getTime() &lt; Date.now()) {
+      throw new Error(`The da.live token expired at ${expiry.toLocaleString()}. Paste a fresh one.`);
+    }
+    log(`Listing da.live tree for ${org}/${repo}…`);
+    const [liveMap, daKeys] = await Promise.all([
+      fetchLiveIndex(indexUrl),
+      getAllDaPaths(org, repo, daToken),
+    ]);
+    log(`da.live: ${daKeys.size} source documents found`);
+    // Always log samples so any format mismatch is obvious.
+    log(`Sample live paths: ${sample(liveMap.keys())}`);
+    log(`Sample DA paths:   ${sample(daKeys)}`);
+    // ---- Sanity checks: never show a list built on a broken comparison ----
+    if (liveMap.size === 0) {
+      throw new Error("Live index returned no paths — nothing to compare.");
+    }
+    if (daKeys.size === 0) {
+      throw new Error(
+        "da.live listing returned no documents (wrong org/repo or token?). Aborting so no live page is flagged by mistake.",
+      );
+    }
+    const stalePages = diff(liveMap, daKeys);
+    const matched = liveMap.size - stalePages.length;
+    log(`Matched in both: ${matched} — live only (stale): ${stalePages.length}`);
+    if (matched === 0) {
+      throw new Error(
+        "None of the live paths match any da.live document, so the path formats probably don't line up (see the sample paths above). Aborting so the whole site isn't listed as stale.",
+      );
+    }
+    if (stalePages.length / liveMap.size &gt; SUSPICIOUS_STALE_RATIO) {
+      state.suspicious = true;
+      const pct = Math.round((stalePages.length / liveMap.size) * 100);
+      setWarning(
+        `⚠ ${pct}% of live pages (${stalePages.length} of ${liveMap.size}) were flagged as stale. That is unusually high — compare the sample paths in the log and double-check Org/Repo and the Live index URL before unpublishing anything.`,
+      );
+      log(`⚠ ${pct}% of live pages flagged as stale — unusually high, verify before unpublishing.`);
+    }
+    log(`Found ${stalePages.length} stale path(s) — live but missing from da.live`);
+    state.stalePages = stalePages;
+    state.daKeys = daKeys;
+    state.daScope = `${org}/${repo}`;
+    renderResults(stalePages, liveOrigin);
+    $("scan-status").textContent = `Done — ${stalePages.length} stale page(s) found`;
+  } catch (err) {
+    log(`ERROR: ${err.message}`);
+    $("scan-status").textContent = "Failed — see log";
+    console.error(err);
+  } finally {
+    $("scan-btn").disabled = false;
+  }
+}
+// Unpublishes ONE path (preview + live) and returns what to show for it.
+async function unpublishAndDescribe(org, repo, branch, path) {
+  try {
+    const hlxToken = $("cfg-hlx-token").value.trim();
+    const { previewOk, liveOk } = await unpublishPath(org, repo, branch, path, hlxToken);
+    if (previewOk &amp;&amp; liveOk) {
+      log(`✓ Unpublished ${path} (preview + live)`);
+      return { text: "unpublished (preview + live)", cls: "ok" };
+    }
+    if (liveOk &amp;&amp; !previewOk) {
+      log(`⚠ ${path}: live removed but preview delete failed`);
+      return { text: "live removed, preview failed", cls: "fail" };
+    }
+    if (previewOk &amp;&amp; !liveOk) {
+      log(`⚠ ${path}: preview removed but live delete failed — page is likely still visible`);
+      return { text: "preview removed, live failed", cls: "fail" };
+    }
+    log(`✗ Failed to unpublish ${path} (both preview and live failed)`);
+    return { text: "failed", cls: "fail" };
+  } catch (err) {
+    log(`✗ Error unpublishing ${path}: ${err.message}`);
+    return { text: "failed", cls: "fail" };
+  }
+}
+async function handleDelete() {
+  const org = $("cfg-org").value.trim();
+  const repo = $("cfg-repo").value.trim();
+  const branch = $("cfg-branch").value.trim();
+  const rows = [...document.querySelectorAll("#results-body tr")].filter((tr) =&gt;
+    tr.querySelector(".row-check").checked,
+  );
+  if (rows.length === 0) return;
+  let message = `This will unpublish ${rows.length} path(s) from the live site. This cannot be undone. Continue?`;
+  if (state.suspicious) {
+    message = `WARNING: this scan flagged an unusually large share of the site as stale.\n\n${message}`;
+  }
+  if (!window.confirm(message)) return;
+  $("delete-btn").disabled = true;
+  for (const tr of rows) {
+    const path = tr.dataset.path;
+    const statusCell = tr.querySelector(".row-status");
+    statusCell.textContent = "unpublishing…";
+    statusCell.className = "row-status";
+    const { text, cls } = await unpublishAndDescribe(org, repo, branch, path);
+    statusCell.textContent = text;
+    statusCell.className = `row-status ${cls}`;
+  }
+}</code></pre>
+<p><strong>What Part 3 does:</strong> handleScan() runs both listings at the same time, logs sample paths from each side so a format mismatch is obvious, then applies the safety checks (empty live index, empty da.live listing, zero matches, more than 50% flagged) before building the table. handleDelete() asks for a browser confirmation and unpublishes the ticked rows one by one, writing a status into each row.</p>
+<h3>Part 4: da.live source delete, manual mode, event wiring</h3>
+<pre><code>// ---------- da.live source delete (manual mode only) ----------
+// Pages live in da.live as .html; paths that already carry an extension
+// (e.g. /data.json) are used as typed. Only the single file is ever targeted —
+// never a folder — so nothing else in the tree can be removed by accident.
+function toDaSourcePath(path) {
+  const last = path.split("/").pop();
+  return /\.[a-z0-9]+$/i.test(last) ? path : `${path}.html`;
+}
+/**
+ * Deletes the da.live source document for `path` if it exists.
+ * Returns "deleted" or "missing"; throws on any other failure.
+ */
+async function deleteFromDa(org, repo, path, daToken) {
+  const url = `${DA_SOURCE_BASE}/${org}/${repo}${encodeURI(toDaSourcePath(path))}`;
+  const headers = { Authorization: `Bearer ${daToken}` };
+  // Check first, so a "not found" is never reported as a delete.
+  const check = await fetch(url, { headers, cache: "no-store" });
+  if (check.status === 404) return "missing";
+  if (!check.ok) {
+    throw new Error(`lookup ${check.status} ${check.statusText}`.trim());
+  }
+  const del = await fetch(url, { method: "DELETE", headers, cache: "no-store" });
+  if (del.status === 404) return "missing";
+  if (!del.ok) {
+    throw new Error(`delete ${del.status} ${del.statusText}`.trim());
+  }
+  return "deleted";
+}
+// ---------- Manual unpublish: paths typed/pasted by the operator ----------
+/**
+ * Turns "/a/b, https://site.com/c/d?x=1\n/e/f.html" into clean, de-duplicated
+ * site paths. The homepage ("/") is rejected on purpose — unpublishing it by
+ * accident (e.g. from a bare "/index") is never what someone wants here.
+ */
+function parseManualPaths(raw) {
+  const seen = new Set();
+  const paths = [];
+  const invalid = [];
+  (raw || "")
+    .split(/[,\n]+/)
+    .map((s) =&gt; s.trim())
+    .filter(Boolean)
+    .forEach((item) =&gt; {
+      let p = item;
+      if (/^https?:\/\//i.test(p)) {
+        try {
+          p = new URL(p).pathname;
+        } catch (e) {
+          invalid.push(item);
+          return;
+        }
+      }
+      p = p.split(/[?#]/)[0];
+      try {
+        p = decodeURI(p); // unpublishPath() re-encodes, so avoid double-encoding
+      } catch (e) {
+        /* keep as-is */
+      }
+      if (!p.startsWith("/")) p = `/${p}`;
+      p = p.replace(/\.(html|md)$/i, "").replace(/\/index$/i, "/");
+      if (p.length &gt; 1) p = p.replace(/\/+$/, "");
+      if (p === "/" || /\s/.test(p)) {
+        invalid.push(item);
+        return;
+      }
+      if (!seen.has(p)) {
+        seen.add(p);
+        paths.push(p);
+      }
+    });
+  return { paths, invalid };
+}
+async function handleManualUnpublish() {
+  const org = $("cfg-org").value.trim();
+  const repo = $("cfg-repo").value.trim();
+  const branch = $("cfg-branch").value.trim();
+  const note = $("manual-note");
+  const { paths, invalid } = parseManualPaths($("manual-paths").value);
+  if (invalid.length) {
+    log(`Manual unpublish: ignored ${invalid.length} invalid entr${invalid.length === 1 ? "y" : "ies"}: ${invalid.join(", ")}`);
+  }
+  if (paths.length === 0) {
+    note.textContent = invalid.length
+      ? "No valid paths — the homepage (/) and paths with spaces are not accepted."
+      : "Enter at least one path.";
+    return;
+  }
+  const deleteDa = $("manual-delete-da").checked;
+  const daToken = extractDaToken($("cfg-da-token").value);
+  if (deleteDa) {
+    if (!daToken) {
+      note.textContent = "Deleting from da.live needs the da.live auth token — paste it above first.";
+      return;
+    }
+    const expiry = getTokenExpiry(daToken);
+    if (expiry &amp;&amp; expiry.getTime() &lt; Date.now()) {
+      note.textContent = `The da.live token expired at ${expiry.toLocaleString()} — paste a fresh one.`;
+      return;
+    }
+  }
+  // Extra safety: flag any path that still has a source document in da.live.
+  let stillInDa = [];
+  let existenceNote = "";
+  if (state.daKeys &amp;&amp; state.daScope === `${org}/${repo}`) {
+    stillInDa = paths.filter((p) =&gt; state.daKeys.has(pathKey(normalizePath(p))));
+  } else {
+    existenceNote = "\n\n(No scan has been run for this org/repo, so these paths were not checked against da.live.)";
+  }
+  const shown = paths.slice(0, 15).join("\n");
+  const more = paths.length &gt; 15 ? `\n…and ${paths.length - 15} more` : "";
+  const daLine = deleteDa
+    ? `\n\nThe matching source documents will ALSO be deleted from da.live (${org}/${repo}) if they exist.`
+    : "";
+  let message = `This will unpublish ${paths.length} path(s) (preview + live) on ${org}/${repo}/${branch}:\n\n${shown}${more}${daLine}\n\nThis cannot be undone. Continue?${existenceNote}`;
+  if (stillInDa.length) {
+    const consequence = deleteDa
+      ? "and will be DELETED from da.live"
+      : "in da.live (they will stay there)";
+    message = `WARNING: ${stillInDa.length} of these paths exist ${consequence}:\n${stillInDa.slice(0, 10).join("\n")}\n\n${message}`;
+  }
+  if (!window.confirm(message)) return;
+  $("manual-btn").disabled = true;
+  note.textContent = `Unpublishing ${paths.length} path(s)…`;
+  const tbody = $("manual-body");
+  tbody.innerHTML = "";
+  $("manual-table").hidden = false;
+  const rows = paths.map((path) =&gt; {
+    const tr = document.createElement("tr");
+    const tdPath = document.createElement("td");
+    tdPath.textContent = path;
+    const tdStatus = document.createElement("td");
+    tdStatus.className = "row-status";
+    tdStatus.textContent = "waiting…";
+    tr.append(tdPath, tdStatus);
+    tbody.appendChild(tr);
+    return tdStatus;
+  });
+  let okCount = 0;
+  for (let i = 0; i &lt; paths.length; i += 1) {
+    let prefix = "";
+    if (deleteDa) {
+      rows[i].textContent = "deleting from da.live…";
+      try {
+        const result = await deleteFromDa(org, repo, paths[i], daToken);
+        prefix = result === "deleted" ? "deleted from da.live · " : "not in da.live · ";
+        log(result === "deleted"
+          ? `✓ Deleted ${paths[i]} from da.live`
+          : `– ${paths[i]} does not exist in da.live (nothing to delete)`);
+      } catch (err) {
+        // If the source couldn't be removed, don't half-finish: leave the page
+        // as it is so the operator can retry.
+        rows[i].textContent = `da.live delete failed (${err.message}) — not unpublished`;
+        rows[i].className = "row-status fail";
+        log(`✗ da.live delete failed for ${paths[i]}: ${err.message} — skipped unpublish`);
+        continue;
+      }
+    }
+    rows[i].textContent = "unpublishing…";
+    const { text, cls } = await unpublishAndDescribe(org, repo, branch, paths[i]);
+    rows[i].textContent = prefix + text;
+    rows[i].className = `row-status ${cls}`;
+    if (cls === "ok") okCount += 1;
+  }
+  note.textContent = `Done — ${okCount} of ${paths.length} fully unpublished`;
+  $("manual-btn").disabled = false;
+}
+function handleSelectAll(e) {
+  document.querySelectorAll(".row-check").forEach((cb) =&gt; {
+    cb.checked = e.target.checked;
+  });
+  updateDeleteButtonState();
+}
+$("scan-btn").addEventListener("click", handleScan);
+$("delete-btn").addEventListener("click", handleDelete);
+$("select-all").addEventListener("change", handleSelectAll);
+$("manual-btn").addEventListener("click", handleManualUnpublish);
+// Paste the raw JWT, "Bearer …", or the whole da.live localStorage JSON —
+// the field collapses it down to just the tokenValue.
+$("cfg-da-token").addEventListener("input", onDaTokenInput);
+// Keep Live index URL in sync whenever Org/Repo/Branch change by hand.
+$("cfg-org").addEventListener("input", updateDefaultIndexUrl);
+$("cfg-repo").addEventListener("input", updateDefaultIndexUrl);
+$("cfg-branch").addEventListener("input", updateDefaultIndexUrl);
+initDaSdk();</code></pre>
+<p><strong>What Part 4 does:</strong> the manual box. It cleans pasted paths or URLs, rejects the homepage, warns if a path still exists in da.live, optionally deletes the single source .html document first (and skips the unpublish if that fails, so you can retry), then unpublishes. The last lines attach the button handlers and start the SDK handshake.</p>
+<p><strong>Note on order:</strong> in manual mode with "Also delete from da.live" ticked, the tool deletes the da.live source first and only then unpublishes, and it skips the unpublish if the source delete fails. The scan-and-select flow never touches da.live; it only unpublishes pages whose source is already gone.</p>
+<h2>Step 4: Find the admin auth token (to trigger unpublish)</h2>
+<p>Unpublish and unpreview are calls to the AEM Admin API at https://admin.hlx.page. It needs to know who you are. The tool supports two ways:</p>
+<div class="steps"><div><div><p><strong>Leave the "admin.hlx.page auth token" field blank.</strong> The tool then sends the request with credentials: "include", i.e. your logged-in browser session cookie. This only works if the browser sends that cookie cross-site, which depends on the browser's cookie rules (third-party cookie blocking, SameSite). If unpublish fails with 401 or 403, use method 2.</p></div></div><div><div><p><strong>Paste the token</strong> into the field. The tool sends it as the X-Auth-Token header and sends no cookies.</p></div></div></div>
+<h3>How to get the token</h3>
+<div class="steps"><div><div><p>Open a new tab and go to https://admin.hlx.page/login. Sign in with the account that has publish rights on your site (Adobe, Microsoft or Google, depending on how your org is set up).</p></div></div><div><div><p>After login, open https://admin.hlx.page/profile. A JSON response confirms you are signed in.</p></div></div><div><div><p>Open DevTools: F12, or right-click and Inspect.</p></div></div><div><div><p>Go to <strong>Application</strong> (Chrome/Edge) or <strong>Storage</strong> (Firefox), then <strong>Cookies</strong>, then https://admin.hlx.page.</p></div></div><div><div><p>Find the cookie named <strong>auth_token</strong> and copy its <strong>Value</strong>.</p></div></div><div><div><p>Paste it into the <strong>admin.hlx.page auth token</strong> field of the tool.</p></div></div></div>
+<div class="figure"><div><div><img alt="admin.hlx.page profile and the auth_token cookie in DevTools (illustrative; value redacted)" src="/images/stale-page-check-utility/image2.png"/></div><div>admin.hlx.page profile and the auth_token cookie in DevTools (illustrative; value redacted)</div></div></div>
+<p>If the auth_token cookie is marked HttpOnly you cannot read it with JavaScript, but you can still copy its value by hand from the DevTools cookie table.</p>
+<h3>Handle it like a password</h3>
+<ul>
+<li><p>The token acts as you. Anyone holding it can publish and unpublish on sites you can access. Never paste it into chat, tickets, screenshots, commits or shared docs.</p></li>
+<li><p>It expires; one community answer says about two hours, which I could not confirm in the official docs. If calls start returning 401, log in again and copy a fresh value.</p></li>
+<li><p>The field is a password input and is never stored by the tool; it lives only in the open tab.</p></li>
+</ul>
+<h3>Alternative for scripts: API keys</h3>
+<p>For automation (CI, scheduled scripts) use an Admin API key instead of a personal login token. Per the AEM docs, a key is created with POST https://admin.hlx.page/config/{org}/sites/{site}/apiKeys.json and sent in the X-Auth-Token or Authorization: token ... header; keys have an expiry and should be rotated. This browser tool does not need one.</p>
+<h2>Step 5: Use the tool</h2>
+<p><strong>1. Open it through da.live.</strong> After the files are on main, open:</p>
+<p>https://da.live/app/example-org/example-site/tools/stale-page-check</p>
+<p>The green banner "Authenticated via da.live for example-org/example-site" means the SDK handed over a token and the org and repo fields are locked. If you open the .aem.page URL directly you get the amber banner and must paste a da.live token by hand.</p>
+<p><strong>2. Check the fields.</strong> Org, repo and branch are filled. The Live index URL must point at the live site's full-index.json (for example https://www.example.com/full-index.json). Paste the admin token (Step 4) if the blank-field method does not work for you.</p>
+<p><strong>3. Scan.</strong> Click <strong>Scan for stale pages</strong>. The log shows the live count, the da.live document count, sample paths from both sides, and how many matched.</p>
+<p><strong>4. Review and select.</strong> Open each Live URL if unsure. Tick only pages you are sure are stale. Pages are listed only if they are in the live index and have no da.live source.</p>
+<div class="figure"><div><div><img alt="Scan result: four stale pages, two ticked" src="/images/stale-page-check-utility/image3.png"/></div><div>Scan result: four stale pages, two ticked</div></div></div>
+<p><strong>5. Unpublish selected.</strong> Confirm the browser prompt. Each row shows unpublishing…, then unpublished (preview + live) or a failure reason.</p>
+<div class="figure"><div><div><img alt="Two pages unpublished, log visible" src="/images/stale-page-check-utility/image4.png"/></div><div>Two pages unpublished, log visible</div></div></div>
+<p><strong>6. Manual mode.</strong> For a page the scan missed, paste paths or full live URLs (comma or new line separated) into the manual box. Tick "Also delete from da.live" to remove the source document too. The homepage / is rejected.</p>
+<div class="figure"><div><div><img alt="Manual unpublish, 2 of 2 done" src="/images/stale-page-check-utility/image5.png"/></div><div>Manual unpublish, 2 of 2 done</div></div></div>
+<p><strong>7. Verify.</strong> Open one removed URL on .aem.live and .aem.page; both should return 404. Allow for CDN caching and for the query index to refresh before the page disappears from full-index.json.</p>
+<p>The screenshots above were taken from this exact code running against mock data with placeholder names (example-org, example-site, www.example.com).</p>
+<h2>Safety, troubleshooting and what was not verified</h2>
+<h3>Safety built into the tool</h3>
+<ul>
+<li><p>Scan aborts if the live index or da.live listing is empty, or nothing matches.</p></li>
+<li><p>Scan aborts on any da.live listing error, so a partial listing never produces false stale pages.</p></li>
+<li><p>A red warning appears if more than 50% of live pages look stale.</p></li>
+<li><p>Browser confirmation before every unpublish; the homepage is blocked in manual mode.</p></li>
+<li><p>Unpublishing is not undoable from this tool. To restore a page you must publish it again from da.live.</p></li>
+<li><p>Run the first scans with nothing ticked, and unpublish a small batch first.</p></li>
+</ul>
+<h3>Troubleshooting</h3>
+<ul>
+<li><p><strong>Amber banner, no token:</strong> you did not open it via da.live/app/{org}/{repo}/tools/stale-page-check. Use that URL or paste a da.live token.</p></li>
+<li><p><strong>da.live rejected the request (401/403):</strong> the token is expired or for another repo. Reload through the da.live app URL.</p></li>
+<li><p><strong>Live index fetch fails (CORS or 404):</strong> check the Live index URL, and that the site serves full-index.json with permissive CORS headers.</p></li>
+<li><p><strong>Preview or live delete failed:</strong> the admin token is missing or expired, or you lack publish rights. Log in again and paste a fresh auth_token.</p></li>
+<li><p><strong>Everything looks stale:</strong> wrong org, repo or index URL; read the sample paths in the log.</p></li>
+</ul>
+<h3>What I could not verify</h3>
+<ul>
+<li><p>The exact Admin API unpublish/unpreview endpoints (DELETE /live/... and DELETE /preview/...) are what the tool uses; I could not open the Admin API reference from my environment to confirm them.</p></li>
+<li><p>Whether the blank-token, session-cookie method works in your browser setup; it depends on cross-site cookie rules.</p></li>
+<li><p>The token lifetime of about two hours comes from a community source, not official documentation.</p></li>
+<li><p>The screenshots come from a local run with mocked responses, not from a real production site.</p></li>
+</ul>
+<h3>Sources</h3>
+<ul>
+<li><p><a href="https://www.aem.live/docs/admin.html">AEM Admin API</a></p></li>
+<li><p><a href="https://www.aem.live/docs/admin-apikeys">Admin API keys</a></p></li>
+<li><p><a href="https://github.com/adobe/da-live/wiki/DA-App-SDK">DA App SDK (da-live wiki)</a></p></li>
+</ul>

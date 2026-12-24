@@ -1,0 +1,77 @@
+.blog-list .blog-list-bar { display: grid; gap: 12px; margin-bottom: 24px; }
+
+.blog-list .blog-list-bar input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border: 2px solid #c9d3f0;
+  border-radius: 10px;
+  font-size: var(--body-font-size-s);
+}
+
+.blog-list .blog-list-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.blog-list .blog-list-chips button {
+  padding: 6px 14px;
+  border: 1px solid #c9d3f0;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.blog-list .blog-list-chips button[aria-pressed="true"] { background: var(--link-color); border-color: var(--link-color); color: #fff; }
+
+.blog-list ul.blog-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blog-list .blog-list-grid > li > a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid #dfe4f2;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text-color);
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.blog-list .blog-list-grid > li > a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgb(15 27 61 / 14%);
+  text-decoration: none;
+}
+
+.blog-list .blog-list-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.blog-list .blog-list-body { padding: 16px 18px 20px; }
+.blog-list .blog-list-body h3 { margin: 8px 0 6px; font-size: 20px; color: var(--text-color); }
+
+.blog-list .blog-list-body p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--dark-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.blog-list .blog-list-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e8eeff;
+  color: var(--link-hover-color);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.blog-list .blog-list-empty { padding: 24px; color: var(--dark-color); }

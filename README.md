@@ -26,3 +26,22 @@ Then preview and publish with the Sidekick. After publishing, `/query-index.json
 
 ## Checks done
 `npm run lint` passes. Pages were rendered locally with the blocks (no console errors). Not tested: upload to a real da.live org, or a real Edge Delivery deployment.
+
+
+## Guide template and blocks (added)
+
+Pages with metadata `template: guide` get an automatic hero (`article-header`), a sticky "On this page" list (`toc`),
+a reading-progress bar, copy buttons on code blocks and a "More guides" footer (`blog-list`).
+
+| Block | Use |
+|---|---|
+| `article-header` | Added automatically on guide pages |
+| `toc` | Added automatically, built from h2 headings |
+| `figure` | Screenshot with caption and click-to-zoom |
+| `tabs` | Rows of label + content (for example macOS / Windows) |
+| `blog-list` | Search and category filter over `/query-index.json` |
+| `steps`, `callout`, `accordion`, `search` | Content helpers |
+
+Guide metadata: `title`, `description`, `image`, `template=guide`, `category`, `order`.
+Content lives in `content/`. Regenerate with `python3 tools/gen_content.py`; push with `node tools/push-to-da.mjs <org> <site> --preview`.
+Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.

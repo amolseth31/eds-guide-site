@@ -1,1 +1,191 @@
-<body><header></header><main><div><h1>Find and unpublish pages deleted without unpublishing</h1><p>Deleting a document in da.live does not remove the page from the live site. Outdated prices, discontinued products and old press releases can stay indexed by search engines.</p></div><div><h2>The safe order for removing a page</h2><div class="steps"><div><div>Unpublish the page so it leaves the live site.</div></div><div><div>Remove the preview if you want the <code>.aem.page</code> copy gone too.</div></div><div><div>Delete the source document in da.live.</div></div></div></div><div><h2>How the tool finds stale pages</h2><ul><li><strong>List A, what is live:</strong> every row in the site's <code>full-index.json</code>.</li><li><strong>List B, what exists in da.live:</strong> every page document, found by walking the folder tree with the DA Admin API.</li><li><strong>The diff:</strong> any path in A that is missing from B is stale.</li><li><strong>The action:</strong> review, export, then unpublish. The tool never decides alone.</li></ul></div><div><h2>Use it</h2><div class="steps"><div><div>Open the tool from da.live at <code>https://da.live/app/example-org/example-site/tools/stale-page-check</code>.</div></div><div><div>Check the banner says you are signed in through da.live.</div></div><div><div>Enter the org, the repo and the live index URL, such as <code>https://www.example.com/full-index.json</code>, then select <em>Scan</em>.</div></div><div><div>Compare the live count and the da.live count in the log.</div></div><div><div>Review the list, open a few pages, then use <em>Copy paths</em> or <em>Download .txt</em>.</div></div><div><div>Unpublish the confirmed pages, then rerun the scan. They should be gone.</div></div></div><div class="callout warning"><div><div>Sanity-check the counts before trusting the list. If the stale count is close to the live count, the da.live listing probably failed.</div></div></div></div><div><h2>Mistakes worth knowing</h2><div class="accordion"><div><div>Calling the API from the wrong place</div><div><p>Calling the DA Admin API straight from a page was blocked by the browser (CORS). Running as a da.live app lets the tool reuse the author's token.</p></div></div><div><div>Reading only part of the live index</div><div><p>Large sites do not fit in one default response. Page through the index until you have <code>total</code> rows.</p></div></div><div><div>A misleading status label</div><div><p>"not yet checked" read like a result. It was renamed "not yet unpublished".</p></div></div></div></div><div><div class="metadata"><div><div>title</div><div>Find and Unpublish Pages Deleted Without Unpublishing</div></div><div><div>description</div><div>Why deleted pages stay live, and a da.live app that compares the live index with da.live to find them.</div></div><div><div>tags</div><div>eds, unpublish, stale pages, da.live app</div></div></div></div></main><footer></footer></body>
+<body><header></header><main><div>
+<p>Delete a page in da.live and you would expect it to disappear from your website. It does not. On Edge Delivery Services (EDS), deleting the source document only removes the draft. The preview and live copies stay where they are, still served by the CDN, still in your index, still reachable by anyone with the link.</p>
+<p>On a small site you notice this and clean it up by hand. On a large one, with years of editors, migrations and restructuring, nobody notices. Pages pile up that no author can open or even find in da.live, yet visitors and search engines keep landing on them.</p>
+<p>We call these stale pages: live on the site, but with no source document in da.live. This article explains how we built a small admin tool that finds them and helps unpublish them safely. All names are placeholders: org example-org, repo example-site, domain www.example.com.</p>
+<h2>Step-by-step guide: find and unpublish pages deleted without unpublishing</h2>
+<div class="steps"><div><div><p>Open the tool from da.live at https://da.live/app/example-org/example-site/tools/stale-page-check.</p></div></div><div><div><p>Check that the banner at the top says you are signed in through da.live.</p></div></div><div><div><p>Enter the org, the repo and the live index URL, for example https://www.example.com/full-index.json.</p></div></div><div><div><p>Select <strong>Scan</strong>. Wait for the results table at the top.</p></div></div><div><div><p>Compare the live count and the da.live count in the log.</p></div></div><div><div><p>Review the list, open a few pages, then use <strong>Copy paths</strong> or <strong>Download .txt</strong>.</p></div></div><div><div><p>Unpublish the confirmed pages with <strong>Unpublish selected</strong>, or through Bulk Operations.</p></div></div><div><div><p>Rerun the scan. The unpublished pages should be gone from the list.</p></div></div></div>
+<p>Each step above matches a figure further down: the start page (Figure 2), the sign-in banners (Figure 3), the log (Figure 4), the results table (Figure 5) and Bulk Operations (Figure 6). To list every live page before you start, see Figures 8 and 9.</p>
+<h2>Why deleted pages stay live</h2>
+<p>EDS keeps three copies of a page:</p>
+<ul>
+<li><p>The <strong>source document</strong> in da.live, which authors edit.</p></li>
+<li><p>The <strong>preview</strong> copy, on the .aem.page URL.</p></li>
+<li><p>The <strong>live</strong> copy, on the .aem.live URL and your production domain.</p></li>
+</ul>
+<p>Preview and publish copy content from the source. Nothing links them back. When a source document is deleted, nothing tells preview or live to follow. Removing a page completely means unpublishing it, and removing its preview, as separate steps from deleting the source.</p>
+<p>Three situations cause most stale pages:</p>
+<ul>
+<li><p>An author deletes a document in da.live and forgets to unpublish it first.</p></li>
+<li><p>A folder is moved or renamed, so the old URLs stay live next to the new ones.</p></li>
+<li><p>A bulk clean-up deletes hundreds of documents at once.</p></li>
+</ul>
+<p>The cost is real: outdated prices, discontinued products and old press releases stay indexed by search engines, and nobody on the team can fix or remove them from da.live.</p>
+<h2>What happens when you delete a page without unpublishing it</h2>
+<p>This is the case that creates stale pages, so it is worth spelling out. If an author deletes a document in da.live without unpublishing it first, <strong>the page stays on the live site.</strong> Nothing is lost on the website side, because the live copy was published earlier and is stored separately from the source.</p>
+<p>What you will see:</p>
+<ul>
+<li><p>The page still opens on the .aem.live URL and on your production domain.</p></li>
+<li><p>It can still appear in the site's index and sitemap, and so in search results, until it is removed from the live site.</p></li>
+<li><p>It no longer exists in da.live. Authors cannot open it, edit it or republish it, and da.live gives no hint that a live copy remains.</p></li>
+<li><p>The preview copy on .aem.page also stays, unless someone removes it.</p></li>
+</ul>
+<p>The safe order for removing a page is therefore:</p>
+<div class="steps"><div><div><p><strong>Unpublish</strong> the page, so it leaves the live site.</p></div></div><div><div><p><strong>Remove the preview</strong> if you want the .aem.page copy gone too.</p></div></div><div><div><p><strong>Delete the source document</strong> in da.live.</p></div></div></div>
+<p>The Sidekick can unpublish a single page, and the Bulk Operations tool on tools.aem.live offers unpublish and unpreview for many pages. Test the exact order on one page in your own setup before you rely on it.</p>
+<p>Once a source document has been deleted first, the Sidekick no longer has a document to start from. That is the gap this tool closes: it finds live pages that have lost their source, so you can unpublish them in bulk.</p>
+<h2>The idea: compare two lists</h2>
+<p>A stale page is a difference between two lists, so the tool does exactly that:</p>
+<div class="steps"><div><div><p><strong>List A, what is live.</strong> Every page the site serves, read from the site's full-index.json.</p></div></div><div><div><p><strong>List B, what exists in da.live.</strong> Every page document, read by walking the da.live folder tree with the DA Admin API.</p></div></div><div><div><p><strong>The diff.</strong> Any path in list A that is missing from list B is a stale page.</p></div></div><div><div><p><strong>The action.</strong> Review the list, export it, and unpublish the pages you confirm.</p></div></div></div>
+<p>The tool never decides alone. It produces a list for a person to check, and unpublishing is a separate, deliberate click.</p>
+<p>The tool runs as a da.live app, so it can reuse the signed-in author's token. Authors open it from da.live at https://da.live/app/example-org/example-site/tools/stale-page-check, enter an org, a repo and the live index URL, and select <strong>Scan</strong>.</p>
+<div class="figure"><div><div><img alt="Flow: the live index and the da.live tree go into a diff, which gives the pages live but missing in da.live, which are then unpublished" src="/images/stale-pages/image1.png"/></div><div>Flow: the live index and the da.live tree go into a diff, which gives the pages live but missing in da.live, which are then unpublished</div></div></div>
+<p><em>Figure 1: The whole idea in one picture. Illustrative diagram.</em></p>
+<div class="figure"><div><div><img alt="The tool's start page with organization, repository and live index URL fields and the Scan button" src="/images/stale-pages/image2.png"/></div><div>The tool's start page with organization, repository and live index URL fields and the Scan button</div></div></div>
+<p><em>Figure 2: The tool's start page, before you scan. Illustrative mock-up on placeholder names.</em></p>
+<p>What the tool needs from you:</p>
+<ul>
+<li><p>A <strong>live index</strong> that lists every page. If your site has no full-index.json, create an index first.</p></li>
+<li><p>A da.live <strong>sign-in</strong> with read access to the org and repo.</p></li>
+<li><p>An EDS role that can unpublish, when you move from finding to cleaning (author or higher, see the roles in the tools.aem.live guide).</p></li>
+</ul>
+<p>Because the org, repo and index URL are inputs, not constants, the same tool works for any site in your organization.</p>
+<h2>How to find every page that is live on your site</h2>
+<p>The diff is only as good as list A, the list of live pages. EDS has no single "list all live pages" button, so you read the list from one of these places. Use more than one and compare them if the site matters.</p>
+<p><strong>1. The site's page index (our choice).</strong> If the site has an index, such as full-index.json or query-index.json, it holds one row per indexed page, with its path. Open it in a browser to see the format:</p>
+<ul>
+<li><p>https://www.example.com/full-index.json</p></li>
+</ul>
+<p>The response has a total, a limit, an offset and a data list. Large indexes come back in pages, so add ?limit=5000&amp;offset=0 and continue with the next offset until you have all total rows, as in Step 2 below. To see which indexes exist, and which pages they include, open Index Admin on tools.aem.live. The limit of this method is important: <strong>only pages that the index definition includes appear in it.</strong> A live page that the index skips will not be in the list, and so will not be found as stale.</p>
+<p><strong>2. The sitemap.</strong> Open https://www.example.com/sitemap.xml. Each &lt;loc&gt; entry is a live page URL. A sitemap is built from the index, so it shares the same limit, and pages marked noindex through the robots property stay out of it. It is a quick cross-check, not a full inventory.</p>
+<p><strong>3. The Page Status tool.</strong> The Bulk Page Status viewer on tools.aem.live (https://tools.aem.live/tools/page-status/index.html) takes an org, a site and an optional path, and shows each page's status, last preview and last publish, with a <strong>Download CSV</strong> button. Enter a subpath such as /en/ to check one section. I only opened its form and did not run a scan, so test it on a small path first and check what it lists.</p>
+<div class="figure"><div><div><img alt="Page Status tool with organization, site and path fields, and Submit and Download CSV buttons" src="/images/stale-pages/image3.png"/></div><div>Page Status tool with organization, site and path fields, and Submit and Download CSV buttons</div></div></div>
+<p><em>Figure 8: Page Status on tools.aem.live. Fill org and site, optionally a subpath such as /en/, then Submit. Illustrative mock-up.</em></p>
+<p><strong>4. The Admin API.</strong> For scripts, the Admin API has status and listing calls for preview and live content. Check the current API reference for the exact calls and limits before you build on them.</p>
+<p><strong>Which one should you use?</strong> Start with the index, because it is what a site's own search and listings already depend on. Compare its count with the sitemap and with Page Status. If the numbers differ by a lot, find out why before you run a stale scan: a missing page in the index is invisible to the tool.</p>
+<p>A practical check: pick five pages you know are live, such as the home page and a few deep pages, and look for each of them in every list. If one is missing from the index, add it to the index definition, or count it in by hand.</p>
+<div class="figure"><div><div><img alt="full-index.json in the browser with the total field at the top" src="/images/stale-pages/image4.png"/></div><div>full-index.json in the browser with the total field at the top</div></div></div>
+<p><em>Figure 9: The index response. The total field tells you how many pages are live. Illustrative mock-up.</em></p>
+<h2>Building it, step by step</h2>
+<p>The tool is three plain files in the repository, tools/stale-page-check/stale-page-check.html, .js and .css. No build step. The snippets below are simplified versions of the real code.</p>
+<h3>Step 1: Get the author's token</h3>
+<p>da.live apps run inside da.live and get a token through the DA App SDK. Import the SDK from the da.live host, and read the context and token it returns:</p>
+<pre><code>import DA_SDK from 'https://da.live/nx/utils/sdk.js';
+const { context, token } = await DA_SDK;
+// token: the signed-in author's token, sent to admin.da.live
+// context: info about the current org and repo</code></pre>
+<p>This matters. In our first version we called admin.da.live straight from the page with a pasted token and hit a browser CORS error, then a 401. Running as a da.live app, and using the SDK token as a Bearer token, fixed both. Open the tool from the da.live app URL, not from a plain .aem.page URL, or the SDK has nothing to hand over.</p>
+<div class="figure"><div><div><img alt="Green Authenticated via da.live banner, and the amber banner shown when the tool is opened outside da.live" src="/images/stale-pages/image5.png"/></div><div>Green Authenticated via da.live banner, and the amber banner shown when the tool is opened outside da.live</div></div></div>
+<p><em>Figure 3: Green means the sign-in token arrived. Amber means you opened the tool outside da.live. Illustrative mock-up.</em></p>
+<h3>Step 2: Read the live index</h3>
+<p>The live list comes from full-index.json. Large sites return it in pages, so read it in a loop until you have total rows:</p>
+<pre><code>async function getLivePaths(indexUrl) {
+  const paths = [];
+  const limit = 5000;
+  let offset = 0;
+  let total = Infinity;
+  while (offset &lt; total) {
+    const resp = await fetch(`${indexUrl}?limit=${limit}&amp;offset=${offset}`);
+    if (!resp.ok) throw new Error(`Index request failed: ${resp.status}`);
+    const json = await resp.json();
+    total = json.total;
+    json.data.forEach((row) =&gt; paths.push(row.path));
+    offset += json.data.length;
+    if (!json.data.length) break; // safety stop
+  }
+  return paths;
+}</code></pre>
+<p>Our site has more than 20,000 pages, so this loop is the difference between seeing the whole site and seeing the first page of it. Log the count you receive and compare it with the number you expect.</p>
+<h3>Step 3: Walk the da.live folder tree</h3>
+<p>The DA Admin API lists one folder at a time: GET https://admin.da.live/list/{org}/{repo}/{path} with an Authorization: Bearer header. To get every document you walk the tree, folder by folder:</p>
+<pre><code>async function listFolder(org, repo, path, token) {
+  const url = `https://admin.da.live/list/${org}/${repo}${path}`;
+  const resp = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!resp.ok) throw new Error(`List failed for ${path || '/'}: ${resp.status}`);
+  const data = await resp.json();
+  return Array.isArray(data) ? data : (data.sources || []);
+}
+async function getDaPaths(org, repo, token, path = '') {
+  const found = new Set();
+  const entries = await listFolder(org, repo, path, token);
+  for (const entry of entries) {
+    const isFolder = !entry.ext; // assumption: folders have no extension
+    if (isFolder) {
+      const sub = await getDaPaths(org, repo, token, entry.path.replace(`/${org}/${repo}`, ''));
+      sub.forEach((p) =&gt; found.add(p));
+    } else if (entry.ext === 'html') {
+      found.add(normalizePath(entry.path.replace(`/${org}/${repo}`, '')));
+    }
+  }
+  return found;
+}</code></pre>
+<p>Two details deserve care.</p>
+<ul>
+<li><p><strong>Only pages count.</strong> The da.live tree also holds sheets (.json), images and other files. Only .html documents are pages, so only those go in the list.</p></li>
+<li><p><strong>Folders versus files.</strong> The API page does not document how a list entry marks a folder. Our code assumes folders have no ext. Do not trust that. Log the raw response for the first folder, look at one folder entry and one file entry, and make sure your check matches. Section "What went wrong along the way" shows why.</p></li>
+</ul>
+<p>The list call can also be paged. The API accepts a da-continuation-token request header, so check whether your response returns a continuation token and keep asking until it does not.</p>
+<div class="figure"><div><div><img alt="Log panel showing the live index count and the da.live source document count" src="/images/stale-pages/image6.png"/></div><div>Log panel showing the live index count and the da.live source document count</div></div></div>
+<p><em>Figure 4: The log after a healthy scan. Both counts should be in the same range. Illustrative mock-up.</em></p>
+<h3>Step 4: Make both lists comparable</h3>
+<p>The two lists spell the same page differently. A live path looks like /en/products/overview. A da.live path looks like /en/products/overview.html, and a home page can be /en/index.html. Normalize both sides before you compare:</p>
+<pre><code>function normalizePath(p) {
+  return p
+    .replace(/\.html$/, '')   // drop the file extension
+    .replace(/\/index$/, '')   // /en/index -&gt; /en
+    .replace(/\/+$/, '')       // drop trailing slashes
+    .toLowerCase() || '/';
+}</code></pre>
+<p>This is the step that most often hides or invents stale pages. If the live side keeps a trailing slash and the da.live side does not, every page looks stale. Normalize both lists with the same function.</p>
+<h3>Step 5: Diff</h3>
+<p>With both lists normalized, the diff is one line of logic:</p>
+<pre><code>function findStale(livePaths, daPaths) {
+  const da = new Set(daPaths);
+  return livePaths
+    .map(normalizePath)
+    .filter((p) =&gt; !da.has(p));
+}</code></pre>
+<p>A stale page is a live path that has no da.live document. Pages that exist in both lists never appear, and neither do pages that exist only in da.live (drafts that were never published).</p>
+<h3>Step 6: Show only what matters</h3>
+<p>The result table sits at the top of the page, right under the Scan button, headed "Pages live but missing from da.live". Settings and the log are collapsed below it. Each row shows the path and a link to the live URL, so a reviewer can open the page and judge it. Two buttons export the list: <strong>Copy paths</strong> copies one path per line, and <strong>Download .txt</strong> saves stale-pages.txt.</p>
+<div class="figure"><div><div><img alt="Results table of pages live but missing from da.live, with Copy paths, Download and Unpublish selected buttons" src="/images/stale-pages/image7.png"/></div><div>Results table of pages live but missing from da.live, with Copy paths, Download and Unpublish selected buttons</div></div></div>
+<p><em>Figure 5: The results table. Review it, then export or unpublish. Illustrative mock-up on placeholder pages.</em></p>
+<h3>Step 7: Unpublish</h3>
+<p>The table has an <strong>Unpublish selected</strong> button, and its status column starts as "not yet unpublished". We renamed it from "not yet checked" after a reviewer read it as the stale test result. After you click, the status changes to "unpublishing", then "unpublished" or "failed".</p>
+<p>For bigger clean-ups you can instead export the list and run it through the <strong>Bulk Operations</strong> tool on tools.aem.live, which offers unpublish and unpreview. Paste the paths as full URLs, run unpublish, then unpreview if you also want the preview copy gone, and test the order on one page first.</p>
+<div class="figure"><div><div><img alt="Bulk Operations tool with stale URLs pasted and the unpublish operation chosen" src="/images/stale-pages/image8.png"/></div><div>Bulk Operations tool with stale URLs pasted and the unpublish operation chosen</div></div></div>
+<p><em>Figure 6: Bulk Operations on tools.aem.live with unpublish chosen. Illustrative mock-up.</em></p>
+<h2>What went wrong along the way</h2>
+<p>The tool took several rounds to get right. These are the mistakes worth knowing about, because you will meet them too.</p>
+<p><strong>1. Calling the API from the wrong place.</strong> Our first version called admin.da.live straight from the page. The browser blocked it with a CORS error, and with a pasted token it returned 401. The fix was to run the page as a da.live app and take the token from the DA App SDK.</p>
+<p><strong>2. Reading only part of the live index.</strong> A site with more than 20,000 pages does not fit in one default response. Page through the index with limit and offset, and always compare the number you got with the total the index reports.</p>
+<p><strong>3. A suspicious result we almost trusted.</strong> One scan reported that nearly every live page was stale, while the da.live side found only three source documents. A site does not keep its whole content outside its CMS, so the result was wrong. The cause was in the folder walk. The code decided whether an entry was a folder by checking for a file extension, a guess we had never checked against the real response. With the wrong check, the three top-level folders were treated as files and never opened.</p>
+<p>The lesson is simple: <strong>sanity-check the counts before you trust the list.</strong> If the number of stale pages is close to the number of live pages, the diff is broken, not the site. Show both counts in the log so the comparison is visible.</p>
+<p><strong>4. A label that read like a result.</strong> The status column first said "not yet checked". Reviewers read it as "this page has not been checked for staleness", when it meant "this page has not been unpublished yet". We renamed the column to "Unpublish action" and the text to "not yet unpublished".</p>
+<p><strong>5. Hard-coded names.</strong> We first built the tool for one org and repo. Other repos in the same organization have their own live index URL, so the org, repo and index URL became fields, and the tool now works for any of them.</p>
+<div class="figure"><div><div><img alt="Log of a broken run: da.live count of 3 against 21210 live paths, so every live page is reported as missing" src="/images/stale-pages/image9.png"/></div><div>Log of a broken run: da.live count of 3 against 21210 live paths, so every live page is reported as missing</div></div></div>
+<p><em>Figure 7: A broken run. When the stale count equals the live count, stop and fix the folder detection. Illustrative mock-up.</em></p>
+<h2>Using it safely</h2>
+<p>Unpublishing the wrong page takes it off your live site. Treat the list as a suggestion, not a verdict.</p>
+<ul>
+<li><p><strong>Check the counts first.</strong> The da.live document count should look like your real content volume.</p></li>
+<li><p><strong>Review before you unpublish.</strong> Open a handful of live URLs from the list and confirm each is really gone from da.live.</p></li>
+<li><p><strong>Expect false positives.</strong> Pages created from another content source, generated pages or redirects may be live without a da.live document. Leave them out of the unpublish list.</p></li>
+<li><p><strong>Work in small batches.</strong> Unpublish 10 pages, check the live site, then continue.</p></li>
+<li><p><strong>Keep the export.</strong> Save stale-pages.txt as a record of what you removed.</p></li>
+<li><p><strong>Check the audit log afterwards.</strong> The Log Viewer on tools.aem.live shows which pages were unpublished and by whom.</p></li>
+</ul>
+<p>Add your own result here before you publish the article: how many stale pages your first real scan found, and what kinds of pages they were. Real numbers make the story.</p>
+<h2>Screenshot and diagram guide</h2>
+<p>Add these before you publish. Use test data or blur real names, domains, paths and numbers.</p>
+<div class="steps"><div><div><p>The start page with the org, repo and live index fields and the Scan button</p></div></div><div><div><p>The green "Authenticated via da.live" banner</p></div></div><div><div><p>The amber banner shown when the tool is opened outside da.live</p></div></div><div><div><p>The log panel during a scan, with both counts</p></div></div><div><div><p>The results table with example stale paths and the export buttons</p></div></div><div><div><p>Bulk Operations with a few URLs pasted and unpublish chosen</p></div></div><div><div><p>The log of a broken run (live count in the thousands, da.live count of 3)</p></div></div><div><div><p>A diagram to draw: two boxes labelled "Live index" and "da.live tree" feeding a "Diff" box, which outputs "Stale list" and then "Unpublish". Use it as the cover image.</p></div></div></div>
+<p>Two more, for the new sections:</p>
+<div class="steps"><div><div><p>The Page Status form with an org, site and subpath filled in</p></div></div><div><div><p>The browser showing full-index.json with the total field visible</p></div></div></div>
+<h2>Sources</h2>
+<p>Pages opened for this article:</p>
+<ul>
+<li><p><a href="https://opensource.adobe.com/da-admin">DA Admin API</a>: the List Sources endpoint takes org, repo and path, uses a bearer token and supports a da-continuation-token header. It does not document how a list entry marks a folder.</p></li>
+<li><p><a href="https://github.com/adobe/da-live/wiki/DA-App-SDK">DA App SDK</a>: how an app gets its context and token.</p></li>
+<li><p><a href="https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-42018">Resolving the 'AEM back end unsupported path' error when unpublishing</a>: permissions and identity for unpublishing.</p></li>
+</ul>
+<p>The code snippets are simplified patterns from our tool and have not been run as printed here. The unpublish API endpoint was not confirmed from the documentation pages I could read, which is why this article uses the Unpublish button and the Bulk Operations tool. Check the Admin API reference before you script it.</p>
+</div><div><div class="metadata"><div><div>title</div><div>AEM Edge Delivery: Find and Unpublish Pages Deleted Without Unpublishing</div></div><div><div>description</div><div>Why deleted pages stay live, how to find them and how to unpublish them safely.</div></div><div><div>tags</div><div>eds, unpublish, stale pages, da.live</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Tools</div></div><div><div>order</div><div>10</div></div><div><div>image</div><div>/images/thumbs/stale-pages.jpg</div></div></div></div></main><footer></footer></body>
