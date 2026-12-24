@@ -1,7 +1,7 @@
 
 <p>Your repository is connected and code sync works. Now comes the part visitors actually see: pages, blocks, navigation and data.</p>
 <p>This is the step-by-step guide I wish I had when building an AEM Edge Delivery Services site with da.live. Every step says what to click, what to type and what you should see. It follows on from the setup guide, so it assumes the repository, Cloud Manager and code sync are already working.</p>
-<div class="figure"><div><div><img alt="Content, code and settings reach the Edge Delivery site" src="/images/build-your-site/image1.png"/></div><div>Content, code and settings reach the Edge Delivery site</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image1.png</div><div>Content, code and settings reach the Edge Delivery site</div></div></div>
 <p>I use placeholder names throughout. Replace them with yours:</p>
 <ul>
 <li><p>Org: example-org</p></li>
@@ -26,7 +26,7 @@
 <p>A da.live document becomes a web page. Its path in da.live is its URL, so /products/overview in da.live is /products/overview on the site.</p>
 <h3>Step 1. Open your site</h3>
 <div class="steps"><div><div><p>Go to https://da.live and sign in with your Adobe ID.</p></div></div><div><div><p>Open the example-org organization, then the example-site folder.</p></div></div><div><div><p>You should see an empty folder, or the starter content if you copied one.</p></div></div></div>
-<div class="figure"><div><div><img alt="The da.live file browser at example-org/example-site" src="/images/build-your-site/image2.png"/></div><div>The da.live file browser at example-org/example-site</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image2.png</div><div>The da.live file browser at example-org/example-site</div></div></div>
 <h3>Step 2. Create the home page</h3>
 <div class="steps"><div><div><p>Click <strong>New</strong> and choose <strong>Document</strong>.</p></div></div><div><div><p>Name it index. The document named index is the home page of its folder.</p></div></div><div><div><p>Open it and type a heading, a paragraph and a link.</p></div></div></div>
 <p>Naming rules that avoid broken URLs: lowercase letters, numbers and hyphens only. No spaces, no underscores, no file extension.</p>
@@ -60,7 +60,7 @@ style  highlight</code></pre>
 }</code></pre>
 <h3>Step 6. Preview and publish</h3>
 <div class="steps"><div><div><p>Open the page in da.live and click the <strong>Sidekick</strong> button.</p></div></div><div><div><p>Click <strong>Preview</strong>. The page opens on the .aem.page URL.</p></div></div><div><div><p>Check the page. Blocks without code show as plain tables until you add their code in Part 2.</p></div></div><div><div><p>Click <strong>Publish</strong>. The page is now on the .aem.live URL.</p></div></div></div>
-<div class="figure"><div><div><img alt="The index page in da.live with the Sidekick open" src="/images/build-your-site/image3.png"/></div><div>The index page in da.live with the Sidekick open</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image3.png</div><div>The index page in da.live with the Sidekick open</div></div></div>
 <h3>Step 7. Plan a folder structure</h3>
 <p>These folders keep a site tidy:</p>
 <ul>
@@ -161,7 +161,7 @@ git push origin feature-cards</code></pre>
 <li><p>Open the browser dev tools, go to the Network tab, and confirm cards.js and cards.css load with status 200.</p></li>
 <li><p>If the block shows as a plain table, the folder or file name does not match the block name, or the code was not committed. This is the .gitignore problem from the setup guide.</p></li>
 </ul>
-<div class="figure"><div><div><img alt="The cards block rendered on the branch preview URL" src="/images/build-your-site/image4.png"/></div><div>The cards block rendered on the branch preview URL</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image4.png</div><div>The cards block rendered on the branch preview URL</div></div></div>
 <h2>Part 3: Block library and the block paths in config</h2>
 <p>The block library is the list authors see when they insert a block. You build it from documents and sheets in da.live, then register it in the site config. The steps follow the <a href="https://www.aem.live/docs/ew/administering/set-up-library">da.live library setup guide</a>.</p>
 <h3>Step 1. Create one document per block</h3>
@@ -183,7 +183,7 @@ Columns   https://content.da.live/example-org/example-site/library/blocks/column
 <ol start="6">
 <li><p>Click <strong>Save</strong>.</p></li>
 </ol>
-<div class="figure"><div><div><img alt="The library tab of the config sheet with the Blocks and Templates rows" src="/images/build-your-site/image5.png"/></div><div>The library tab of the config sheet with the Blocks and Templates rows</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image5.png</div><div>The library tab of the config sheet with the Blocks and Templates rows</div></div></div>
 <h3>Step 4. Check it</h3>
 <div class="steps"><div><div><p>Open any page as an author and switch to the <strong>Content</strong> view.</p></div></div><div><div><p>Put the cursor where the block should go.</p></div></div><div><div><p>Open the tools panel and choose <strong>Blocks</strong>.</p></div></div><div><div><p>You should see Cards, Hero and Columns. Click one to insert it.</p></div></div></div>
 <p>If the list is empty, check that the sheet is published, that the path uses content.da.live, and that the headers in the library tab are unchanged.</p>
@@ -209,7 +209,7 @@ Article        https://content.da.live/example-org/example-site/library/template
 <p>Open https://da.live/config#/example-org/example-site/, go to the library tab and add a row with the title Templates and this path:</p>
 <pre><code>https://content.da.live/example-org/example-site/library/templates.json</code></pre>
 <p>Save. Then, as an author, open the tools panel and check that <strong>Templates</strong> lists both entries.</p>
-<div class="figure"><div><div><img alt="The tools panel listing the templates" src="/images/build-your-site/image6.png"/></div><div>The tools panel listing the templates</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image6.png</div><div>The tools panel listing the templates</div></div></div>
 <h3>Step 4. Use the template name in code</h3>
 <p>The boilerplate reads the page's template metadata and adds it as a CSS class on the body. Check that your scripts/scripts.js still contains this:</p>
 <pre><code>const template = getMetadata('template');
@@ -244,7 +244,7 @@ if (template) addClass(document.body, toClassName(template));</code></pre>
 <p>Create a document named footer at the root. Put the footer content in one section: links, legal text and copyright. The footer block loads it the same way.</p>
 <h3>Step 3. Preview and publish both</h3>
 <p>Preview and publish nav and footer with Sidekick. They are published separately from pages, and a change to nav shows on every page that uses it.</p>
-<div class="figure"><div><div><img alt="The nav document with its three sections" src="/images/build-your-site/image7.png"/></div><div>The nav document with its three sections</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image7.png</div><div>The nav document with its three sections</div></div></div>
 <h3>Step 4. Know how the header block loads it</h3>
 <p>The boilerplate blocks/header/header.js starts like this. Do not rewrite it. Read it so you know what it expects:</p>
 <pre><code>import { getMetadata } from '../../scripts/aem.js';
@@ -292,7 +292,7 @@ footer  /en/footer</code></pre>
 <li><p>Cell values are strings. Store lists as JSON text and parse them in code with JSON.parse().</p></li>
 <li><p>In a sheet with several tabs, only tabs whose name starts with shared- are delivered. Add ?sheet=name to fetch the tab shared-name.</p></li>
 </ul>
-<div class="figure"><div><div><img alt="A da.live sheet with the columns title, path and category" src="/images/build-your-site/image8.png"/></div><div>A da.live sheet with the columns title, path and category</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image8.png</div><div>A da.live sheet with the columns title, path and category</div></div></div>
 <p><strong>B. The page index</strong></p>
 <p>The index lists your published pages with the properties you choose, and is served at /query-index.json by default.</p>
 <ul>
@@ -327,7 +327,7 @@ footer  /en/footer</code></pre>
 <p>Nav, footer, fragments and library documents should not appear in lists. Exclude their paths in the index definition, as above, or do not publish them as pages. If an author sets robots to noindex on a page, filter it in your block code with the robots column.</p>
 <p><strong>E. Verify</strong></p>
 <div class="steps"><div><div><p>Publish two or three pages with complete Metadata blocks.</p></div></div><div><div><p>Open https://main--example-site--example-org.aem.live/query-index.json.</p></div></div><div><div><p>You should see one entry per published page with the properties you chose.</p></div></div><div><div><p>If it is empty, check that the pages are published, the include paths match, and you clicked <strong>Reindex</strong> after the last change.</p></div></div></div>
-<div class="figure"><div><div><img alt="query-index.json in the browser with two page entries" src="/images/build-your-site/image9.png"/></div><div>query-index.json in the browser with two page entries</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image9.png</div><div>query-index.json in the browser with two page entries</div></div></div>
 <h2>Part 7: Load JSON data into a block</h2>
 <p>Blocks read JSON with a plain fetch call. Use a relative path so the same code works on .aem.page and .aem.live. The example builds an article-list block that lists pages from query-index.json, with a filter, sorting and a Load more button. The same pattern works for any sheet, such as /data/products.json.</p>
 <h3>Step 1. Decide how authors control the block</h3>
@@ -454,7 +454,7 @@ const { data } = await resp.json();
 <p>For a multi-tab sheet, request a tab with ?sheet=name. The tab must be named shared-name.</p>
 <h3>Step 6. Test it</h3>
 <div class="steps"><div><div><p>Commit and push the block on a branch and open the branch preview URL.</p></div></div><div><div><p>Open the dev tools Network tab and confirm query-index.json returns 200.</p></div></div><div><div><p>You should see cards for the published pages under /blog/, newest first.</p></div></div><div><div><p>If the list is empty, check that the path value matches the start of your page paths, and that the pages are published and indexed (Part 6).</p></div></div></div>
-<div class="figure"><div><div><img alt="The article list block rendered with three cards" src="/images/build-your-site/image10.png"/></div><div>The article list block rendered with three cards</div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image10.png</div><div>The article list block rendered with three cards</div></div></div>
 <h2>Part 8: Redirects, metadata, sitemap, headers and robots</h2>
 <p>These settings sit around the pages. Each has a different home:</p>
 <ul>

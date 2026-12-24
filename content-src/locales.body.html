@@ -30,7 +30,7 @@
   fr/            &lt;- French (translated from /en)
     ca/  ch/             &lt;- French country locales (rollout from /fr)
   .da/translate  &lt;- the config sheet (hidden folder)</code></pre>
-<div class="figure"><div><div><img alt="da.live folder view showing en as the source with us, gb and in locale folders, plus de, fr and the hidden .da folder" src="/images/locales/image1.png"/></div><div>da.live folder view showing en as the source with us, gb and in locale folders, plus de, fr and the hidden .da folder</div></div></div>
+<div class="figure"><div><div>/images/locales/image1.png</div><div>da.live folder view showing en as the source with us, gb and in locale folders, plus de, fr and the hidden .da folder</div></div></div>
 <p><em>Figure 1. The hybrid folder layout in da.live (illustrative mock-up with placeholder names).</em></p>
 <p>The shape of this tree is yours to choose. Decide these four things before you build anything:</p>
 <div class="steps"><div><div><p><strong>One source of truth.</strong> Pick one language, normally English, where authors write first.</p></div></div><div><div><p><strong>Locale codes.</strong> Use a consistent pattern such as /en/gb (language folder, then country). Do not mix /en-gb and /en/gb in one site.</p></div></div><div><div><p><strong>Which countries get which language.</strong> List each country once under its main language.</p></div></div><div><div><p><strong>Where regional edits live.</strong> Country teams edit inside their own locale folder, such as /de/ch. Use <strong>Merge</strong> on rollout so those edits survive later updates.</p></div></div></div>
@@ -52,11 +52,11 @@
 <li><p><strong>complete.aem.publish</strong> (example false): auto-publishes finished documents unless merge conflicts exist.</p></li>
 </ul>
 <p>merge preserves regional edits where possible and overwrite replaces destination content. Set merge first for rollout so country teams keep their own changes. Leave complete.aem.publish off until your review process is proven.</p>
-<div class="figure"><div><div><img alt="The config tab of the translate sheet in da.live with rollout.conflict.behavior highlighted" src="/images/locales/image2.png"/></div><div>The config tab of the translate sheet in da.live with rollout.conflict.behavior highlighted</div></div></div>
+<div class="figure"><div><div>/images/locales/image2.png</div><div>The config tab of the translate sheet in da.live with rollout.conflict.behavior highlighted</div></div></div>
 <p><em>Figure 2. The config tab of .da/translate (illustrative mock-up).</em></p>
 <h3>The languages tab</h3>
 <p>One row per language. The locales column lists the countries that language rolls out to.</p>
-<div class="figure"><div><div><img alt="The languages tab with English, German and French rows and their country locales" src="/images/locales/image3.png"/></div><div>The languages tab with English, German and French rows and their country locales</div></div></div>
+<div class="figure"><div><div>/images/locales/image3.png</div><div>The languages tab with English, German and French rows and their country locales</div></div></div>
 <p><em>Figure 3. The languages tab (illustrative values: compare with Adobe's sample before saving).</em></p>
 <ul>
 <li><p><strong>English</strong> (en): location /en, actions Copy and Rollout, locales /en/us, /en/gb, /en/in.</p></li>
@@ -83,12 +83,12 @@
 <h2>3. Roll out a change from English to every locale</h2>
 <p>Run this routine each time English content changes. It follows the <a href="https://www.aem.live/docs/ew/authoring/translation-projects">translation projects guide</a>.</p>
 <h3>Run a project</h3>
-<div class="figure"><div><div><img alt="The Setup basics step of the Translate app with a title, three page URLs and the Validate sources button" src="/images/locales/image4.png"/></div><div>The Setup basics step of the Translate app with a title, three page URLs and the Validate sources button</div></div></div>
+<div class="figure"><div><div>/images/locales/image4.png</div><div>The Setup basics step of the Translate app with a title, three page URLs and the Validate sources button</div></div></div>
 <p><em>Figure 4. Setup basics: name the project and paste the page URLs (illustrative mock-up).</em></p>
 <div class="steps"><div><div><p>Edit and save the English page in da.live, then preview or publish it. The Translate app expects pages that are previewed or published and belong to one site.</p></div></div><div><div><p>Open <strong>Apps</strong>, then <strong>Translate</strong>. If projects exist, the Localization Dashboard shows first.</p></div></div><div><div><p>On <strong>Setup basics</strong>, enter a <strong>Title</strong> and paste the page URLs, then click <strong>Validate sources</strong>.</p></div></div><div><div><p>Review the counts for Docs, Fragments, Sheets and Errors. Referenced fragments from the same origin are added automatically. Fix blocking errors, then click <strong>Confirm options</strong>.</p></div></div><div><div><p>Set the <strong>Environment</strong> (default prod).</p></div></div><div><div><p>Set conflict behaviour for <strong>On source sync</strong>, <strong>On translation return</strong>, <strong>On source copy</strong> and <strong>On rollout</strong>. Choose <strong>Merge</strong> for rollout to keep country edits. Non-HTML files are always overwritten, and identical content is not rewritten.</p></div></div><div><div><p>For each language choose <strong>Translate</strong>, <strong>Copy</strong>, <strong>Rollout</strong> or <strong>Skip</strong>. For a changed English page: German and French get <strong>Translate</strong>, English locales get <strong>Rollout</strong>. Tick or untick locales per language.</p></div></div><div><div><p>Click <strong>Start project</strong>. If some pages sit outside the source folder, a sync step appears first: sync them or skip.</p></div></div><div><div><p>Click <strong>Translate all</strong> and watch each language go through Sent, Translated, Saved. Click <strong>Get status</strong> to refresh. Languages that depend on English show as waiting until it is saved.</p></div></div><div><div><p>If a language has locales, the rollout step runs next, using your <strong>On rollout</strong> setting. Click <strong>Complete project</strong>.</p></div></div><div><div><p>Translated pages land in the language folders (/de, /fr) and then in their locales. Each save is stored as a version you can review or restore. Edit, send for review or publish from there.</p></div></div></div>
-<div class="figure"><div><div><img alt="The Confirm options step with On rollout set to Merge and German and French set to Translate" src="/images/locales/image5.png"/></div><div>The Confirm options step with On rollout set to Merge and German and French set to Translate</div></div></div>
+<div class="figure"><div><div>/images/locales/image5.png</div><div>The Confirm options step with On rollout set to Merge and German and French set to Translate</div></div></div>
 <p><em>Figure 5. Confirm options: choose Merge for rollout and pick an action per language (illustrative mock-up).</em></p>
-<div class="figure"><div><div><img alt="Project status showing Sent, Translated and Saved counts per language and the rollout targets" src="/images/locales/image6.png"/></div><div>Project status showing Sent, Translated and Saved counts per language and the rollout targets</div></div></div>
+<div class="figure"><div><div>/images/locales/image6.png</div><div>Project status showing Sent, Translated and Saved counts per language and the rollout targets</div></div></div>
 <p><em>Figure 6. Project status, then rollout to the locales (illustrative mock-up).</em></p>
 <h3>What happens to each kind of change</h3>
 <ul>

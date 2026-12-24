@@ -370,7 +370,7 @@ page('guides', 'All Guides', 'Every Edge Delivery Services guide, with search an
 
 # ================= STAGE 4: full-detail pages (metadata, starter-code, faq, glossary, home) =================
 def fig(path, alt, caption=''):
-    return blk('figure', [[f'<img src="{path}" alt="{alt}">', caption or alt]])
+    return blk('figure', [[f'<p>{path}</p>', caption or alt]])
 
 page('metadata', 'Metadata Without a Dialog', 'Set page and site metadata in Edge Delivery Services with a site-wide sheet and a Metadata block. No dialog, no code.', 'eds, metadata, seo, da.live',
   sec('<p>In classic AEM, page metadata such as the title, description, Open Graph tags and robots rules lived in a Page Properties dialog. A developer had to build the dialog and an author had to find it. Adding a field meant a dialog change and a deployment.</p><p>Edge Delivery Services drops that contract. Metadata is content. You set it at two levels, a site-wide sheet and a per-page block, with a clear rule for which one wins. None of it needs code.</p>',
@@ -508,7 +508,7 @@ page('glossary', 'Glossary', 'Plain-language definitions of the terms used in th
 
 # ---------------- richer HOME ----------------
 page('index', 'Edge Delivery Services with da.live: The Practical Guides', 'Step-by-step guides for building an AEM Edge Delivery Services site authored in da.live.', 'eds, da.live, guides',
-  sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Clear, step-by-step guides with screenshots and copy-ready commands: set up, build, search, localise and maintain a fast AEM Edge Delivery Services site.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p>', style='hero'),
+  sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Clear, step-by-step guides with screenshots and copy-ready commands: set up, build, search, localise and maintain a fast AEM Edge Delivery Services site.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p><ul><li><strong>13</strong> step-by-step guides</li><li><strong>90+</strong> screenshots</li><li><strong>Copy-ready</strong> code and commands</li></ul>', style='hero'),
   sec('<h2>Why these guides</h2><p>Edge Delivery Services changes how AEM sites are built. Pages are written as documents, code lives in your own repository, and pages are fast by default. The official documentation is complete but spread across many places. These guides put the whole journey in order, from an empty repository to a live, multilingual, searchable site.</p>',
       blk('columns', [['<p><strong>Step by step</strong></p><p>Every guide is a numbered walkthrough. Each step says what to click, what to type and what you should see.</p>', '<p><strong>Real screenshots</strong></p><p>About 90 screenshots show the screens you will meet in da.live, Cloud Manager and the admin tools.</p>', '<p><strong>Copy and run</strong></p><p>Code and commands have a copy button. Examples use placeholder names, so nothing is tied to one company.</p>']])),
   sec('<h2>A learning path</h2>', steps(['<strong>Own your code.</strong> Start from the <a href="/starter-code">ready-made code base</a> in your own repository.', '<strong>Connect and set up.</strong> Link the repository, Cloud Manager and da.live in the <a href="/setup">setup guide</a>.', '<strong>Build the site.</strong> Pages, blocks, templates and navigation in <a href="/build-your-site">build your site</a>. Coming from classic AEM? Read <a href="/migrate-to-eds">migrating to EDS</a>.', '<strong>Add features.</strong> <a href="/metadata">Metadata</a>, <a href="/search">search</a>, <a href="/assets">AEM Assets</a>, <a href="/content-fragments">Content Fragments</a> and <a href="/translate-site">languages</a>.', '<strong>Keep it clean.</strong> Use the <a href="/admin-tools">admin tools</a> and the <a href="/stale-page-check-utility">stale page check</a>.']), style='highlight'),
@@ -519,12 +519,20 @@ page('index', 'Edge Delivery Services with da.live: The Practical Guides', 'Step
 
 # ---- nav + footer ----
 os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None
-nav = ('<body><header></header><main><div><p>Simply EDS Guides</p></div><div><ul>'
+nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></div><div><ul>'
        '<li><a href="/guides">Guides</a><ul>'
        '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/build-your-site">Build your site</a></li>'
-       '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li><li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li>'
-       '<li><a href="/stale-page-check-utility">Stale page check</a></li><li><a href="/admin-tools">Admin tools</a></li></ul></li>'
-       '<li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li></ul></div></main><footer></footer></body>')
+       '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li>'
+       '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li><li><a href="/stale-pages">Stale pages</a></li><li><a href="/stale-page-check-utility">Stale page check</a></li>'
+       '<li><a href="/admin-tools">Admin tools</a></li></ul></li>'
+       '<li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li></ul></div>'
+       '<div><p><strong><a href="/starter-code">Get the starter code</a></strong></p></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)
-open(os.path.join(OUT, 'footer.html'), 'w').write('<body><header></header><main><div><p>Example guides for Edge Delivery Services authored in da.live. All names are placeholders.</p></div></main><footer></footer></body>')
+footer = ('<body><header></header><main>'
+  '<div><p><strong>Edge Delivery Services Guide</strong></p><p>Clear, step-by-step guides for building, localising and maintaining a fast AEM Edge Delivery Services site authored in da.live.</p></div>'
+  '<div><p><strong>Guides</strong></p><ul><li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/build-your-site">Build your site</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/search">Search</a></li></ul></div>'
+  '<div><p><strong>Resources</strong></p><ul><li><a href="/guides">All guides</a></li><li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/admin-tools">Admin tools</a></li><li><a href="https://www.aem.live/docs/">Official docs (aem.live)</a></li></ul></div>'
+  '<div><p>Example guides for Edge Delivery Services authored in da.live. All names in the examples are placeholders.</p></div>'
+  '</main><footer></footer></body>')
+open(os.path.join(OUT, 'footer.html'), 'w').write(footer)
 print(sorted(os.listdir(OUT)))

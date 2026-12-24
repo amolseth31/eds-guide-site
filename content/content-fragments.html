@@ -75,13 +75,13 @@
 <h3>Step 1: Confirm the environment in Cloud Manager</h3>
 <div class="steps"><div><div><p>Open Cloud Manager and confirm the program and environment that will hold the fragments.</p></div></div><div><div><p>Confirm the Edge Delivery site is onboarded for that program, and note the site's Edge Delivery configuration pipeline if one exists.</p></div></div></div>
 <p><strong>Check:</strong> the environment is healthy and you can sign in to its author instance.</p>
-<div class="figure"><div><div><img alt="Cloud Manager environment overview with the author and publish hostnames" src="/images/content-fragments/image1.png"/></div><div>Cloud Manager environment overview with the author and publish hostnames</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image1.png</div><div>Cloud Manager environment overview with the author and publish hostnames</div></div></div>
 <p><em>Figure 1: The environment in Cloud Manager, with its author and publish hostnames. Illustrative mock-up with placeholder names.</em></p>
 <h3>Step 2: Create the model, folder and fragments in AEM</h3>
 <div class="steps"><div><div><p>In AEM author, create a content fragment model for the content, for example Press Release, with the fields title, author, text and image.</p></div></div><div><div><p>Create a dedicated folder for the fragments, for example /content/dam/example-site/press.</p></div></div><div><div><p>Open the folder's properties and, on the Cloud Services tab, set the Cloud Configuration field to the site's Edge Delivery configuration. Without this the folder does not publish to Edge Delivery.</p></div></div><div><div><p>Create one fragment in the folder to test with.</p></div></div></div>
-<div class="figure"><div><div><img alt="Content fragment model with title, author, text and image fields" src="/images/content-fragments/image2.png"/></div><div>Content fragment model with title, author, text and image fields</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image2.png</div><div>Content fragment model with title, author, text and image fields</div></div></div>
 <p><em>Figure 2: The Press Release model with its four fields. Illustrative mock-up with placeholder values.</em></p>
-<div class="figure"><div><div><img alt="Folder properties dialog on the Cloud Services tab with a Cloud Configuration selected" src="/images/content-fragments/image3.png"/></div><div>Folder properties dialog on the Cloud Services tab with a Cloud Configuration selected</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image3.png</div><div>Folder properties dialog on the Cloud Services tab with a Cloud Configuration selected</div></div></div>
 <p><em>Figure 3: The fragment folder's properties, with the Edge Delivery configuration set on the Cloud Services tab. Illustrative mock-up with placeholder values.</em></p>
 <p><strong>Check:</strong> the fragment opens in the editor and the folder shows the Edge Delivery configuration.</p>
 <h3>Step 3: Set the path mapping and the overlay</h3>
@@ -96,7 +96,7 @@
 <p>This step tells Edge Delivery where to read the fragment from and which service turns it into HTML. Send a second update to the site's content.json in the Configuration Service.</p>
 <div class="steps"><div><div><p>Sign in and get an admin API token for the org example-org.</p></div></div><div><div><p>Find the request for the site's content settings in Adobe's publishing guide and keep its URL ready.</p></div></div><div><div><p>Set source to the AEM author delivery path, with type markup and suffix .html.</p></div></div><div><div><p>Set overlay to the json2html service URL for example-org, example-site and the branch main, with type markup.</p></div></div><div><div><p>Send the request and confirm it returns a success status.</p></div></div></div>
 <p><strong>Check:</strong> read the configuration back and confirm both source and overlay are saved.</p>
-<div class="figure"><div><div><img alt="Summary of the content source and overlay settings" src="/images/content-fragments/image4.png"/></div><div>Summary of the content source and overlay settings</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image4.png</div><div>Summary of the content source and overlay settings</div></div></div>
 <p><em>Figure 4: The two settings in this step as a key summary. The literal request body is in Adobe's guide. Illustrative mock-up with placeholder values.</em></p>
 <h3>Step 5: Add the json2html rule</h3>
 <p>This step tells the json2html service how to find a fragment's data when someone publishes it. The service is configured per org, site and branch, and authenticated with an admin API token.</p>
@@ -111,7 +111,7 @@
 <li><p><strong>forwardHeaders:</strong> passes the Authorization header on to the JSON endpoint for authenticated requests.</p></li>
 </ul></div></div><div><div><p>Send the rule to the json2html configuration for your org, site and branch.</p></div></div></div>
 <p><strong>Check:</strong> paste a real published fragment URL into the regex and confirm it returns the fragment ID.</p>
-<div class="figure"><div><div><img alt="Summary of the json2html rule keys" src="/images/content-fragments/image5.png"/></div><div>Summary of the json2html rule keys</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image5.png</div><div>Summary of the json2html rule keys</div></div></div>
 <p><em>Figure 5: One rule as a key summary. Illustrative mock-up with placeholder values.</em></p>
 <h3>Step 6: Add the Mustache template to the repository</h3>
 <p>This step turns the fragment's fields into page markup. Without a template, every JSON property renders as a plain div.</p>
@@ -128,20 +128,20 @@
 &lt;/div&gt;&lt;/main&gt;</code></pre>
 <div class="steps"><div><div><p>Follow three rules from Adobe's guide: use Mustache.js syntax (triple braces keep URLs and rich text from being escaped); make asset paths absolute, or rely on relativeURLPrefix; and follow Edge Delivery's semantic HTML guidelines so the Admin API can ingest the output.</p></div></div><div><div><p>Commit and push, then check the branch preview.</p></div></div><div><div><p>Merge to main when the output looks right.</p></div></div></div>
 <p><strong>Check:</strong> publish a test fragment and open its page under /press/ on .aem.page. It should be a standalone page with all the content rendered.</p>
-<div class="figure"><div><div><img alt="Template file in the repository" src="/images/content-fragments/image6.png"/></div><div>Template file in the repository</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image6.png</div><div>Template file in the repository</div></div></div>
 <p><em>Figure 6: The template file in the repository. The markup is an illustration, not Adobe's code. Illustrative mock-up with placeholder values.</em></p>
 <h3>Step 7: Publish and test</h3>
 <div class="steps"><div><div><p>Publish the test fragment from AEM.</p></div></div><div><div><p>Open the resulting page, for example https://main--example-site--example-org.aem.page/press/launch-news.</p></div></div><div><div><p>Confirm it is a standalone page with all content rendered and no fragment reference or client-side script to fetch it.</p></div></div></div>
 <p><strong>Done when:</strong> the published fragment loads as a complete page on .aem.page, and again on .aem.live after you publish it to live.</p>
-<div class="figure"><div><div><img alt="Published fragment shown as a standalone page on the aem.page preview URL" src="/images/content-fragments/image7.png"/></div><div>Published fragment shown as a standalone page on the aem.page preview URL</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image7.png</div><div>Published fragment shown as a standalone page on the aem.page preview URL</div></div></div>
 <p><em>Figure 7: The published fragment as a standalone page on the .aem.page preview URL. Illustrative mock-up with placeholder content.</em></p>
 <h2>Use the fragment in a da.live page</h2>
 <p>The published fragment is now an ordinary Edge Delivery page, so da.live embeds it the way it embeds any fragment: with a Fragment block that points at the page's link.</p>
 <p>In Adobe's guide each fragment simply becomes a page under the mapped public path, for example /press/, delivered as plain HTML. You can link to that page directly, or embed it in another page as below.</p>
 <div class="steps"><div><div><p>Publish the content fragment from AEM first. Fragments have their own preview and publish lifecycle, separate from the page that embeds them.</p></div></div><div><div><p>In da.live, open the page at https://da.live/#/example-org/example-site/... and add a Fragment block where the content belongs.</p></div></div><div><div><p>In the block, paste the fragment page's .aem.page or .aem.live link, for example https://main--example-site--example-org.aem.page/press/launch-news.</p></div></div><div><div><p>Preview the page and check that the fragment content appears.</p></div></div><div><div><p>Publish the page.</p></div></div></div>
-<div class="figure"><div><div><img alt="da.live page with a Fragment block holding the fragment page link" src="/images/content-fragments/image8.png"/></div><div>da.live page with a Fragment block holding the fragment page link</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image8.png</div><div>da.live page with a Fragment block holding the fragment page link</div></div></div>
 <p><em>Figure 8: The Fragment block in da.live, holding the link to the published fragment page. Illustrative mock-up with placeholder names.</em></p>
-<div class="figure"><div><div><img alt="Preview page showing the fragment content embedded in the page" src="/images/content-fragments/image9.png"/></div><div>Preview page showing the fragment content embedded in the page</div></div></div>
+<div class="figure"><div><div>/images/content-fragments/image9.png</div><div>Preview page showing the fragment content embedded in the page</div></div></div>
 <p><em>Figure 9: The preview page with the fragment content embedded. Illustrative mock-up with placeholder content.</em></p>
 <p><strong>Path rule:</strong> documents under a /fragments/ folder are treated as fragments automatically, so a plain link to one is decorated without extra author work. The press pages in this guide sit under /press/, so use the Fragment block for them.</p>
 <p><strong>Search indexing:</strong> the embedded content is added in the browser, so it may not be indexed with the page that embeds it. Adobe recommends setting robots to noindex on fragment pages, either in each fragment's metadata or with a bulk metadata rule for the fragment path.</p>

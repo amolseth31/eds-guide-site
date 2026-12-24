@@ -11,7 +11,7 @@
 </ul>
 <p>All names in this guide are placeholders: org example-org, site/repo example-site, website https://www.example.com. Replace them with your own.</p>
 <p><strong>Get the code:</strong> the complete tool (HTML, CSS, JavaScript and a README) is on GitHub: <a href="https://github.com/amolseth09/stale-page-check">https://github.com/amolseth09/stale-page-check</a>. This guide only covers how to set it up and what the code does, so you do not have to copy any code from this page.</p>
-<div class="figure"><div><div><img alt="Stale Page Check, start screen" src="/images/stale-page-check-utility/image1.png"/></div><div>Stale Page Check, start screen</div></div></div>
+<div class="figure"><div><div>/images/stale-page-check-utility/image1.png</div><div>Stale Page Check, start screen</div></div></div>
 <h3>Prerequisites</h3>
 <ul>
 <li><p>An EDS project in GitHub with da.live as the authoring source, and permission to publish and unpublish.</p></li>
@@ -91,7 +91,7 @@
 <div class="steps"><div><div><p><strong>Leave the "admin.hlx.page auth token" field blank.</strong> The tool then sends the request with credentials: "include", i.e. your logged-in browser session cookie. This only works if the browser sends that cookie cross-site, which depends on the browser's cookie rules (third-party cookie blocking, SameSite). If unpublish fails with 401 or 403, use method 2.</p></div></div><div><div><p><strong>Paste the token</strong> into the field. The tool sends it as the X-Auth-Token header and sends no cookies.</p></div></div></div>
 <h3>How to get the token</h3>
 <div class="steps"><div><div><p>Open a new tab and go to https://admin.hlx.page/login. Sign in with the account that has publish rights on your site (Adobe, Microsoft or Google, depending on how your org is set up).</p></div></div><div><div><p>After login, open https://admin.hlx.page/profile. A JSON response confirms you are signed in.</p></div></div><div><div><p>Open DevTools: F12, or right-click and Inspect.</p></div></div><div><div><p>Go to <strong>Application</strong> (Chrome/Edge) or <strong>Storage</strong> (Firefox), then <strong>Cookies</strong>, then https://admin.hlx.page.</p></div></div><div><div><p>Find the cookie named <strong>auth_token</strong> and copy its <strong>Value</strong>.</p></div></div><div><div><p>Paste it into the <strong>admin.hlx.page auth token</strong> field of the tool.</p></div></div></div>
-<div class="figure"><div><div><img alt="admin.hlx.page profile and the auth_token cookie in DevTools (illustrative; value redacted)" src="/images/stale-page-check-utility/image2.png"/></div><div>admin.hlx.page profile and the auth_token cookie in DevTools (illustrative; value redacted)</div></div></div>
+<div class="figure"><div><div>/images/stale-page-check-utility/image2.png</div><div>admin.hlx.page profile and the auth_token cookie in DevTools (illustrative; value redacted)</div></div></div>
 <p>If the auth_token cookie is marked HttpOnly you cannot read it with JavaScript, but you can still copy its value by hand from the DevTools cookie table.</p>
 <h3>Handle it like a password</h3>
 <ul>
@@ -108,11 +108,11 @@
 <p><strong>2. Check the fields.</strong> Org, repo and branch are filled. The Live index URL must point at the live site's full-index.json (for example https://www.example.com/full-index.json). Paste the admin token (Step 4) if the blank-field method does not work for you.</p>
 <p><strong>3. Scan.</strong> Click <strong>Scan for stale pages</strong>. The log shows the live count, the da.live document count, sample paths from both sides, and how many matched.</p>
 <p><strong>4. Review and select.</strong> Open each Live URL if unsure. Tick only pages you are sure are stale. Pages are listed only if they are in the live index and have no da.live source.</p>
-<div class="figure"><div><div><img alt="Scan result: four stale pages, two ticked" src="/images/stale-page-check-utility/image3.png"/></div><div>Scan result: four stale pages, two ticked</div></div></div>
+<div class="figure"><div><div>/images/stale-page-check-utility/image3.png</div><div>Scan result: four stale pages, two ticked</div></div></div>
 <p><strong>5. Unpublish selected.</strong> Confirm the browser prompt. Each row shows unpublishing…, then unpublished (preview + live) or a failure reason.</p>
-<div class="figure"><div><div><img alt="Two pages unpublished, log visible" src="/images/stale-page-check-utility/image4.png"/></div><div>Two pages unpublished, log visible</div></div></div>
+<div class="figure"><div><div>/images/stale-page-check-utility/image4.png</div><div>Two pages unpublished, log visible</div></div></div>
 <p><strong>6. Manual mode.</strong> For a page the scan missed, paste paths or full live URLs (comma or new line separated) into the manual box. Tick "Also delete from da.live" to remove the source document too. The homepage / is rejected.</p>
-<div class="figure"><div><div><img alt="Manual unpublish, 2 of 2 done" src="/images/stale-page-check-utility/image5.png"/></div><div>Manual unpublish, 2 of 2 done</div></div></div>
+<div class="figure"><div><div>/images/stale-page-check-utility/image5.png</div><div>Manual unpublish, 2 of 2 done</div></div></div>
 <p><strong>7. Verify.</strong> Open one removed URL on .aem.live and .aem.page; both should return 404. Allow for CDN caching and for the query index to refresh before the page disappears from full-index.json.</p>
 <p>The screenshots above were taken from this exact code running against mock data with placeholder names (example-org, example-site, www.example.com).</p>
 <h2>Safety and troubleshooting</h2>

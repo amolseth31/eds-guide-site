@@ -37,7 +37,7 @@
   --heading-font-size-xs: 22px;
 
   /* nav height */
-  --nav-height: 64px;
+  --nav-height: 68px;
 }
 
 /* fallback fonts */
@@ -204,6 +204,12 @@ button.button.primary {
   color: var(--background-color);
 }
 
+a.button.primary {
+  background: linear-gradient(135deg, #3b63fb, #22a9ee);
+  border-color: transparent;
+  color: #fff;
+}
+
 a.button.primary:hover,
 a.button.primary:focus-visible,
 button.button.primary:hover,
@@ -329,24 +335,6 @@ main .section.highlight {
   background-color: var(--light-color);
 }
 
-main .section.hero {
-  background:
-    radial-gradient(circle at 85% 20%, rgb(127 182 255 / 28%), transparent 40%),
-    linear-gradient(135deg, #0f1b3d 0%, #1d3a8a 100%);
-  color: #fff;
-}
-
-main .section.hero h1 {
-  max-width: 800px;
-  color: #fff;
-  font-size: var(--heading-font-size-xxl);
-}
-
-main .section.hero > div {
-  padding-top: 40px;
-  padding-bottom: 40px;
-}
-
 main .section.hero a.button,
 main .section.hero p a:any-link {
   color: #fff;
@@ -384,11 +372,6 @@ li code {
 
 .code-copy:hover { background: rgb(255 255 255 / 22%); }
 
-main .section.hero p {
-  max-width: 640px;
-  color: #d6e2ff;
-}
-
 main .section.hero a.button.primary {
   background: #fff;
   border-color: #fff;
@@ -399,3 +382,140 @@ main .section.hero a.button.secondary {
   border-color: #fff;
   color: #fff;
 }
+
+/* ---- brand polish ---- */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+main .section.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 82% 18%, rgb(34 193 238 / 32%), transparent 42%),
+    radial-gradient(circle at 12% 90%, rgb(111 66 255 / 30%), transparent 45%),
+    linear-gradient(135deg, #0a1230 0%, #16307e 60%, #1f4bc4 100%);
+  background-size: 140% 140%;
+  color: #fff;
+  animation: hero-shift 16s ease-in-out infinite alternate;
+}
+
+main .section.hero::before {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -80px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 14%), transparent 65%);
+  pointer-events: none;
+}
+
+main .section.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
+  pointer-events: none;
+}
+
+main .section.hero > div {
+  position: relative;
+  z-index: 1;
+  padding-top: 84px;
+  padding-bottom: 88px;
+}
+
+main .section.hero h1 {
+  max-width: 860px;
+  margin-top: 0;
+  color: #fff;
+  font-size: clamp(38px, 5.4vw, 66px);
+  letter-spacing: -0.5px;
+  line-height: 1.08;
+  text-shadow: 0 4px 30px rgb(0 0 0 / 25%);
+}
+
+main .section.hero p {
+  max-width: 680px;
+  color: #d6e2ff;
+  font-size: 20px;
+}
+
+main .section.hero p.button-wrapper {
+  display: inline-block;
+  margin: 14px 12px 0 0;
+}
+
+main .section.hero a.button {
+  padding: 0.7em 1.7em;
+  font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+main .section.hero a.button:hover {
+  box-shadow: 0 12px 28px rgb(0 0 0 / 30%);
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+main .section.hero ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 38px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+main .section.hero li {
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 99px;
+  padding: 9px 18px;
+  background: rgb(255 255 255 / 10%);
+  backdrop-filter: blur(6px);
+  color: #dce8ff;
+  font-size: 15px;
+}
+
+main .section.hero li strong {
+  color: #fff;
+  font-size: 17px;
+}
+
+@keyframes hero-shift {
+  to { background-position: 100% 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main .section.hero {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* accent bar under section headings on non-guide pages */
+body:not(.guide) main > .section:not(.hero) h2 {
+  position: relative;
+  padding-bottom: 14px;
+}
+
+body:not(.guide) main > .section:not(.hero) h2::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 56px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #3b63fb, #22c1ee);
+}
+

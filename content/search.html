@@ -16,7 +16,7 @@
 <h2>How search works</h2>
 <p>Search on a da.live site is client-side. Edge Delivery builds a JSON index of your pages, and a block in the browser fetches it and filters the entries.</p>
 <div class="steps"><div><div><p>An author publishes a page in da.live. The indexer adds it to the index. Unpublishing removes it.</p></div></div><div><div><p>The index is served as JSON at /query-index.json by default. You can change the path or define more than one index.</p></div></div><div><div><p>The search block fetches that JSON, once, when the visitor starts typing.</p></div></div><div><div><p>The block filters the entries in the browser and lists the matches.</p></div></div></div>
-<div class="figure"><div><div><img alt="Five boxes in a row: publish, index, JSON file, search block, results" src="/images/search/image1.png"/></div><div>Five boxes in a row: publish, index, JSON file, search block, results</div></div></div>
+<div class="figure"><div><div>/images/search/image1.png</div><div>Five boxes in a row: publish, index, JSON file, search block, results</div></div></div>
 <p><em>Figure 1: From a published page to a search result. Illustrative mock-up with placeholder values.</em></p>
 <p>Five facts shape the setup:</p>
 <ul>
@@ -69,7 +69,7 @@ git push origin main</code></pre>
 <ol start="5">
 <li><p>Open the file on GitHub and confirm it sits in the repository root, as in Figure 2.</p></li>
 </ol>
-<div class="figure"><div><div><img alt="Repository root with helix-query.yaml highlighted and its first lines shown" src="/images/search/image2.png"/></div><div>Repository root with helix-query.yaml highlighted and its first lines shown</div></div></div>
+<div class="figure"><div><div>/images/search/image2.png</div><div>Repository root with helix-query.yaml highlighted and its first lines shown</div></div></div>
 <p><em>Figure 2: helix-query.yaml in the repository root. Illustrative mock-up with placeholder values.</em></p>
 <p>How to read it:</p>
 <ul>
@@ -85,7 +85,7 @@ git push origin main</code></pre>
   -H "Content-Type: text/yaml" \
   -H "x-auth-token: &lt;your-token&gt;" \
   --data @helix-query.yaml</code></pre>
-<div class="figure"><div><div><img alt="Terminal showing the curl command that uploads the index definition" src="/images/search/image3.png"/></div><div>Terminal showing the curl command that uploads the index definition</div></div></div>
+<div class="figure"><div><div>/images/search/image3.png</div><div>Terminal showing the curl command that uploads the index definition</div></div></div>
 <p><em>Figure 3: Uploading the definition from a terminal. Illustrative mock-up with placeholder values.</em></p>
 <p>The site must already exist in the Configuration Service, and the org needs a matching GitHub org with at least one repository synced through AEM Code Sync. If you later change the site's content configuration, index configs are not migrated automatically and must be created again.</p>
 <p><strong>Done when:</strong> the definition is in the repository, or the request returns a success status.</p>
@@ -94,17 +94,17 @@ git push origin main</code></pre>
 <ol>
 <li><p><strong>Test the selectors locally.</strong> In your project folder run aem up --print-index. Keep the local preview running and edit the index definition. The AEM CLI prints the index record each time you change the configuration, which helps you find the right CSS selectors. If a value such as title comes back empty, fix its select line and save again.</p></li>
 </ol>
-<div class="figure"><div><div><img alt="Terminal output listing the index record for one page" src="/images/search/image4.png"/></div><div>Terminal output listing the index record for one page</div></div></div>
+<div class="figure"><div><div>/images/search/image4.png</div><div>Terminal output listing the index record for one page</div></div></div>
 <p><em>Figure 4: The index record printed by the CLI for one page. The exact output format may differ. Illustrative mock-up with placeholder values.</em></p>
 <ol start="2">
 <li><p><strong>Check one published page.</strong> Open https://admin.hlx.page/index/example-org/example-site/main/&lt;path&gt; in your browser, replacing &lt;path&gt; with a published page, for example blog/first-post. The data node holds that page's index record.</p></li>
 </ol>
-<div class="figure"><div><div><img alt="Browser showing the Admin API index record for one page" src="/images/search/image5.png"/></div><div>Browser showing the Admin API index record for one page</div></div></div>
+<div class="figure"><div><div>/images/search/image5.png</div><div>Browser showing the Admin API index record for one page</div></div></div>
 <p><em>Figure 5: The index record for a single page. Illustrative mock-up with placeholder values.</em></p>
 <ol start="3">
 <li><p><strong>Check the whole live index.</strong> Open https://main--example-site--example-org.aem.live/query-index.json. Confirm that total matches the number of published pages you expect and that each entry in data has a title and description.</p></li>
 </ol>
-<div class="figure"><div><div><img alt="Browser showing query-index.json with total, offset, limit and data" src="/images/search/image6.png"/></div><div>Browser showing query-index.json with total, offset, limit and data</div></div></div>
+<div class="figure"><div><div>/images/search/image6.png</div><div>Browser showing query-index.json with total, offset, limit and data</div></div></div>
 <p><em>Figure 6: The live index as JSON. Illustrative mock-up with placeholder values.</em></p>
 <div class="steps"><div><div><p><strong>Re-index after a change.</strong> Publish the affected pages again after you change the index rules.</p></div></div><div><div><p><strong>Look for errors.</strong> The Log Viewer, filtered by Indexer, shows indexing errors.</p></div></div></div>
 <p>Preview does not feed the default index, so a page appears in /query-index.json only after it is published.</p>
@@ -223,7 +223,7 @@ export default async function decorate(block) {
 .search .search-results-list p {
   margin: 0;
 }</code></pre>
-<div class="figure"><div><div><img alt="GitHub branch view showing search.js and search.css inside blocks/search" src="/images/search/image7.png"/></div><div>GitHub branch view showing search.js and search.css inside blocks/search</div></div></div>
+<div class="figure"><div><div>/images/search/image7.png</div><div>GitHub branch view showing search.js and search.css inside blocks/search</div></div></div>
 <p><em>Figure 7: The two block files on the feature branch. Illustrative mock-up with placeholder values.</em></p>
 <p>What the code does:</p>
 <ul>
@@ -237,15 +237,15 @@ export default async function decorate(block) {
 <p><strong>Done when:</strong> the files are pushed and the branch builds without errors.</p>
 <h2>Step 4: Add the block in da.live and test</h2>
 <div class="steps"><div><div><p>Open da.live and go to your site's folder: https://da.live/#/example-org/example-site.</p></div></div><div><div><p>Create a new page named search, so that its address becomes /search.</p></div></div><div><div><p>In the page, insert a table with one column and one row. Type Search in the cell. This first row is the block name, and it must match the block folder name search.</p></div></div><div><div><p>Optional: add a second row with a single cell holding a link to a different index, for example /blog/query-index.json. Leave the row out to use /query-index.json.</p></div></div></div>
-<div class="figure"><div><div><img alt="da.live editor with a Search block table and an optional index link row" src="/images/search/image8.png"/></div><div>da.live editor with a Search block table and an optional index link row</div></div></div>
+<div class="figure"><div><div>/images/search/image8.png</div><div>da.live editor with a Search block table and an optional index link row</div></div></div>
 <p><em>Figure 8: The Search block table in da.live. Illustrative mock-up with placeholder values.</em></p>
 <div class="steps"><div><div><p>Click Preview. The block code is still on your feature branch, so test it on the branch address: https://feat-search--example-site--example-org.aem.page/search.</p></div></div><div><div><p>Click into the search box and type a word from a published page's title or description. After a short pause the matching pages appear. Click one result to check that it opens the right page.</p></div></div></div>
-<div class="figure"><div><div><img alt="Search page with the word speed typed and three results listed" src="/images/search/image9.png"/></div><div>Search page with the word speed typed and three results listed</div></div></div>
+<div class="figure"><div><div>/images/search/image9.png</div><div>Search page with the word speed typed and three results listed</div></div></div>
 <p><em>Figure 9: Results for a typed word. Illustrative mock-up with placeholder values.</em></p>
 <ol start="7">
 <li><p>Type a word that matches nothing and confirm the "No results" message appears.</p></li>
 </ol>
-<div class="figure"><div><div><img alt="Search page showing a no results message" src="/images/search/image10.png"/></div><div>Search page showing a no results message</div></div></div>
+<div class="figure"><div><div>/images/search/image10.png</div><div>Search page showing a no results message</div></div></div>
 <p><em>Figure 10: The empty state. Illustrative mock-up with placeholder values.</em></p>
 <div class="steps"><div><div><p>Open a pull request from feat-search into main and merge it.</p></div></div><div><div><p>In da.live, publish the search page. Open https://main--example-site--example-org.aem.live/search and repeat the test.</p></div></div><div><div><p>Add a link to /search in your navigation document and publish it, so visitors can find the page.</p></div></div></div>
 <p><strong>Done when:</strong> the published /search page on .aem.live returns matching pages for a test word.</p>

@@ -33,14 +33,14 @@
 </ul>
 <div class="steps"><div><div><p>Save. Saving triggers a full restart of the environment, which takes about 10 to 20 minutes.</p></div></div><div><div><p>If the assets pane shows an error afterwards, wait 5 to 10 minutes after Cloud Manager reports the variable as saved, then check again.</p></div></div></div>
 <p><strong>Check:</strong> Cloud Manager shows the variable saved and the environment healthy.</p>
-<div class="figure"><div><div><img alt="Cloud Manager environment configuration showing the ADOBE_PROVIDED_CLIENT_ID variable" src="/images/assets/image1.png"/></div><div>Cloud Manager environment configuration showing the ADOBE_PROVIDED_CLIENT_ID variable</div></div></div>
+<div class="figure"><div><div>/images/assets/image1.png</div><div>Cloud Manager environment configuration showing the ADOBE_PROVIDED_CLIENT_ID variable</div></div></div>
 <p><em>Figure 1: The environment variable in Cloud Manager, under the environment's Configuration tab (Add / Update). Illustrative mock-up with placeholder names.</em></p>
 <h3>Step 2: Confirm the assets are published</h3>
 <p>Publish the folders authors will use from AEM Assets. Unpublished assets break in the editor, and an author-only environment is not supported.</p>
 <h3>Step 3: Open the site configuration in Experience Workspace</h3>
 <div class="steps"><div><div><p>Sign in to da.live with the org that is allowed in AEM.</p></div></div><div><div><p>Open the site root example-org/example-site in the content browser.</p></div></div><div><div><p>Select Site Settings in the toolbar, then Config Sheet. The configuration opens as a data sheet of key and value rows. Adobe's page describes a gears icon at the end of the breadcrumbs instead; use whichever entry your version of the interface shows.</p></div></div></div>
 <p>Site-level values override org-level values, so set the keys at the site level unless every site in the org should share them. Some older write-ups configure the same keys at the org level from https://da.live/config#/example-org/.</p>
-<div class="figure"><div><div><img alt="da.live site view with the Site Settings menu open, showing Configuration, Permissions and Config Sheet" src="/images/assets/image2.png"/></div><div>da.live site view with the Site Settings menu open, showing Configuration, Permissions and Config Sheet</div></div></div>
+<div class="figure"><div><div>/images/assets/image2.png</div><div>da.live site view with the Site Settings menu open, showing Configuration, Permissions and Config Sheet</div></div></div>
 <p><em>Figure 2: The Site Settings menu on the site root. Choose Config Sheet to open the key and value sheet. Illustrative mock-up with placeholder names.</em></p>
 <h3>Step 4: Add the required key</h3>
 <p>Add one row to the data sheet and save:</p>
@@ -49,7 +49,7 @@
 <li><p>Key aem.repositoryId, value delivery-pXXXX-eYYYY.adobeaemcloud.com: turns on delivery (Dynamic Media) mode.</p></li>
 </ul>
 <p>Use one of the two rows, not both. The author- or delivery- prefix is what selects the mode.</p>
-<div class="figure"><div><div><img alt="Site configuration data sheet with the aem.repositoryId key" src="/images/assets/image3.png"/></div><div>Site configuration data sheet with the aem.repositoryId key</div></div></div>
+<div class="figure"><div><div>/images/assets/image3.png</div><div>Site configuration data sheet with the aem.repositoryId key</div></div></div>
 <p><em>Figure 3: The site configuration with the required aem.repositoryId row. Illustrative mock-up with placeholder values.</em></p>
 <h3>Step 5: Add optional keys</h3>
 <ul>
@@ -62,7 +62,7 @@
 <li><p><strong>aem.assets.disableLocalUpload = true:</strong> block local image uploads so authors add images only from AEM Assets. Works only when aem.repositoryId is set.</p></li>
 </ul>
 <p>If you want folder browsing and Dynamic Media URLs together, use the author- repository ID with aem.asset.dm.delivery = on.</p>
-<div class="figure"><div><div><img alt="Site configuration data sheet with the required and optional keys" src="/images/assets/image4.png"/></div><div>Site configuration data sheet with the required and optional keys</div></div></div>
+<div class="figure"><div><div>/images/assets/image4.png</div><div>Site configuration data sheet with the required and optional keys</div></div></div>
 <p><em>Figure 4: The same sheet with optional keys added. Illustrative mock-up with placeholder values.</em></p>
 <h3>Step 6: Optional, deliver assets on your site's own domain</h3>
 <p>Use this only if your site runs on the Adobe Managed CDN. It needs the Edge Delivery site onboarded in Cloud Manager and mapped to a custom domain with the Adobe Managed CDN option, an Edge Delivery configuration pipeline, and a custom domain on the assets delivery tier.</p>
@@ -70,9 +70,9 @@
 <h3>Step 7: Test the connection</h3>
 <div class="steps"><div><div><p>Open any page in da.live.</p></div></div><div><div><p>Select the image icon in the toolbar. The AEM Assets dialog opens and lists your assets.</p></div></div><div><div><p>Insert a published image and confirm it renders in the editor.</p></div></div><div><div><p>Preview and publish the page, then open it on https://main--example-site--example-org.aem.page and .aem.live.</p></div></div></div>
 <p><strong>Done when:</strong> the asset shows in the dialog, renders in the editor, and loads on the preview and live pages.</p>
-<div class="figure"><div><div><img alt="da.live editor with the AEM Assets panel listing approved assets" src="/images/assets/image5.png"/></div><div>da.live editor with the AEM Assets panel listing approved assets</div></div></div>
+<div class="figure"><div><div>/images/assets/image5.png</div><div>da.live editor with the AEM Assets panel listing approved assets</div></div></div>
 <p><em>Figure 5: The AEM Assets panel in the editor, listing approved assets. Illustrative mock-up with placeholder assets.</em></p>
-<div class="figure"><div><div><img alt="da.live editor with an asset inserted into the hero block" src="/images/assets/image6.png"/></div><div>da.live editor with an asset inserted into the hero block</div></div></div>
+<div class="figure"><div><div>/images/assets/image6.png</div><div>da.live editor with an asset inserted into the hero block</div></div></div>
 <p><em>Figure 6: The inserted asset shown in the hero block. Illustrative mock-up with placeholder content.</em></p>
 <h2>Authoring with AEM Assets in da.live</h2>
 <div class="steps"><div><div><p>Open the page in da.live and place the cursor where the image belongs, inside a block cell or in default content.</p></div></div><div><div><p>Select the image icon in the toolbar. The AEM Assets dialog opens.</p></div></div><div><div><p>Browse or search, choose a published asset and confirm. The image is inserted into the page.</p></div></div><div><div><p>If Smart Crop is enabled (aem.asset.smartcrop.select = on), pick the crop in the dialog that appears.</p></div></div><div><div><p>Preview the page, check it on the .aem.page URL, then publish.</p></div></div></div>

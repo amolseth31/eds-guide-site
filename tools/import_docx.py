@@ -83,20 +83,17 @@ def convert(docx, slug):
             alt = img.get('alt', '')
             blk = soup.new_tag('div', **{'class': 'figure'})
             row = soup.new_tag('div'); c1 = soup.new_tag('div'); c2 = soup.new_tag('div')
-            ni = soup.new_tag('img', src=f'/images/{slug}/{name}', alt=alt); c1.append(ni); c2.string = alt
+            c1.string = f'/images/{slug}/{name}'; c2.string = alt
             row.append(c1); row.append(c2); blk.append(row)
             p.replace_with(blk)
     # images anywhere else (inside list items etc.) -> plain <img> with a copied, resized file
     for img in soup.find_all('img'):
-        if str(img.get('src', '')).startswith('/images/'): continue
         src = os.path.join(tmp, 'm', 'media', os.path.basename(img['src']))
         name = os.path.basename(src)
         im = Image.open(src)
         if im.width > 1400: im = im.resize((1400, round(im.height * 1400 / im.width)))
         im.save(os.path.join(imgdir, name))
-        img['src'] = f'/images/{slug}/{name}'
-        img.attrs.pop('style', None); img.attrs.pop('width', None); img.attrs.pop('height', None)
-        img['loading'] = 'lazy'
+        img.replace_with(f"[[img:/images/{slug}/{name}|{img.get('alt','')}]]")
     # Step paragraphs -> h3
     for p in soup.find_all('p'):
         st = p.find('strong')

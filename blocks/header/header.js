@@ -109,10 +109,21 @@ export default async function decorate(block) {
   });
 
   const navBrand = nav.querySelector('.nav-brand');
-  const brandLink = navBrand.querySelector('.button');
-  if (brandLink) {
-    brandLink.className = '';
-    brandLink.closest('.button-container').className = '';
+  if (navBrand) {
+    const text = navBrand.textContent.trim() || 'Edge Delivery Services Guide';
+    const match = text.match(/^(.*?)\s+(Guides?)$/);
+    const [main, accent] = match ? [match[1], match[2]] : [text, ''];
+    navBrand.innerHTML = `<a class="brand-link" href="/" aria-label="${text}">
+      <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
+        <defs><linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b63fb"/><stop offset="1" stop-color="#22c1ee"/></linearGradient></defs>
+        <rect width="40" height="40" rx="11" fill="url(#brand-grad)"/>
+        <rect x="11" y="10" width="18" height="4.5" rx="2.25" fill="#fff"/>
+        <rect x="11" y="17.75" width="12" height="4.5" rx="2.25" fill="#fff"/>
+        <rect x="11" y="25.5" width="18" height="4.5" rx="2.25" fill="#fff"/>
+        <circle cx="30" cy="20" r="2.6" fill="#ffd166"/>
+      </svg>
+      <span class="brand-text"><span class="brand-main">${main}</span>${accent ? `<span class="brand-accent">${accent}</span>` : ''}</span>
+    </a>`;
   }
 
   const navSections = nav.querySelector('.nav-sections');

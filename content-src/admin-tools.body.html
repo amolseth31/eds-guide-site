@@ -40,7 +40,7 @@
 <p>Site Admin is at https://tools.aem.live/tools/site-admin/index.html. Its description reads "Manage the sites of an org, or a single site you have access to."</p>
 <div class="steps"><div><div><p>Open Site Admin.</p></div></div><div><div><p>In <strong>Organization</strong>, type your org name, example-org. The field can arrive prefilled with another value, so check it.</p></div></div><div><div><p>Leave <strong>Site (optional)</strong> empty to see every site in the org. Type example-site to look at one site.</p></div></div><div><div><p>Select <strong>List</strong>. Select <strong>Reset</strong> to clear the form.</p></div></div></div>
 <p>If the list loads, your sign-in and role work. If it does not, go back to Step 1 and confirm you are signed in to Sidekick on a project of the same org.</p>
-<div class="figure"><div><div><img alt="Site Admin with example-org typed in the Organization field, before selecting List" src="/images/admin-tools/image1.png"/></div><div>Site Admin with example-org typed in the Organization field, before selecting List</div></div></div>
+<div class="figure"><div><div>/images/admin-tools/image1.png</div><div>Site Admin with example-org typed in the Organization field, before selecting List</div></div></div>
 <p><em>Site Admin: type the organization, leave Site empty to list all sites, then select List.</em></p>
 <p>Screenshot to take: the list after you select List. Blur or rename real site names.</p>
 <h2>Step 3: Add users and roles in User Admin</h2>
@@ -59,7 +59,7 @@
 <li><p>admin: all permissions</p></li>
 </ul>
 <p>Give people the smallest role that does the job. Authors who only preview need author. People who publish need publish. Log access needs a role that includes log read. If a person gets a 403 when creating a site or opening the Log Viewer, Adobe's support article says to give them the Org Admin role for the org.</p>
-<div class="figure"><div><div><img alt="User Admin with the organization filled in and the Site field empty, before Fetch Users" src="/images/admin-tools/image2.png"/></div><div>User Admin with the organization filled in and the Site field empty, before Fetch Users</div></div></div>
+<div class="figure"><div><div>/images/admin-tools/image2.png</div><div>User Admin with the organization filled in and the Site field empty, before Fetch Users</div></div></div>
 <p><em>User Admin: with Site empty you manage org-level users. Fill Site to manage site-specific access.</em></p>
 <p>Screenshot to take: User Admin after Fetch Users, showing the list. Blur all email addresses.</p>
 <p>Screenshot to take: the add-user form or dialog, with a test email address and a role chosen.</p>
@@ -89,7 +89,7 @@
 <p>Screenshot to take: Sitemap Admin after Fetch, with the Sitemaps list.</p>
 <h2>Step 9: Make any other Admin API call in Admin Edit</h2>
 <p>Admin Edit (/tools/admin-edit/index.html) is the generic tool. It has an <strong>Admin URL</strong> field, a <strong>Fetch</strong> button, a <strong>Body</strong> editor, a <strong>Method</strong> selector and a <strong>Save</strong> button, and it points to aem.live/docs/admin for supported calls. Use it when no dedicated tool exists. Because it can send any call, treat it as a power tool and test on a copy of the site first.</p>
-<div class="figure"><div><div><img alt="Admin Edit with an Admin URL typed in, before selecting Fetch" src="/images/admin-tools/image3.png"/></div><div>Admin Edit with an Admin URL typed in, before selecting Fetch</div></div></div>
+<div class="figure"><div><div>/images/admin-tools/image3.png</div><div>Admin Edit with an Admin URL typed in, before selecting Fetch</div></div></div>
 <p><em>Admin Edit: paste an Admin API URL, select Fetch, then edit the Body and save.</em></p>
 <h2>Step 10: Run bulk operations</h2>
 <p>Bulk Operations is at https://tools.aem.live/tools/bulk/index.html. The page says it "provides an interface for preview, publish, index, unpublish, and unpreview operations, grouped by organization, site, and branch." It covers unpublish and unpreview as well, which the da.live Bulk app page I read does not mention.</p>
@@ -109,7 +109,7 @@
 <p>Page Status is at https://tools.aem.live/tools/page-status/index.html. It is called the Bulk Page Status Viewer, and it "displays the current preview/publish status of a site or subpath in a site."</p>
 <div class="steps"><div><div><p>Enter <strong>Organization</strong> and <strong>Site</strong>.</p></div></div><div><div><p>In <strong>Path</strong>, leave it blank for the whole site, or enter a subpath such as /en/ or /blog/.</p></div></div><div><div><p>Select <strong>Submit</strong>.</p></div></div><div><div><p>Use the <strong>Filter status by</strong> controls. The columns are Path, Redirect, Status, Source Modified, Last Preview and Last Publish.</p></div></div><div><div><p>Select <strong>Download CSV</strong> to save the table. A <strong>Content Diff</strong> button is also on the page.</p></div></div></div>
 <p>Use it before and after a bulk publish. Pages whose Last Publish date is older than Source Modified still need publishing.</p>
-<div class="figure"><div><div><img alt="Bulk Page Status with example-org, example-site and the path /en/ entered, before Submit" src="/images/admin-tools/image4.png"/></div><div>Bulk Page Status with example-org, example-site and the path /en/ entered, before Submit</div></div></div>
+<div class="figure"><div><div>/images/admin-tools/image4.png</div><div>Bulk Page Status with example-org, example-site and the path /en/ entered, before Submit</div></div></div>
 <p><em>Page Status: leave Path blank for the whole site, or enter a subpath such as /en/.</em></p>
 <p>Screenshot to take: the result table with a few rows. Blur real page paths if they reveal a project.</p>
 <h2>Step 12: Stage releases with Snapshot Admin</h2>
@@ -121,7 +121,7 @@
 <p>Version Admin is at https://tools.aem.live/tools/version-admin/index.html. Its description is "View and Manage different versions of configurations for Sites, Profiles and Orgs."</p>
 <div class="steps"><div><div><p>Open <strong>Type</strong> and choose <strong>Site</strong>, <strong>Organization</strong> or <strong>Profile</strong>.</p></div></div><div><div><p>Fill in the org, and the site or profile name that the type asks for.</p></div></div><div><div><p>Select <strong>Fetch Versions</strong>. Select <strong>Reset</strong> to start again.</p></div></div><div><div><p>Compare versions and restore an older one if a change broke the site.</p></div></div></div>
 <p>Steps 3 and 4 describe what the tool is for. I did not fetch versions, so confirm the restore control on your screen.</p>
-<div class="figure"><div><div><img alt="Version Admin with Type set to Site and the organization and site filled in" src="/images/admin-tools/image5.png"/></div><div>Version Admin with Type set to Site and the organization and site filled in</div></div></div>
+<div class="figure"><div><div>/images/admin-tools/image5.png</div><div>Version Admin with Type set to Site and the organization and site filled in</div></div></div>
 <p><em>Version Admin: choose Site, Organization or Profile, fill the fields, then select Fetch Versions.</em></p>
 <p>Screenshot to take: the version list after Fetch Versions.</p>
 <h2>Step 14: Read the audit log in the Log Viewer</h2>
@@ -129,7 +129,7 @@
 <div class="steps"><div><div><p>Sign in to Sidekick on your site in another tab.</p></div></div><div><div><p>Open the Log Viewer.</p></div></div><div><div><p>Enter <strong>Organization</strong> and <strong>Site</strong>.</p></div></div><div><div><p>Choose a <strong>Timeframe</strong>.</p></div></div><div><div><p>Select <strong>Submit</strong>. Before you submit, the table says "Submit the form above to display logs."</p></div></div><div><div><p>Narrow the results with <strong>Filter logs by</strong>: Timestamp, Route, User, Source, Path(s) / Details, Method, Status, IP and Duration.</p></div></div><div><div><p>Select <strong>Download CSV</strong> to keep a copy.</p></div></div><div><div><p>Select <strong>Reset</strong> to start again.</p></div></div></div>
 <p>The audit log records successful Admin operations such as preview, live, index, cache, code, config, sitemap and job, and logs are kept indefinitely according to the AEM documentation. Use it to answer who published a page, when a bulk job ran and who changed the configuration. Reading logs needs a role that includes log read, such as author.</p>
 <p>I did not submit the form, so the exact timeframe choices and the layout of rows are not described here.</p>
-<div class="figure"><div><div><img alt="Log Viewer form with organization, site and the Last 24 hours timeframe, before Submit" src="/images/admin-tools/image6.png"/></div><div>Log Viewer form with organization, site and the Last 24 hours timeframe, before Submit</div></div></div>
+<div class="figure"><div><div>/images/admin-tools/image6.png</div><div>Log Viewer form with organization, site and the Last 24 hours timeframe, before Submit</div></div></div>
 <p><em>Log Viewer: you need to be signed in to the AEM Sidekick for the site in another tab first.</em></p>
 <p>Screenshot to take: the results table with a few preview and live rows. Blur user emails and IP addresses.</p>
 <h2>Step 15: Translate the site</h2>

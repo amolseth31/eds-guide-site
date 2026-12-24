@@ -1,7 +1,17 @@
 export default function decorate(block) {
-  const img = block.querySelector('img');
-  if (!img) return;
   const cells = [...block.querySelectorAll(':scope > div > div')];
+  let img = block.querySelector('img');
+  if (!img) {
+    // image authored as a plain text path (e.g. /images/setup/image1.png) so the
+    // content pipeline leaves it alone; the image is served from the code repo
+    const pathCell = cells.find((c) => /^\/?images\//.test(c.textContent.trim()));
+    if (!pathCell) return;
+    img = document.createElement('img');
+    const caption0 = cells.find((c) => c !== pathCell);
+    img.src = pathCell.textContent.trim().replace(/^(?!\/)/, '/');
+    img.alt = caption0 ? caption0.textContent.trim() : '';
+    pathCell.replaceChildren(img);
+  }
   const captionCell = cells.find((c) => !c.querySelector('img') && c.textContent.trim());
   const caption = captionCell ? captionCell.textContent.trim() : img.alt;
   img.loading = 'lazy';

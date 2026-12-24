@@ -246,7 +246,37 @@ function addReadingProgress() {
  * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
+/**
+ * Turns [[img:/images/x.png|alt text]] tokens into images served from the code repo.
+ * @param {Element} main The main element
+ */
+function decorateImageTokens(main) {
+  const re = /\[\[img:([^|\]]+)\|?([^\]]*)\]\]/g;
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.nodeValue.includes('[[img:')) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    const text = node.nodeValue;
+    text.replace(re, (m, src, alt, idx) => {
+      frag.append(text.slice(last, idx));
+      const img = document.createElement('img');
+      img.src = src.trim();
+      img.alt = alt.trim();
+      img.loading = 'lazy';
+      frag.append(img);
+      last = idx + m.length;
+      return m;
+    });
+    frag.append(text.slice(last));
+    node.replaceWith(frag);
+  });
+}
+
+// eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
+  decorateImageTokens(main);
   decorateIcons(main);
   buildAutoBlocks(main);
   buildGuideChrome(main);
