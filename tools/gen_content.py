@@ -517,6 +517,24 @@ page('index', 'Edge Delivery Services with da.live: The Practical Guides', 'Step
   sec('<h2>How the pieces fit</h2>', ul(['<strong>Authors</strong> write pages in da.live. The page path is the URL.', '<strong>Developers</strong> own the code in a Git repository. There is no build step.', '<strong>Cloud Manager</strong> links the repository to the site, so a push to <code>main</code> puts code live.', '<strong>Preview</strong> is on <code>.aem.page</code> and live is on <code>.aem.live</code>. Check on preview first.'])),
   sec('<h2>Quick answers</h2>', faq([['Is there a build step?', '<p>No. What is in your repository is what runs.</p>'], ['Do I need to sync with Adobe\'s repository?', '<p>No. Copy the starter code into your own repository once. See <a href="/starter-code">starter code</a>.</p>'], ['Where is the full list of questions?', '<p>On the <a href="/faq">FAQ</a> page. Terms are explained in the <a href="/glossary">glossary</a>.</p>']])))
 
+page('embitel', 'Build your Edge Delivery Services site with Embitel', 'How Embitel Technologies can help you design, build, migrate and run a fast Edge Delivery Services site authored in da.live.', 'embitel, eds, aem, services',
+  sec('<h1>Your site on Edge Delivery Services, built with Embitel</h1><p>This guide site is itself an Edge Delivery Services project: authored in da.live, delivered from your own repository, and fast by default. Embitel Technologies can build the same for your brand.</p><p><strong><a href="#get-in-touch">Talk to us</a></strong></p><p><em><a href="/guides">See the guides behind it</a></em></p><ul><li><strong>100%</strong> authored as documents</li><li><strong>No</strong> build step</li><li><strong>Your</strong> code, your repository</li></ul>', style='hero'),
+  sec('<h2>What you are looking at</h2><p>Every page here was written in da.live and published to Edge Delivery Services. The header, the guide template, the table of contents, the screenshot viewer, the search and the tabs are custom blocks that live in one code repository. Nothing is bolted on, and there is no build pipeline to maintain.</p>',
+      blk('columns', [['<p><strong>Fast for visitors</strong></p><p>Pages are served from the edge with a lean, plain JavaScript front end. That is what makes strong page speed scores a default, not a project.</p>', '<p><strong>Easy for authors</strong></p><p>Authors write in a document editor and use ready-made blocks. New pages need no developer.</p>', '<p><strong>Simple for developers</strong></p><p>Blocks are small JavaScript and CSS files. A change is a commit, and it is live after a publish.</p>']])),
+  sec('<h2>How an engagement can run</h2>', steps([
+    '<strong>Discover.</strong> Review your current site, content types, integrations and goals, and agree what moves to Edge Delivery Services.',
+    '<strong>Design and model.</strong> Map each template and component to a block, and agree the content model authors will use.',
+    '<strong>Build.</strong> Set up your repository, da.live site and Cloud Manager connection, then build the blocks and styles. The <a href="/setup">setup guide</a> and <a href="/starter-code">starter code</a> show the pattern.',
+    '<strong>Migrate.</strong> Bring content across with the importer and review it page by page. See <a href="/migrate-to-eds">migrating from AEM</a>.',
+    '<strong>Launch.</strong> Preview, test, publish, set up redirects, metadata, search and languages. See <a href="/build-your-site">build your site</a> and <a href="/locales">locales</a>.',
+    '<strong>Support.</strong> Train authors, hand over runbooks, and keep the site healthy, for example with the <a href="/stale-pages">stale page checks</a>.'])),
+  sec('<h2>What a client gets</h2>', blk('cards', [
+    card('A working site, not a slide', 'A live example like this one, on your branding, that your team can click through before committing.', '/guides'),
+    card('Documented by design', 'Step-by-step runbooks for authors and developers, written the way these guides are.', '/setup'),
+    card('Ready for many languages', 'Locale folders, translation setup and link fixing handled from day one.', '/translate-site')])),
+  sec('<h2 id="get-in-touch">Get in touch</h2><p>Tell us about your site and we will show you what it looks like on Edge Delivery Services.</p><ul><li>Email: <a href="mailto:contact@example.com">contact@example.com</a> (placeholder)</li><li>Web: <a href="https://www.example.com">www.example.com</a> (placeholder)</li></ul>',
+      note('<strong>Presented by Embitel Technologies.</strong> Contact details above are placeholders. Replace them with the real sales contact before sharing with a client.', 'tip')))
+
 # ---- nav + footer ----
 os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None
 nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></div><div><ul>'
@@ -525,14 +543,14 @@ nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></d
        '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li>'
        '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li><li><a href="/stale-pages">Stale pages</a></li><li><a href="/stale-page-check-utility">Stale page check</a></li>'
        '<li><a href="/admin-tools">Admin tools</a></li></ul></li>'
-       '<li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li></ul></div>'
+       '<li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/embitel">Work with Embitel</a></li></ul></div>'
        '<div><p><strong><a href="/starter-code">Get the starter code</a></strong></p></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)
 footer = ('<body><header></header><main>'
   '<div><p><strong>Edge Delivery Services Guide</strong></p><p>Clear, step-by-step guides for building, localising and maintaining a fast AEM Edge Delivery Services site authored in da.live.</p></div>'
   '<div><p><strong>Guides</strong></p><ul><li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/build-your-site">Build your site</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/search">Search</a></li></ul></div>'
   '<div><p><strong>Resources</strong></p><ul><li><a href="/guides">All guides</a></li><li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/admin-tools">Admin tools</a></li><li><a href="https://www.aem.live/docs/">Official docs (aem.live)</a></li></ul></div>'
-  '<div><p>Example guides for Edge Delivery Services authored in da.live. All names in the examples are placeholders.</p></div>'
+  '<div><p>Presented by <strong style="display:inline"><a href="/embitel">Embitel Technologies</a></strong> · <a href="/embitel">Build your Edge Delivery Services site with us</a>. Example guides for Edge Delivery Services authored in da.live. All names in the examples are placeholders.</p></div>'
   '</main><footer></footer></body>')
 open(os.path.join(OUT, 'footer.html'), 'w').write(footer)
 print(sorted(os.listdir(OUT)))

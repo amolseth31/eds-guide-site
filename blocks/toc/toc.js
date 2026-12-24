@@ -27,7 +27,20 @@ export default function decorate(block) {
   const section = block.closest('.section');
   const hero = document.querySelector('.article-header-container');
   if (section && hero && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => section.classList.toggle('visible', !e.isIntersecting)).observe(hero);
+    const state = { past: false, ends: new Set() };
+    const update = () => section.classList.toggle('visible', state.past && !state.ends.size);
+    new IntersectionObserver(([e]) => {
+      state.past = !e.isIntersecting;
+      update();
+    }).observe(hero);
+    // hide the floating list once the end of the article (more guides / footer) is reached
+    [document.querySelector('.blog-list-container'), document.querySelector('footer')]
+      .filter(Boolean).forEach((el) => {
+        new IntersectionObserver(([e]) => {
+          state.ends[e.isIntersecting ? 'add' : 'delete'](el);
+          update();
+        }).observe(el);
+      });
   }
 
   if ('IntersectionObserver' in window) {

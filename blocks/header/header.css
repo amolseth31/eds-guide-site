@@ -109,7 +109,38 @@ header nav[aria-expanded="true"] .nav-hamburger-icon::after {
 /* brand */
 header nav .nav-brand {
   grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
+}
+
+header nav .brand-by {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  border-left: 1px solid #dfe4f2;
+  padding-left: 12px;
+  color: #5b6685;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+header nav .brand-by b {
+  color: #0f1b3d;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
+
+header nav .brand-by-logo {
+  height: 22px;
+  width: auto;
+}
+
+@media (width >= 1000px) {
+  header nav .brand-by {
+    display: inline-flex;
+  }
 }
 
 header nav .nav-brand .default-content-wrapper {

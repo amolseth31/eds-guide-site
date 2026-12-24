@@ -1,6 +1,10 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 
+// Path of the Embitel logo file once added to the repo, e.g. '/icons/embitel-logo.svg'.
+// Leave empty to show the text name instead.
+const PARTNER_LOGO = '';
+
 // media query match that indicates mobile/tablet width
 const isDesktop = window.matchMedia('(min-width: 900px)');
 
@@ -123,7 +127,9 @@ export default async function decorate(block) {
         <circle cx="30" cy="20" r="2.6" fill="#ffd166"/>
       </svg>
       <span class="brand-text"><span class="brand-main">${main}</span>${accent ? `<span class="brand-accent">${accent}</span>` : ''}</span>
-    </a>`;
+    </a>
+    <span class="brand-by">by ${PARTNER_LOGO ? `<img class="brand-by-logo" src="${PARTNER_LOGO}" alt="Embitel Technologies">` : ''}<b class="brand-by-name">Embitel</b></span>`;
+    if (PARTNER_LOGO) navBrand.querySelector('.brand-by-name').hidden = true;
   }
 
   const navSections = nav.querySelector('.nav-sections');
