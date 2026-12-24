@@ -13,12 +13,12 @@ main .section.toc-container { margin: 24px 0 0; }
 .toc li { margin: 4px 0; font-size: 15px; line-height: 1.4; }
 .toc a.active { font-weight: 700; color: var(--link-hover-color); }
 
-@media (width >= 1300px) {
+@media (width >= 1400px) {
   main .section.toc-container {
     position: fixed;
     top: 110px;
     right: max(16px, calc((100vw - 1200px) / 2));
-    width: 250px;
+    width: 240px;
     margin: 0;
     z-index: 5;
     opacity: 0;
@@ -32,6 +32,15 @@ main .section.toc-container { margin: 24px 0 0; }
   }
 
   .toc-wrapper { padding: 0; }
+
+  .toc nav {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .toc li { margin: 2px 0; font-size: 14px; }
 }
 
 body.guide main .toc ul { padding-left: 0; }
