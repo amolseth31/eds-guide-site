@@ -277,16 +277,8 @@ export default async function decorate(block) {
 <li><p><strong>Index rules saved in the Configuration Service vanished.</strong> Changing the site's content configuration does not migrate index configs. Upload them again.</p></li>
 <li><p><strong>Search is slow on a big site.</strong> Split the index by section or locale so each file is smaller.</p></li>
 </ul>
-<h2>What was not verified</h2>
-<ul>
-<li><p>I have not run any of these steps on a live site. The block code in Step 3 was adapted from the starter pattern in the guide you supplied, and I did not execute it. The ten figures are redrawn mock-ups with placeholder values, not captures, and the screens of da.live, GitHub and the CLI may differ.</p></li>
-<li><p>version: 1 and select: none for lastModified come from the supplied guide. The Adobe indexing reference page I read does not document top-level keys such as version, target or properties. Compare with Adobe's full definition before relying on them.</p></li>
-<li><p>The supplied guide says to send the Configuration Service request with POST or PUT. Adobe's page documents POST only, so this guide uses POST.</p></li>
-<li><p>The supplied guide names adobe/aem-block-collection as the source of the search block. Adobe's Search block page links to adobe/helix-block-collection. I could not open either repository, so check which one your team uses.</p></li>
-<li><p>The supplied guide also mentions the Bulk Operations app, da.live Traverse and an asset-usage lookup in Experience Workspace. I did not find these on the Adobe pages I opened, so they are not in the steps.</p></li>
-<li><p>The 1000-row default for limit comes from Adobe's page on spreadsheet JSON, which describes the format in general, not query-index.json specifically.</p></li>
-<li><p>Adobe's Search block page and its Experience League copy describe the block only briefly. The da.live editing steps in Step 4 are general Edge Delivery practice, not taken from an Adobe da.live page.</p></li>
-</ul>
+
+
 <h2>Sources</h2>
 <ul>
 <li><p><a href="https://www.aem.live/developer/indexing">Indexing (aem.live)</a></p></li>

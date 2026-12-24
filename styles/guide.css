@@ -43,3 +43,44 @@ body.guide main .section.blog-list-container {
 body.guide main .section.blog-list-container > div {
   max-width: 1200px;
 }
+
+body.guide main li,
+body.guide main p {
+  overflow-wrap: anywhere;
+}
+
+body.guide main img {
+  max-width: 100%;
+  height: auto;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 24px 0;
+  border: 1px solid #dde3f0;
+  border-radius: 12px;
+}
+
+.table-wrap table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.table-wrap th,
+.table-wrap td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e6ebf5;
+}
+
+.table-wrap th {
+  background: #eaf0ff;
+  color: #1f3b99;
+}
+
+.table-wrap tr:last-child td {
+  border-bottom: 0;
+}

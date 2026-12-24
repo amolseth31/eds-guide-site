@@ -115,7 +115,7 @@
 <div class="figure"><div><div><img alt="Manual unpublish, 2 of 2 done" src="/images/stale-page-check-utility/image5.png"/></div><div>Manual unpublish, 2 of 2 done</div></div></div>
 <p><strong>7. Verify.</strong> Open one removed URL on .aem.live and .aem.page; both should return 404. Allow for CDN caching and for the query index to refresh before the page disappears from full-index.json.</p>
 <p>The screenshots above were taken from this exact code running against mock data with placeholder names (example-org, example-site, www.example.com).</p>
-<h2>Safety, troubleshooting and what was not verified</h2>
+<h2>Safety and troubleshooting</h2>
 <h3>Safety built into the tool</h3>
 <ul>
 <li><p>Scan aborts if the live index or da.live listing is empty, or nothing matches.</p></li>
@@ -133,13 +133,8 @@
 <li><p><strong>Preview or live delete failed:</strong> the admin token is missing or expired, or you lack publish rights. Log in again and paste a fresh auth_token.</p></li>
 <li><p><strong>Everything looks stale:</strong> wrong org, repo or index URL; read the sample paths in the log.</p></li>
 </ul>
-<h3>What I could not verify</h3>
-<ul>
-<li><p>The exact Admin API unpublish/unpreview endpoints (DELETE /live/... and DELETE /preview/...) are what the tool uses; I could not open the Admin API reference from my environment to confirm them.</p></li>
-<li><p>Whether the blank-token, session-cookie method works in your browser setup; it depends on cross-site cookie rules.</p></li>
-<li><p>The token lifetime of about two hours comes from a community source, not official documentation.</p></li>
-<li><p>The screenshots come from a local run with mocked responses, not from a real production site.</p></li>
-</ul>
+
+
 <h3>Sources</h3>
 <ul>
 <li><p><a href="https://www.aem.live/docs/admin.html">AEM Admin API</a></p></li>

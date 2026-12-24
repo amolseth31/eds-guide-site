@@ -219,6 +219,16 @@ function decorateCodeBlocks(main) {
 /**
  * Thin reading-progress bar for guide pages.
  */
+function decorateTables(main) {
+  main.querySelectorAll('table').forEach((table) => {
+    if (table.closest('.table-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    table.replaceWith(wrap);
+    wrap.append(table);
+  });
+}
+
 function addReadingProgress() {
   const bar = document.createElement('div');
   bar.className = 'reading-progress';
@@ -245,6 +255,7 @@ export function decorateMain(main) {
   decorateBlocks(main);
   decorateButtons(main);
   decorateCodeBlocks(main);
+  decorateTables(main);
 }
 
 /**

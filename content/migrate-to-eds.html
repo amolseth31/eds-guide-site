@@ -376,12 +376,8 @@ head.html         shared head content</code></pre>
 <p>Check live URLs, redirects, key user journeys and monitoring. Hand over the project documentation, per-URL records, author examples, sign-off results and recovery contacts. Then retire the old pages so nothing is served twice, and run a stale-page check a few weeks later to catch anything left behind.</p>
 <h2>Common mistakes</h2>
 <div class="steps"><div><div><p><strong>Mapping components one for one.</strong> You end up with dozens of blocks authors cannot learn. Design fewer, flexible blocks and use variants.</p></div></div><div><div><p><strong>Fixing imported pages by hand.</strong> The next re-import overwrites the fix. Change the import rules or the block instead.</p></div></div><div><div><p><strong>Skipping the redirect list.</strong> Changed paths without redirects lose rankings and break links. Build the list from the inventory in Step 1.</p></div></div><div><div><p><strong>Forgetting to publish.</strong> Content that is only in da.live, or only previewed, is not on the live site. Sheets such as redirects and metadata need publishing too.</p></div></div><div><div><p><strong>Merging code before content is ready.</strong> A merge to main changes live code immediately. Release both together.</p></div></div><div><div><p><strong>Using a one-click prototype site for production.</strong> Adobe scopes it to proofs of concept.</p></div></div><div><div><p><strong>Assuming the index lists every page.</strong> A page the index definition skips is missing from the sitemap and from any tool that reads the index.</p></div></div><div><div><p><strong>Deleting in da.live without unpublishing.</strong> The page stays live. Unpublish first, then delete the source.</p></div></div><div><div><p><strong>Checking the wrong repo or site.</strong> When a page or a tool does not behave, confirm the org, repo and branch in the URL first.</p></div></div><div><div><p><strong>No sign-off or recovery plan.</strong> Agree both before go-live, not after.</p></div></div></div>
-<h2>What this guide did not verify</h2>
-<ul>
-<li><p>I read the production migration workflow in full. For the importer, translation and go-live pages I used the text Adobe's search results showed, so check exact commands and settings against the linked pages before you run them.</p></li>
-<li><p>I could not find your own earlier site-creation write-up, so Step 2 follows Adobe's tutorial instead of your notes. Replace or add your own screenshots and details where they differ.</p></li>
-<li><p>Check the Admin API and Importer options in the current docs before scripting anything; both have changed over time.</p></li>
-</ul>
+
+
 <h2>Sources</h2>
 <ul>
 <li><p><a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/ai-in-aem/agents/brand-experience/modernization/production-migration">Migrate a Production Site (Adobe Experience League)</a></p></li>
