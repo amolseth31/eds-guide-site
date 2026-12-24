@@ -107,42 +107,7 @@
 <h3>Give each language its own header and footer</h3>
 <p>The header and footer load from /nav and /footer by default. For each language, create /fr/nav and /fr/footer, then /de/nav and /de/footer. Translate the labels and change the links inside to the language folder.</p>
 <p>Then tell every page which one to use. The quickest way is a metadata sheet at the content root with one row per language:</p>
-<table>
-<colgroup>
-<col style="width: 25%"/>
-<col style="width: 25%"/>
-<col style="width: 25%"/>
-<col style="width: 25%"/>
-</colgroup>
-<thead>
-<tr class="header">
-<th>URL</th>
-<th>nav</th>
-<th>footer</th>
-<th>html-lang</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>/en/**</code></td>
-<td><code>/en/nav</code></td>
-<td><code>/en/footer</code></td>
-<td><code>en</code></td>
-</tr>
-<tr class="even">
-<td><code>/fr/**</code></td>
-<td><code>/fr/nav</code></td>
-<td><code>/fr/footer</code></td>
-<td><code>fr</code></td>
-</tr>
-<tr class="odd">
-<td><code>/de/**</code></td>
-<td><code>/de/nav</code></td>
-<td><code>/de/footer</code></td>
-<td><code>de</code></td>
-</tr>
-</tbody>
-</table>
+<div class="data-table"><div><div>URL</div><div>nav</div><div>footer</div><div>html-lang</div></div><div><div><code>/en/**</code></div><div><code>/en/nav</code></div><div><code>/en/footer</code></div><div><code>en</code></div></div><div><div><code>/fr/**</code></div><div><code>/fr/nav</code></div><div><code>/fr/footer</code></div><div><code>fr</code></div></div><div><div><code>/de/**</code></div><div><code>/de/nav</code></div><div><code>/de/footer</code></div><div><code>de</code></div></div></div>
 <div class="figure"><div><div><img alt="Figure 7: The metadata sheet at the content root: one row per language. Illustrative mock-up on placeholder names." src="/images/translate-site/rId52.png"/></div><div>Figure 7: The metadata sheet at the content root: one row per language. Illustrative mock-up on placeholder names.</div></div></div>
 <p><strong>Watch out:</strong> publish /fr/nav and /fr/footer together with the French pages. A published page with an unpublished menu looks broken.</p>
 <p>Preview and publish the sheet after each change. A Metadata block on a page still overrides it.</p>
@@ -271,48 +236,7 @@ export default async function decorate(block) {
 <p>☐ The root URL and old English URLs redirect or resolve</p>
 <p>☐ A native speaker has read the main pages in each language</p>
 <h2>Common problems</h2>
-<table>
-<colgroup>
-<col style="width: 50%"/>
-<col style="width: 50%"/>
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problem</th>
-<th>Cause and fix</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>A block shows as plain text after translation</strong></td>
-<td>the block name in the first row of its table was translated. Change it back to the English name.</td>
-</tr>
-<tr class="even">
-<td><strong>A French page shows the English menu</strong></td>
-<td>the nav metadata is missing for /fr/**. Add the row to the metadata sheet and publish it.</td>
-</tr>
-<tr class="odd">
-<td><strong>Links on a French page go to English pages</strong></td>
-<td>they still use the English path. Replace the prefix in the /fr folder and check that localizeLinks runs.</td>
-</tr>
-<tr class="even">
-<td><strong>A link returns 404</strong></td>
-<td>the target page is not translated or not published. Publish it, or link to the English page.</td>
-</tr>
-<tr class="odd">
-<td><strong>The lang attribute still says en</strong></td>
-<td>the html-lang column is missing or the sheet was not republished.</td>
-</tr>
-<tr class="even">
-<td><strong>The switcher sends everyone to the language home</strong></td>
-<td>the language index has no entry for that page. Publish and reindex.</td>
-</tr>
-<tr class="odd">
-<td><strong>A translation project fails</strong></td>
-<td>provider keys are missing or wrong in translate.json or translate-keys.json.</td>
-</tr>
-</tbody>
-</table>
+<div class="data-table"><div><div>Problem</div><div>Cause and fix</div></div><div><div><strong>A block shows as plain text after translation</strong></div><div>the block name in the first row of its table was translated. Change it back to the English name.</div></div><div><div><strong>A French page shows the English menu</strong></div><div>the nav metadata is missing for /fr/**. Add the row to the metadata sheet and publish it.</div></div><div><div><strong>Links on a French page go to English pages</strong></div><div>they still use the English path. Replace the prefix in the /fr folder and check that localizeLinks runs.</div></div><div><div><strong>A link returns 404</strong></div><div>the target page is not translated or not published. Publish it, or link to the English page.</div></div><div><div><strong>The lang attribute still says en</strong></div><div>the html-lang column is missing or the sheet was not republished.</div></div><div><div><strong>The switcher sends everyone to the language home</strong></div><div>the language index has no entry for that page. Publish and reindex.</div></div><div><div><strong>A translation project fails</strong></div><div>provider keys are missing or wrong in translate.json or translate-keys.json.</div></div></div>
 <h2>Sources</h2>
 <ul>
 <li><p><a href="https://aem.live/docs/translation-and-localization">Translation and localization</a></p></li>

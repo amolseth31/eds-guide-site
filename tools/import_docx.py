@@ -40,6 +40,17 @@ def convert(docx, slug):
         if key in cmap and p.find('br') is not None or key in cmap and len(cmap[key]) > 40:
             pre = soup.new_tag('pre'); code = soup.new_tag('code'); code.string = cmap[key]; pre.append(code)
             p.replace_with(pre); used += 1
+    # tables -> data-table blocks (raw tables get rewritten into odd blocks by da.live)
+    for t in soup.find_all('table'):
+        blk = soup.new_tag('div', **{'class': 'data-table'})
+        for tr in t.find_all('tr'):
+            row = soup.new_tag('div')
+            for c in tr.find_all(['th', 'td']):
+                cell = soup.new_tag('div')
+                for ch in list(c.children): cell.append(ch.extract())
+                row.append(cell)
+            blk.append(row)
+        t.replace_with(blk)
     # docs without heading styles: bold-only paragraphs are headings
     if not soup.find('h2'):
         first = True

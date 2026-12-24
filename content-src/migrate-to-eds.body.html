@@ -7,57 +7,7 @@
 <p><strong>How this was put together:</strong> the steps follow Adobe's published <a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/ai-in-aem/agents/brand-experience/modernization/production-migration">production migration workflow</a>, the <a href="https://aem.live/developer/da-tutorial">developer tutorial</a>, the <a href="https://www.aem.live/developer/importer">importer documentation</a> and the <a href="https://www.aem.live/docs/go-live-checklist">go-live checklist</a>, plus practical lessons from running EDS sites authored in da.live.</p>
 <h2>What actually changes</h2>
 <p>On EDS, content, code and delivery are three separate things, and each has a new home. Knowing the mapping first makes every later step easier.</p>
-<table>
-<colgroup>
-<col style="width: 26%"/>
-<col style="width: 31%"/>
-<col style="width: 42%"/>
-</colgroup>
-<thead>
-<tr class="header">
-<th>Concern</th>
-<th>Classic AEM Sites</th>
-<th>EDS with da.live</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Authoring</td>
-<td>Component dialogs, JCR content tree</td>
-<td>Documents in da.live (tables become blocks)</td>
-</tr>
-<tr class="even">
-<td>Code</td>
-<td>Java, HTL, OSGi bundles, clientlibs deployed through Cloud Manager</td>
-<td>Plain JavaScript and CSS in a GitHub repo, one folder per block</td>
-</tr>
-<tr class="odd">
-<td>Page structure</td>
-<td>Templates, policies, components</td>
-<td>Sections, default content and blocks</td>
-</tr>
-<tr class="even">
-<td>Delivery</td>
-<td>Author, publish and dispatcher</td>
-<td>Preview (.aem.page) and live (.aem.live) behind a CDN</td>
-</tr>
-<tr class="odd">
-<td>Navigation and footer</td>
-<td>Experience fragments or shared components</td>
-<td>Separate nav and footer documents loaded by the header and footer blocks</td>
-</tr>
-<tr class="even">
-<td>Redirects</td>
-<td>Dispatcher or Apache rules, vanity URLs</td>
-<td>A redirects spreadsheet with Source and Destination</td>
-</tr>
-<tr class="odd">
-<td>Site-wide metadata</td>
-<td>Page properties</td>
-<td>A metadata sheet and a Metadata block per page</td>
-</tr>
-</tbody>
-</table>
+<div class="data-table"><div><div>Concern</div><div>Classic AEM Sites</div><div>EDS with da.live</div></div><div><div>Authoring</div><div>Component dialogs, JCR content tree</div><div>Documents in da.live (tables become blocks)</div></div><div><div>Code</div><div>Java, HTL, OSGi bundles, clientlibs deployed through Cloud Manager</div><div>Plain JavaScript and CSS in a GitHub repo, one folder per block</div></div><div><div>Page structure</div><div>Templates, policies, components</div><div>Sections, default content and blocks</div></div><div><div>Delivery</div><div>Author, publish and dispatcher</div><div>Preview (.aem.page) and live (.aem.live) behind a CDN</div></div><div><div>Navigation and footer</div><div>Experience fragments or shared components</div><div>Separate nav and footer documents loaded by the header and footer blocks</div></div><div><div>Redirects</div><div>Dispatcher or Apache rules, vanity URLs</div><div>A redirects spreadsheet with Source and Destination</div></div><div><div>Site-wide metadata</div><div>Page properties</div><div>A metadata sheet and a Metadata block per page</div></div></div>
 <h3>Choose the authoring route first</h3>
 <p>There are three common routes, and the choice affects everything after it:</p>
 <div class="steps"><div><div><p><strong>Document authoring in da.live</strong> (this guide). Authors edit documents in da.live; no AEM author environment is needed for the content.</p></div></div><div><div><p><strong>AEM as the content source with the Universal Editor.</strong> Content stays in AEM. Adobe's <a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/edge-delivery/aem-authoring/edge-dev-getting-started">getting started guide</a> uses a separate boilerplate for this route.</p></div></div><div><div><p><strong>Hybrid, one path at a time.</strong> An existing AEM as a Cloud Service environment can <a href="https://aem.live/docs/byo-cdn-adobe-managed">proxy some or all paths on your domain to an Edge Delivery site</a>, which lets you migrate a section of the site first.</p></div></div></div>
@@ -105,24 +55,7 @@ git push -u origin feat-hero</code></pre>
 <p><strong>Done when:</strong> sample pages match the source for text, links, images, metadata and section order, and survive an edit, save and reopen in da.live.</p>
 <h3>Stage 6: Preview, publish and set up routing</h3>
 <div class="steps"><div><div><p>Preview and publish pages with Sidekick, or use the Bulk Operations app for many URLs.</p></div></div><div><div><p>Create the redirects sheet at the project root with Source and Destination columns, then preview and publish it:</p></div></div></div>
-<table>
-<colgroup>
-<col style="width: 57%"/>
-<col style="width: 42%"/>
-</colgroup>
-<thead>
-<tr class="header">
-<th>Source</th>
-<th>Destination</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>/about-us.html</td>
-<td>/en/about</td>
-</tr>
-</tbody>
-</table>
+<div class="data-table"><div><div>Source</div><div>Destination</div></div><div><div>/about-us.html</div><div>/en/about</div></div></div>
 <div class="steps"><div><div><p>Add a metadata sheet for site-wide defaults, then publish it.</p></div></div><div><div><p>Define the query index, check the sitemap, and add Sitemap: https://www.example.com/sitemap.xml to robots.txt.</p></div></div></div>
 <p>Check a redirect from the command line:</p>
 <pre><code>curl -I https://main--example-site--example-org.aem.live/about-us.html</code></pre>
@@ -137,54 +70,7 @@ git push -u origin feat-hero</code></pre>
 <p>A migration goes wrong when scope is vague, so write down what moves, what does not, and who signs off before you touch any code. Adobe's workflow starts the same way: <a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/ai-in-aem/agents/brand-experience/modernization/production-migration">agree scope and destinations</a> by recording the source inventory, the code repository and release owner, the content destination, the design approach, required behaviour and integrations, the URL policy and a recovery plan.</p>
 <div class="steps"><div><div><p><strong>Build the page inventory.</strong> Export every live URL from the sitemap, the AEM page tree or a crawler. Add traffic from analytics so you can see what matters.</p></div></div><div><div><p><strong>Group pages by template.</strong> Each URL gets a template, or an approved reason to exclude it. Adobe recommends reconciling the discovered URLs with your agreed page list.</p></div></div><div><div><p><strong>List the components used on each template.</strong> This list becomes your block list in Step 3.</p></div></div><div><div><p><strong>Decide what not to migrate.</strong> Outdated press releases, discontinued products and duplicate pages are cheaper to drop now than to import, fix and maintain later.</p></div></div><div><div><p><strong>List integrations.</strong> Forms, site search, analytics, consent banners, login and any third-party scripts must be rebuilt in code; they do not come across with the content.</p></div></div><div><div><p><strong>Set the URL policy.</strong> Decide whether URLs stay identical. Every URL whose path changes needs a redirect (Step 6).</p></div></div><div><div><p><strong>Get access.</strong> You need read access to the source site, including a read-only account for protected pages.</p></div></div><div><div><p><strong>Write the recovery plan.</strong> Know how you would roll back, and who has the authority to do it.</p></div></div></div>
 <p>A small inventory table keeps the team aligned. These rows are examples:</p>
-<table>
-<colgroup>
-<col style="width: 18%"/>
-<col style="width: 9%"/>
-<col style="width: 25%"/>
-<col style="width: 18%"/>
-<col style="width: 28%"/>
-</colgroup>
-<thead>
-<tr class="header">
-<th>Template</th>
-<th>Pages</th>
-<th>Components used</th>
-<th>Target block</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Home</td>
-<td>1</td>
-<td>Hero, teaser grid, carousel</td>
-<td>hero, cards, carousel</td>
-<td>Build first; highest traffic</td>
-</tr>
-<tr class="even">
-<td>Product detail</td>
-<td>240</td>
-<td>Title, gallery, specs table, CTA</td>
-<td>columns, table, cta</td>
-<td>Bulk import candidate</td>
-</tr>
-<tr class="odd">
-<td>News article</td>
-<td>600</td>
-<td>Title, rich text, image, tags</td>
-<td>Default content</td>
-<td>Drop articles older than a set date</td>
-</tr>
-<tr class="even">
-<td>Contact</td>
-<td>1</td>
-<td>Form</td>
-<td>form</td>
-<td>Needs a rebuilt form and backend</td>
-</tr>
-</tbody>
-</table>
+<div class="data-table"><div><div>Template</div><div>Pages</div><div>Components used</div><div>Target block</div><div>Notes</div></div><div><div>Home</div><div>1</div><div>Hero, teaser grid, carousel</div><div>hero, cards, carousel</div><div>Build first; highest traffic</div></div><div><div>Product detail</div><div>240</div><div>Title, gallery, specs table, CTA</div><div>columns, table, cta</div><div>Bulk import candidate</div></div><div><div>News article</div><div>600</div><div>Title, rich text, image, tags</div><div>Default content</div><div>Drop articles older than a set date</div></div><div><div>Contact</div><div>1</div><div>Form</div><div>form</div><div>Needs a rebuilt form and backend</div></div></div>
 <p>Keep this table up to date through the project. It is also the checklist you use when you sign off.</p>
 <h2>Step 2: Create the GitHub repo and connect it to da.live</h2>
 <p>The new site needs three connected pieces: a GitHub repo for code, the AEM Code Sync app that publishes that code, and a da.live space for content. Adobe's <a href="https://aem.live/developer/da-tutorial">developer tutorial</a> recommends starting from the boilerplate repository, and this is the sequence.</p>
@@ -198,67 +84,7 @@ git push -u origin feat-hero</code></pre>
 <p>Choose one page per template that shows the typical layout and most of its blocks and variants. Include one with long content, one with unusual images, one per locale, and one interactive page.</p>
 <h3>Map components to blocks</h3>
 <p>Use this style of mapping table for every template. The rows are examples:</p>
-<table>
-<colgroup>
-<col style="width: 29%"/>
-<col style="width: 28%"/>
-<col style="width: 41%"/>
-</colgroup>
-<thead>
-<tr class="header">
-<th>AEM component</th>
-<th>EDS pattern</th>
-<th>Authoring note</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Title, Text, Image</td>
-<td>Default content</td>
-<td>No block needed</td>
-</tr>
-<tr class="even">
-<td>Teaser, Hero</td>
-<td>hero block</td>
-<td>Image, heading, optional button</td>
-</tr>
-<tr class="odd">
-<td>Teaser grid, Card list</td>
-<td>cards block</td>
-<td>One row per card</td>
-</tr>
-<tr class="even">
-<td>Two or three column container</td>
-<td>columns block</td>
-<td>Cells hold text and images</td>
-</tr>
-<tr class="odd">
-<td>Carousel</td>
-<td>carousel block</td>
-<td>One row per slide</td>
-</tr>
-<tr class="even">
-<td>Accordion, Tabs</td>
-<td>accordion or tabs block</td>
-<td>One row per item</td>
-</tr>
-<tr class="odd">
-<td>Experience fragment (header, footer)</td>
-<td>nav and footer documents</td>
-<td>Loaded by the header and footer blocks</td>
-</tr>
-<tr class="even">
-<td>Form</td>
-<td>form block</td>
-<td>Fields from a sheet, submission to your backend</td>
-</tr>
-<tr class="odd">
-<td>Page properties</td>
-<td>Metadata block and metadata sheet</td>
-<td>Title, description, image, robots</td>
-</tr>
-</tbody>
-</table>
+<div class="data-table"><div><div>AEM component</div><div>EDS pattern</div><div>Authoring note</div></div><div><div>Title, Text, Image</div><div>Default content</div><div>No block needed</div></div><div><div>Teaser, Hero</div><div>hero block</div><div>Image, heading, optional button</div></div><div><div>Teaser grid, Card list</div><div>cards block</div><div>One row per card</div></div><div><div>Two or three column container</div><div>columns block</div><div>Cells hold text and images</div></div><div><div>Carousel</div><div>carousel block</div><div>One row per slide</div></div><div><div>Accordion, Tabs</div><div>accordion or tabs block</div><div>One row per item</div></div><div><div>Experience fragment (header, footer)</div><div>nav and footer documents</div><div>Loaded by the header and footer blocks</div></div><div><div>Form</div><div>form block</div><div>Fields from a sheet, submission to your backend</div></div><div><div>Page properties</div><div>Metadata block and metadata sheet</div><div>Title, description, image, robots</div></div></div>
 <h3>Rules that save work later</h3>
 <ul>
 <li><p><strong>Reuse before you build.</strong> The boilerplate ships with starter blocks, and Adobe's agent also <a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/ai-in-aem/agents/brand-experience/modernization/production-migration">reuses existing blocks where possible</a>.</p></li>
@@ -317,28 +143,7 @@ head.html         shared head content</code></pre>
 <p>Until you preview a page, the new site <a href="https://experienceleague.adobe.com/en/docs/experience-manager-edge-delivery/using/build/tutorial">serves 404s for it</a>, even though the document exists in da.live.</p>
 <h3>Redirects</h3>
 <p>Every old URL whose path changes needs a redirect, or you lose search rankings and break bookmarks. Redirects live in a spreadsheet named <a href="https://experienceleague.adobe.com/developer/commerce/storefront/launch">redirects in the root of your project</a>, with a <strong>Source</strong> and a <strong>Destination</strong> column:</p>
-<table>
-<colgroup>
-<col style="width: 50%"/>
-<col style="width: 50%"/>
-</colgroup>
-<thead>
-<tr class="header">
-<th>Source</th>
-<th>Destination</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>/en/products/old-name</td>
-<td>/en/products/new-name</td>
-</tr>
-<tr class="even">
-<td>/about-us.html</td>
-<td>/en/about</td>
-</tr>
-</tbody>
-</table>
+<div class="data-table"><div><div>Source</div><div>Destination</div></div><div><div>/en/products/old-name</div><div>/en/products/new-name</div></div><div><div>/about-us.html</div><div>/en/about</div></div></div>
 <p>Publish the sheet itself after every change. Use Search Console to find the most valuable backlinks, and make sure those URLs are in the list. Redirects between example.com and www.example.com are handled differently; the BYO DNS documentation says <a href="https://www.aem.live/docs/byo-dns">that one is done by the platform and all others by the redirects sheet</a>.</p>
 <h3>Metadata</h3>
 <ul>

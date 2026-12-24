@@ -1,0 +1,35 @@
+.data-table .data-table-scroll {
+  overflow-x: auto;
+  margin: 24px 0;
+  border: 1px solid #dde3f0;
+  border-radius: 12px;
+}
+
+.data-table table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e6ebf5;
+}
+
+.data-table th {
+  background: #eaf0ff;
+  color: #1f3b99;
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table td p,
+.data-table td ul {
+  margin: 0;
+}
