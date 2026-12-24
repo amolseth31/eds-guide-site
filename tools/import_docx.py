@@ -40,6 +40,25 @@ def convert(docx, slug):
         if key in cmap and p.find('br') is not None or key in cmap and len(cmap[key]) > 40:
             pre = soup.new_tag('pre'); code = soup.new_tag('code'); code.string = cmap[key]; pre.append(code)
             p.replace_with(pre); used += 1
+    # docs without heading styles: bold-only paragraphs are headings
+    if not soup.find('h2'):
+        first = True
+        for p in soup.find_all('p', recursive=False):
+            st = p.find('strong')
+            if not (st and p.get_text(strip=True) == st.get_text(strip=True)): continue
+            t = st.get_text(strip=True)
+            if first:
+                first = False; p.decompose(); continue
+            if t in ('Errors met here','Security','Open items to confirm') or re.match(r'[A-Z]\d+\.', t) or t.endswith('.') or t.endswith(':'):
+                h = soup.new_tag('h3'); h.string = t.rstrip('.:')
+            else:
+                h = soup.new_tag('h2'); h.string = t
+            p.replace_with(h)
+    # a paragraph that is only a long inline code span -> code block
+    for p in soup.find_all('p'):
+        c = p.find('code')
+        if c and p.get_text(strip=True) == c.get_text(strip=True) and len(c.get_text()) > 25 and not p.find_parent('li'):
+            pre = soup.new_tag('pre'); cd = soup.new_tag('code'); cd.string = c.get_text(); pre.append(cd); p.replace_with(pre); used += 1
     # images -> figure blocks
     imgdir = os.path.join(ROOT, 'images', slug); os.makedirs(imgdir, exist_ok=True)
     for p in soup.find_all('p'):
@@ -56,6 +75,17 @@ def convert(docx, slug):
             ni = soup.new_tag('img', src=f'/images/{slug}/{name}', alt=alt); c1.append(ni); c2.string = alt
             row.append(c1); row.append(c2); blk.append(row)
             p.replace_with(blk)
+    # images anywhere else (inside list items etc.) -> plain <img> with a copied, resized file
+    for img in soup.find_all('img'):
+        if str(img.get('src', '')).startswith('/images/'): continue
+        src = os.path.join(tmp, 'm', 'media', os.path.basename(img['src']))
+        name = os.path.basename(src)
+        im = Image.open(src)
+        if im.width > 1400: im = im.resize((1400, round(im.height * 1400 / im.width)))
+        im.save(os.path.join(imgdir, name))
+        img['src'] = f'/images/{slug}/{name}'
+        img.attrs.pop('style', None); img.attrs.pop('width', None); img.attrs.pop('height', None)
+        img['loading'] = 'lazy'
     # Step paragraphs -> h3
     for p in soup.find_all('p'):
         st = p.find('strong')
@@ -75,7 +105,7 @@ def convert(docx, slug):
         ol.replace_with(blk)
     for ol in soup.find_all('ol'): ol.attrs.pop('type', None)
     for h in soup.find_all(['h2', 'h3']): h.attrs.pop('id', None)
-    body = ''.join(str(x) for x in soup.contents)
+    body = ''.join(str(x) for x in soup.contents).replace('\xa0', ' ')
     body = re.sub(r'\n+', '\n', body)
     open(os.path.join(ROOT, 'content-src', f'{slug}.body.html'), 'w').write(body)
     shutil.rmtree(tmp)

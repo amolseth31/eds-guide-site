@@ -30,18 +30,20 @@ GUIDES = {
     # slug: (category, order, medium url or None)
     'setup': ('Setup', 1, 'https://medium.com/@seth.amol0992/how-to-set-up-an-aem-edge-delivery-services-site-with-cloud-manager-github-enterprise-and-da-live-9b54f727bb4c'),
     'starter-code': ('Setup', 2, None),
-    'build-your-site': ('Authoring', 3, 'https://medium.com/@seth.amol0992/building-an-aem-edge-delivery-site-in-da-live-step-by-step-81242bf4879f'),
-    'metadata': ('Authoring', 4, 'https://medium.com/@seth.amol0992/metadata-without-a-dialog-a-step-guide-to-site-and-page-metadata-in-eds-dc5a7ea663a6'),
-    'assets': ('Content', 5, 'https://medium.com/@seth.amol0992/configure-aem-assets-as-a-cloud-service-for-authoring-in-aem-edge-delivery-da-live-9df913e1eb0e'),
-    'content-fragments': ('Content', 6, 'https://medium.com/@seth.amol0992/use-content-fragments-in-da-live-via-cloud-manager-a-step-by-step-guide-b0aac148789b'),
-    'search': ('Search', 7, 'https://medium.com/@seth.amol0992/implement-search-in-eds-aem-edge-delivery-da-live-a-step-by-step-guide-3efb2c2d2c27'),
-    'locales': ('Languages', 8, 'https://medium.com/@seth.amol0992/rolling-out-pages-to-multiple-languages-and-locales-in-da-live-aem-edge-delivery-52566f6663b9'),
-    'translate-site': ('Languages', 9, 'https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286'),
-    'stale-pages': ('Tools', 10, None),
-    'stale-page-check-utility': ('Tools', 11, 'https://medium.com/@seth.amol0992/build-a-stale-page-check-utility-for-aem-edge-delivery-in-da-live-b8a7669b195e'),
-    'admin-tools': ('Tools', 12, 'https://medium.com/@seth.amol0992/aem-edge-delivery-admin-tools-a-step-by-step-guide-to-tools-aem-live-32c7f3626a54'),
+    'migrate-to-eds': ('Setup', 3, None),
+    'build-your-site': ('Authoring', 4, 'https://medium.com/@seth.amol0992/building-an-aem-edge-delivery-site-in-da-live-step-by-step-81242bf4879f'),
+    'metadata': ('Authoring', 5, 'https://medium.com/@seth.amol0992/metadata-without-a-dialog-a-step-guide-to-site-and-page-metadata-in-eds-dc5a7ea663a6'),
+    'assets': ('Content', 6, 'https://medium.com/@seth.amol0992/configure-aem-assets-as-a-cloud-service-for-authoring-in-aem-edge-delivery-da-live-9df913e1eb0e'),
+    'content-fragments': ('Content', 7, 'https://medium.com/@seth.amol0992/use-content-fragments-in-da-live-via-cloud-manager-a-step-by-step-guide-b0aac148789b'),
+    'search': ('Search', 8, 'https://medium.com/@seth.amol0992/implement-search-in-eds-aem-edge-delivery-da-live-a-step-by-step-guide-3efb2c2d2c27'),
+    'locales': ('Languages', 9, 'https://medium.com/@seth.amol0992/rolling-out-pages-to-multiple-languages-and-locales-in-da-live-aem-edge-delivery-52566f6663b9'),
+    'translate-site': ('Languages', 10, 'https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286'),
+    'stale-pages': ('Tools', 11, None),
+    'stale-page-check-utility': ('Tools', 12, 'https://medium.com/@seth.amol0992/build-a-stale-page-check-utility-for-aem-edge-delivery-in-da-live-b8a7669b195e'),
+    'admin-tools': ('Tools', 13, 'https://medium.com/@seth.amol0992/aem-edge-delivery-admin-tools-a-step-by-step-guide-to-tools-aem-live-32c7f3626a54'),
 }
 TITLES = {
+    'migrate-to-eds': 'Migrating an AEM Site to AEM Edge Delivery Services (EDS) in da.live: A Step-by-Step Guide',
     'metadata': 'Metadata Without a Dialog: A Step Guide to Site and Page Metadata in EDS',
     'assets': 'Configure AEM Assets as a Cloud Service for Authoring in AEM Edge Delivery (da.live)',
     'content-fragments': 'Use Content Fragments in da.live via Cloud Manager: A Step-by-Step Guide',
@@ -52,9 +54,9 @@ TITLES = {
     'stale-pages': 'AEM Edge Delivery: Find and Unpublish Pages Deleted Without Unpublishing',
     'stale-page-check-utility': 'Build a Stale Page Check Utility for AEM Edge Delivery in da.live',
     'locales': 'Rolling Out Pages to Multiple Languages and Locales in da.live (AEM Edge Delivery)',
-    'setup': 'How to Set Up an AEM Edge Delivery Services (EDS) Site with Cloud Manager, GitHub and da.live',
+    'setup': 'How to Set Up an AEM Edge Delivery Services (EDS) Site with Cloud Manager, GitHub Enterprise and da.live',
 }
-SUMMARY_ONLY = {'metadata', 'assets', 'content-fragments', 'search', 'locales', 'admin-tools', 'setup'}
+SUMMARY_ONLY = {'metadata'}
 
 def page(slug, title, desc, tags, *sections):
     extra = None
@@ -279,7 +281,7 @@ page('locales', 'Rolling Out Pages to Multiple Languages and Locales in da.live 
      'Roll pages out to several languages and locales in da.live.', 'eds, localization, locales, da.live',
      sec('<p>This guide is about rolling pages out to several languages and locales in da.live. The step-by-step article is on Medium (link at the end of this page). For the translate-and-fix-links workflow, read <a href="/translate-site">Translating an Edge Delivery Site into Multiple Languages</a>.</p>'))
 
-page('setup', 'How to Set Up an AEM Edge Delivery Services (EDS) Site with Cloud Manager, GitHub and da.live',
+page('setup', 'How to Set Up an AEM Edge Delivery Services (EDS) Site with Cloud Manager, GitHub Enterprise and da.live',
      'Create a repo, add it in Cloud Manager, link it with Bring Your Own Git, and author content in da.live.', 'eds, cloud manager, github, byo git, da.live',
      sec('<p>This is the shape of the setup: code lives in your Git repository, Cloud Manager links the repository to your site, and content is authored in da.live. A push to <code>main</code> puts code live, and Publish puts content live.</p>',
          blk('callout', [['<strong>Placeholders used here:</strong> org <code>example-org</code>, site <code>example-site</code>, <code>&lt;program-id&gt;</code>, <code>&lt;repository-id&gt;</code>, <code>&lt;your-auth-token&gt;</code>.']])),
@@ -319,6 +321,23 @@ page('starter-code', "Start an EDS Site from a Ready-Made Code Base, Without Syn
          code('cd my-site\nnpm install\nnpm run lint\ngit add -A\ngit commit -m "Import starter code"\ngit push origin main')),
      sec('<h2>Not verified</h2><p>These steps follow the Bring Your Own Git documentation and were not run end to end for this page.</p>', style='highlight'))
 
+
+# ================= STAGE 3: all imported guides =================
+IMPORTED = [
+ ('setup', 'Build the whole setup, from an empty repository to a live site: repository, token, Cloud Manager, webhook, Edge Delivery site and first sync.', 'eds, cloud manager, github, byo git, da.live'),
+ ('search', 'Add search to an EDS site: the query index, a search block, indexing rules and testing.', 'eds, search, query index, block'),
+ ('content-fragments', 'Use AEM Content Fragments as structured content in da.live pages through Cloud Manager.', 'eds, content fragments, aem, da.live'),
+ ('assets', 'Connect AEM Assets as a Cloud Service so authors can pick assets in da.live.', 'eds, aem assets, da.live, images'),
+ ('locales', 'Roll pages out to several languages and locales in da.live with the Translate and Rollout tools.', 'eds, localization, locales, da.live'),
+ ('translate-site', 'Language folders, the Traverse and Translate apps, link fixing, a language switcher, hreflang, sitemaps and redirects.', 'eds, translation, localization, hreflang'),
+ ('stale-pages', 'Why deleted pages stay live, how to find them and how to unpublish them safely.', 'eds, unpublish, stale pages, da.live'),
+ ('stale-page-check-utility', 'Build a da.live app that compares the live index with da.live to find and unpublish stale pages.', 'eds, da.live app, unpublish, utility'),
+ ('admin-tools', 'Operate a site from tools.aem.live: bulk preview and publish, index and cache tools, redirects and more.', 'eds, admin tools, tools.aem.live'),
+ ('migrate-to-eds', 'Plan and run a migration from an AEM site to Edge Delivery Services, from content audit to go-live.', 'eds, migration, aem, da.live'),
+]
+for slug, desc, tags in IMPORTED:
+    page(slug, TITLES.get(slug, slug), desc, tags, body_section(slug))
+
 # ---- index + guides pages ----
 page('index', 'Edge Delivery Services with da.live: The Practical Guides',
      'Step-by-step guides for building an AEM Edge Delivery Services site authored in da.live.', 'eds, da.live, guides',
@@ -342,8 +361,8 @@ page('guides', 'All Guides', 'Every Edge Delivery Services guide, with search an
 os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None
 nav = ('<body><header></header><main><div><p>Edge Delivery Guides</p></div><div><ul>'
        '<li><a href="/guides">Guides</a><ul>'
-       '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/build-your-site">Build your site</a></li>'
-       '<li><a href="/metadata">Metadata</a></li><li><a href="/search">Search</a></li><li><a href="/translate-site">Translate</a></li>'
+       '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/build-your-site">Build your site</a></li>'
+       '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li><li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li>'
        '<li><a href="/stale-page-check-utility">Stale page check</a></li><li><a href="/admin-tools">Admin tools</a></li></ul></li>'
        '<li><a href="/faq">FAQ</a></li></ul></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)

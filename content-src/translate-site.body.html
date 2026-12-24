@@ -1,11 +1,14 @@
-
 <p>In AEM Edge Delivery Services, a language is just a folder. English lives in /en/, French in /fr/, German in /de/. Each folder has its own pages, its own header and footer, and its own sheets. There is no language switch built into the platform. You translate documents into a new folder, then make sure every link, menu and tag inside it points to that same language.</p>
 <p>This article walks through that process end to end: planning the structure, translating with da.live, fixing the links, and telling search engines which page is which. It continues my earlier article on building the site in da.live.</p>
 <p>All names below are placeholders: org example-org, site example-site, source language English in /en/, targets French in /fr/ and German in /de/.</p>
 <p>The order of work:</p>
 <div class="steps"><div><div><p>Decide the language and market structure</p></div></div><div><div><p>Create the language folders and copy the content</p></div></div><div><div><p>Translate</p></div></div><div><div><p>Change the links in pages, menus and code</p></div></div><div><div><p>Add a language switcher, translated labels and the right lang attribute</p></div></div><div><div><p>Set up hreflang, per-language sitemaps and redirects</p></div></div></div>
 <p>Tool names in da.live change over time, so check each step against your version. The sources are listed at the end.</p>
+<p><strong>How to use this guide.</strong> Work through the six steps in order. Each step starts with a short <em>What you will do</em> box and ends with a <em>Done when</em> check, so you always know whether to move on. Screens are illustrative mock-ups on placeholder names; your da.live version may look slightly different.</p>
+<div class="figure"><div><div><img alt="Figure 1: The six steps from plan to search-engine setup. Illustrative mock-up on placeholder names." src="/images/translate-site/rId20.png"/></div><div>Figure 1: The six steps from plan to search-engine setup. Illustrative mock-up on placeholder names.</div></div></div>
+<p><strong>Jump to:</strong> <a href="#s1">Step 1</a> · <a href="#s2">Step 2</a> · <a href="#s3">Step 3</a> · <a href="#s4">Step 4</a> · <a href="#s5">Step 5</a> · <a href="#s6">Step 6</a> · <a href="#checklist">Go-live checklist</a> · <a href="#problems">Common problems</a></p>
 <h2>Step 1: Plan the language and URL structure</h2>
+<p><strong>What you will do:</strong> write down the structure, the source language and the launch order before touching any content.</p>
 <p>Decide the structure before you copy a single page. Moving folders later breaks every link and every indexed URL. The AEM translation strategy describes four structures:</p>
 <ul>
 <li><p><strong>Language-based:</strong> /en, /fr, /de. Use it when content differs by language, not by country.</p></li>
@@ -28,14 +31,19 @@
 <li><p>Use lowercase language codes in folder names.</p></li>
 <li><p>Keep non-page content such as library, fragments and data outside the language folders, or give each language its own copy if the text differs.</p></li>
 </ul>
+<p>☐ <strong>Done when</strong> the structure, source language, launch languages and root behavior are written down.</p>
 <h2>Step 2: Create the language folders and list the pages</h2>
 <p>If the site was built without language folders, the content sits at the root. Move it into /en/ first, so English is a language like any other and every target folder mirrors it.</p>
+<p><strong>What you will do:</strong> put English in /en/, create the target folders, and list every page to translate.</p>
 <h3>Create the source folder</h3>
 <div class="steps"><div><div><p>In da.live, open example-org/example-site.</p></div></div><div><div><p>Create a folder named en.</p></div></div><div><div><p>Move or copy the existing pages, nav and footer into it, keeping the same structure, for example /en/products/overview.</p></div></div><div><div><p>Preview and publish the moved pages. The old root URLs now return 404 unless you add redirects (Step 6).</p></div></div></div>
+<div class="figure"><div><div><img alt="Figure 2: The site after the language folders exist: /en as the source, /fr and /de ready to fill. Illustrative mock-up on placeholder names." src="/images/translate-site/rId24.png"/></div><div>Figure 2: The site after the language folders exist: /en as the source, /fr and /de ready to fill. Illustrative mock-up on placeholder names.</div></div></div>
 <h3>List the pages to translate</h3>
 <p>The Translate app works from a list of URLs. Get the list with the Traverse app:</p>
 <div class="steps"><div><div><p>In da.live, open your site and choose <strong>Apps</strong> in the left sidebar.</p></div></div><div><div><p>Select <strong>Go</strong> for Traverse.</p></div></div><div><div><p>Enter your org and site, starting with a slash, for example /example-org/example-site/en.</p></div></div><div><div><p>Select <strong>Crawl</strong>. When it finishes, select <strong>Copy list</strong>.</p></div></div></div>
+<div class="figure"><div><div><img alt="Figure 3: Traverse crawls /en and gives you the URL list to copy. Illustrative mock-up on placeholder names." src="/images/translate-site/rId28.png"/></div><div>Figure 3: Traverse crawls /en and gives you the URL list to copy. Illustrative mock-up on placeholder names.</div></div></div>
 <p>Leave out configuration files such as metadata.json, redirects.json and sitemap.json unless your developer asks for them.</p>
+<p><strong>Tip:</strong> keep the copied list in a text file. You will paste the same list into every language project.</p>
 <h3>Decide what stays shared</h3>
 <p>Some documents should be shared, not translated. Keep one copy and link every language to it:</p>
 <ul>
@@ -44,6 +52,7 @@
 <li><p>Legal pages that are valid in one language only</p></li>
 </ul>
 <p>Decide this list now. It is much harder to remove a translated copy later.</p>
+<p>☐ <strong>Done when</strong> /en is published, the page list is copied, and the shared-content list is decided.</p>
 <h2>Step 3: Translate the content</h2>
 <p>There are three ways to produce a translated page. Pick one per language:</p>
 <ul>
@@ -51,11 +60,14 @@
 <li><p><strong>Word or Google Docs:</strong> both have built-in machine translation, and agencies can integrate with them for translation memories.</p></li>
 <li><p><strong>Copy only:</strong> the Copy action puts the source content into a language folder untranslated, so regional editors can work on it by hand.</p></li>
 </ul>
+<p><strong>What you will do:</strong> confirm the translation service, create one project per language, send the pages, then review the result.</p>
 <h3>Check the translation service</h3>
-<p>By default the Translate app uses Google Translate, which needs no credentials. Your organization can connect another service. The settings sit in a translate.json file in the site's .da folder, at https://da.live/edit#/example-org/example-site/.da.</p>
+<p>By default the Translate app uses Google Translate, which needs no credentials. Your organization can connect another service. The settings sit in a translate.json file in the site's .da folder, at <a href="https://da.live/edit#/example-org/example-site/.da">https://da.live/edit#/example-org/example-site/.da</a>.</p>
 <p>Lionbridge, Smartling and Trados need account keys, which can go in a second file, translate-keys.json, in the same folder. Limit access to that file to the people who should see the secret. The file contents depend on the provider, so copy the matching example from the AEM translation config samples and replace the placeholders.</p>
 <h3>Create a translation project</h3>
 <div class="steps"><div><div><p>In da.live, choose <strong>Apps</strong>, then select <strong>Go</strong> for Translate.</p></div></div><div><div><p>On the Localization page, enter a project title, for example example-site-fr.</p></div></div><div><div><p>Paste the URL list you copied from Traverse into the URLs field.</p></div></div><div><div><p>Select <strong>Next</strong>, check the validated URLs, then select <strong>Next</strong> again.</p></div></div><div><div><p>Choose the target language. For French, choose <strong>Translate</strong> from the selector.</p></div></div><div><div><p>Select <strong>Create project</strong>.</p></div></div><div><div><p>On the project page, select <strong>Send all for translation</strong>. The status updates as documents come back.</p></div></div></div>
+<div class="figure"><div><div><img alt="Figure 4: The Localization page: project title and the pasted URL list. Illustrative mock-up on placeholder names." src="/images/translate-site/rId36.png"/></div><div>Figure 4: The Localization page: project title and the pasted URL list. Illustrative mock-up on placeholder names.</div></div></div>
+<div class="figure"><div><div><img alt="Figure 5: The project page. Select Send all for translation, then watch the statuses change. Illustrative mock-up on placeholder names." src="/images/translate-site/rId39.png"/></div><div>Figure 5: The project page. Select Send all for translation, then watch the statuses change. Illustrative mock-up on placeholder names.</div></div></div>
 <h3>Review before you publish</h3>
 <p>Open the fr folder in da.live. It mirrors the structure of en. Read index and a few other pages against the English, and check:</p>
 <ul>
@@ -64,13 +76,16 @@
 <li><p>Links still go where you expect. The next step fixes them.</p></li>
 <li><p>Buttons and headings fit the layout. German text is often longer than English.</p></li>
 </ul>
+<p><strong>Watch out:</strong> if a translated page shows a block as plain text, the block name in the first row of its table was translated. Change it back to the English name (Hero, Cards). Metadata keys must stay in English too.</p>
 <h3>Optional: market folders</h3>
 <p>If you use a market folder such as /en/uk, copy from the language folder into the market with Rollout. When the market already has its own edits, use Merge so those edits survive the next update from the source. For multi-level rollouts the config needs source.language.detect set to true. Keep regional pages as copies only for content that really differs.</p>
 <h3>Preview, publish and keep in sync</h3>
 <p>Preview the translated pages with Sidekick and check them on the .aem.page URL first. Publish nav and footer for each language together with the pages, since a published page with an unpublished menu looks broken.</p>
 <p>When the English page changes later, create a new project with only the changed URLs. Use document comparison and versions to pick up new content without losing reviewed translations.</p>
+<p>☐ <strong>Done when</strong> the French pages open on the .aem.page URL, block names are still English, and the text fits the layout.</p>
 <h2>Step 4: Change the links for each language</h2>
 <p>Translation changes the words, not the links. A French page that links to /products/overview sends the visitor to the root path, not to /fr/products/overview. Links need fixing in four places: page content, menus, fragments and code.</p>
+<p><strong>What you will do:</strong> fix links in four places (page content, menus, fragments, code), then click through every language to check.</p>
 <p>Choose a link policy first:</p>
 <ul>
 <li><p><strong>Language stored in the link:</strong> each translated document contains links like /fr/products/overview. Best for search engines and visitors without JavaScript, but it needs a bulk change after translation.</p></li>
@@ -88,13 +103,48 @@
 <li><p>External links to other websites</p></li>
 </ul>
 <p>When a page has not been translated yet, link to the English page rather than to a French page that returns 404.</p>
+<div class="figure"><div><div><img alt="Figure 6: What the prefix change does, and what it must leave alone. Illustrative mock-up on placeholder names." src="/images/translate-site/rId48.png"/></div><div>Figure 6: What the prefix change does, and what it must leave alone. Illustrative mock-up on placeholder names.</div></div></div>
 <h3>Give each language its own header and footer</h3>
 <p>The header and footer load from /nav and /footer by default. For each language, create /fr/nav and /fr/footer, then /de/nav and /de/footer. Translate the labels and change the links inside to the language folder.</p>
 <p>Then tell every page which one to use. The quickest way is a metadata sheet at the content root with one row per language:</p>
-<pre><code>URL        | nav       | footer       | html-lang
-/en/**     | /en/nav   | /en/footer   | en
-/fr/**     | /fr/nav   | /fr/footer   | fr
-/de/**     | /de/nav   | /de/footer   | de</code></pre>
+<table>
+<colgroup>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+<col style="width: 25%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>URL</th>
+<th>nav</th>
+<th>footer</th>
+<th>html-lang</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/en/**</code></td>
+<td><code>/en/nav</code></td>
+<td><code>/en/footer</code></td>
+<td><code>en</code></td>
+</tr>
+<tr class="even">
+<td><code>/fr/**</code></td>
+<td><code>/fr/nav</code></td>
+<td><code>/fr/footer</code></td>
+<td><code>fr</code></td>
+</tr>
+<tr class="odd">
+<td><code>/de/**</code></td>
+<td><code>/de/nav</code></td>
+<td><code>/de/footer</code></td>
+<td><code>de</code></td>
+</tr>
+</tbody>
+</table>
+<div class="figure"><div><div><img alt="Figure 7: The metadata sheet at the content root: one row per language. Illustrative mock-up on placeholder names." src="/images/translate-site/rId52.png"/></div><div>Figure 7: The metadata sheet at the content root: one row per language. Illustrative mock-up on placeholder names.</div></div></div>
+<p><strong>Watch out:</strong> publish /fr/nav and /fr/footer together with the French pages. A published page with an unpublished menu looks broken.</p>
 <p>Preview and publish the sheet after each change. A Metadata block on a page still overrides it.</p>
 <h3>Fix fragments</h3>
 <p>Fragments such as a promo banner are separate documents. Keep a copy per language, for example /fr/fragments/promo, and point the French page at it.</p>
@@ -130,8 +180,10 @@ export function localizeLinks(root = document) {
 <p>If the page exists in the current language, link to it. If not, link to the English path. For market folders, check /en/uk first, then /en.</p>
 <h3>Test the links</h3>
 <div class="steps"><div><div><p>Open the French home page on the .aem.page URL.</p></div></div><div><div><p>Click every item in the header and footer. Each URL must start with /fr/.</p></div></div><div><div><p>Inspect three links in the body text and confirm the same.</p></div></div><div><div><p>Repeat for German.</p></div></div></div>
+<p>☐ <strong>Done when</strong> every header, footer and body link on /fr and /de starts with its own language prefix.</p>
 <h2>Step 5: Language switcher, translated labels and the lang attribute</h2>
 <h3>Build a language switcher</h3>
+<p><strong>What you will do:</strong> add a switcher block, a placeholders sheet per language, and the html-lang value.</p>
 <p>A switcher links to the same page in the other languages. Because page names are identical in every folder, it only has to swap the language prefix. Create blocks/language-switcher/language-switcher.js:</p>
 <pre><code>import { getLanguage, pageExists } from '../../scripts/scripts.js';
 const LANGUAGES = [
@@ -159,11 +211,14 @@ export default async function decorate(block) {
   }
   block.replaceChildren(ul);
 }</code></pre>
+<div class="figure"><div><div><img alt="Figure 8: The language switcher on a French page. Illustrative mock-up on placeholder names." src="/images/translate-site/rId61.png"/></div><div>Figure 8: The language switcher on a French page. Illustrative mock-up on placeholder names.</div></div></div>
 <p>Add the block to each language's nav document as a one-row table named Language Switcher, plus a small CSS file for the list. The switcher fetches one index per language, which is fine for a few languages. Cache the results if you see slow loads.</p>
 <h3>Translate labels with a placeholders sheet</h3>
 <p>Button text, form labels and other fixed strings should not live in block code. Keep one placeholders sheet per language folder, with the same keys in every language, for example key and text columns. Preview and publish each sheet. The French one is served at /fr/placeholders.json. Keep key names simple, since keys are converted to camel case.</p>
 <h3>Set the lang attribute</h3>
 <p>By default the page language comes from the boilerplate, so a French page can still say lang="en". Set it with the html-lang property, as the last column of the same metadata sheet you used for nav and footer. Preview and publish the sheet, then republish at least one page per language so it takes effect. Check it with View Page Source on the .aem.page URL: the &lt;html&gt; element should show the language. A market folder can use a full code, such as en-GB for /en/uk/**.</p>
+<div class="figure"><div><div><img alt="Figure 9: Check the lang attribute with View Page Source. Illustrative mock-up on placeholder names." src="/images/translate-site/rId66.png"/></div><div>Figure 9: Check the lang attribute with View Page Source. Illustrative mock-up on placeholder names.</div></div></div>
+<p>☐ <strong>Done when</strong> View Page Source shows the right lang on each language and the switcher works from the home page and a deep page.</p>
 <h2>Step 6: hreflang, sitemaps and redirects</h2>
 <p>Search engines need to know that /en/products/overview and /fr/products/overview are the same page in two languages. Edge Delivery does this through the sitemap, not through tags on each page.</p>
 <h3>One index per language</h3>
@@ -189,7 +244,8 @@ export default async function decorate(block) {
         hreflang: de
         alternate: /de/{path}
     default: en</code></pre>
-<p>For a market folder such as /en/uk, add an entry with hreflang: en-GB and alternate: /en/uk/{path}. Then point robots.txt at the sitemap, for example Sitemap: https://main--example-site--example-org.aem.live/sitemap.xml.</p>
+<div class="figure"><div><div><img alt="Figure 10: Each page in the sitemap lists its language alternates. Illustrative mock-up on placeholder names." src="/images/translate-site/rId72.png"/></div><div>Figure 10: Each page in the sitemap lists its language alternates. Illustrative mock-up on placeholder names.</div></div></div>
+<p>For a market folder such as /en/uk, add an entry with hreflang: en-GB and alternate: /en/uk/{path}. Then point robots.txt at the sitemap, for example Sitemap: <a href="https://main--example-site--example-org.aem.live/sitemap.xml">https://main--example-site--example-org.aem.live/sitemap.xml</a>.</p>
 <h3>Decide what the root URL does</h3>
 <p>Visitors and old links still arrive at /. Pick one behavior:</p>
 <ul>
@@ -199,32 +255,64 @@ export default async function decorate(block) {
 </ul>
 <h3>Redirect the old URLs</h3>
 <p>If English pages moved from /products/overview to /en/products/overview, add one row per old URL to the redirects sheet, with Source and Destination columns. Wildcards are not supported in the sheet, so list the pages that have traffic or links. Preview, check, then publish the sheet.</p>
+<p>☐ <strong>Done when</strong> the root URL and the old English URLs redirect or resolve, and hreflang entries appear in the sitemap.</p>
 <h2>Go-live checklist</h2>
-<ul>
-<li><p>Structure decided and written down: language folders, source language, market folders</p></li>
-<li><p>Source content lives in /en/ and is published</p></li>
-<li><p>Each target language has index, nav and footer, all published</p></li>
-<li><p>Block names and metadata keys are still in English in every translated page</p></li>
-<li><p>Links in body text, menus, footers and fragments point to the same language</p></li>
-<li><p>The metadata sheet sets nav, footer and html-lang for each language</p></li>
-<li><p>A placeholders sheet exists and is published in each language</p></li>
-<li><p>The language switcher works from the home page and from a deep page</p></li>
-<li><p>A query-index.json exists per language folder and lists only that language</p></li>
-<li><p>The sitemap loads without errors and carries hreflang entries</p></li>
-<li><p>robots.txt points to the sitemap</p></li>
-<li><p>The root URL and old English URLs redirect or resolve</p></li>
-<li><p>A native speaker has read the main pages in each language</p></li>
-</ul>
+<p>☐ Structure decided and written down: language folders, source language, market folders</p>
+<p>☐ Source content lives in /en/ and is published</p>
+<p>☐ Each target language has index, nav and footer, all published</p>
+<p>☐ Block names and metadata keys are still in English in every translated page</p>
+<p>☐ Links in body text, menus, footers and fragments point to the same language</p>
+<p>☐ The metadata sheet sets nav, footer and html-lang for each language</p>
+<p>☐ A placeholders sheet exists and is published in each language</p>
+<p>☐ The language switcher works from the home page and from a deep page</p>
+<p>☐ A query-index.json exists per language folder and lists only that language</p>
+<p>☐ The sitemap loads without errors and carries hreflang entries</p>
+<p>☐ robots.txt points to the sitemap</p>
+<p>☐ The root URL and old English URLs redirect or resolve</p>
+<p>☐ A native speaker has read the main pages in each language</p>
 <h2>Common problems</h2>
-<ul>
-<li><p><strong>A block shows as plain text after translation:</strong> the block name in the first row of its table was translated. Change it back to the English name.</p></li>
-<li><p><strong>A French page shows the English menu:</strong> the nav metadata is missing for /fr/**. Add the row to the metadata sheet and publish it.</p></li>
-<li><p><strong>Links on a French page go to English pages:</strong> they still use the English path. Replace the prefix in the /fr folder and check that localizeLinks runs.</p></li>
-<li><p><strong>A link returns 404:</strong> the target page is not translated or not published. Publish it, or link to the English page.</p></li>
-<li><p><strong>The lang attribute still says en:</strong> the html-lang column is missing or the sheet was not republished.</p></li>
-<li><p><strong>The switcher sends everyone to the language home:</strong> the language index has no entry for that page. Publish and reindex.</p></li>
-<li><p><strong>A translation project fails:</strong> provider keys are missing or wrong in translate.json or translate-keys.json.</p></li>
-</ul>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A block shows as plain text after translation</strong></td>
+<td>the block name in the first row of its table was translated. Change it back to the English name.</td>
+</tr>
+<tr class="even">
+<td><strong>A French page shows the English menu</strong></td>
+<td>the nav metadata is missing for /fr/**. Add the row to the metadata sheet and publish it.</td>
+</tr>
+<tr class="odd">
+<td><strong>Links on a French page go to English pages</strong></td>
+<td>they still use the English path. Replace the prefix in the /fr folder and check that localizeLinks runs.</td>
+</tr>
+<tr class="even">
+<td><strong>A link returns 404</strong></td>
+<td>the target page is not translated or not published. Publish it, or link to the English page.</td>
+</tr>
+<tr class="odd">
+<td><strong>The lang attribute still says en</strong></td>
+<td>the html-lang column is missing or the sheet was not republished.</td>
+</tr>
+<tr class="even">
+<td><strong>The switcher sends everyone to the language home</strong></td>
+<td>the language index has no entry for that page. Publish and reindex.</td>
+</tr>
+<tr class="odd">
+<td><strong>A translation project fails</strong></td>
+<td>provider keys are missing or wrong in translate.json or translate-keys.json.</td>
+</tr>
+</tbody>
+</table>
 <h2>Sources</h2>
 <ul>
 <li><p><a href="https://aem.live/docs/translation-and-localization">Translation and localization</a></p></li>

@@ -43,5 +43,5 @@ a reading-progress bar, copy buttons on code blocks and a "More guides" footer (
 | `steps`, `callout`, `accordion`, `search` | Content helpers |
 
 Guide metadata: `title`, `description`, `image`, `template=guide`, `category`, `order`.
-Content lives in `content/`. Regenerate with `python3 tools/gen_content.py`; push with `node tools/push-to-da.mjs <org> <site> --preview`.
+Content lives in `content/` (generated from `content-src/` bodies imported from the Word guides). Regenerate with `python3 tools/gen_content.py`; import a Word guide with `python3 tools/import_docx.py <file.docx> <slug>`; push with `node tools/push-to-da.mjs <org> <site> --preview`.
 Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.
