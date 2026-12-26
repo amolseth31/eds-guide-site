@@ -190,6 +190,58 @@ function buildGuideChrome(main) {
 }
 
 /**
+ * Adds JSON-LD structured data (TechArticle, plus HowTo and FAQPage when the page asks for them
+ * with a `schema` metadata value) so search engines can show rich results.
+ * Must run before blocks are decorated, while the authored rows are still intact.
+ * @param {Element} main The main element
+ */
+function addStructuredData(main) {
+  if (getMetadata('template') !== 'guide' || main !== document.querySelector('main')) return;
+  const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+  const schema = (getMetadata('schema') || '').toLowerCase();
+  const abs = (u) => {
+    try { return new URL(u, window.location.origin).href; } catch (e) { return u; }
+  };
+  const graph = [{
+    '@type': 'TechArticle',
+    headline: getMetadata('og:title') || document.title,
+    description: getMetadata('description'),
+    image: abs(getMetadata('og:image')),
+    mainEntityOfPage: window.location.href.split('#')[0],
+    keywords: getMetadata('tags'),
+    inLanguage: 'en',
+    ...(getMetadata('published-time') ? { datePublished: getMetadata('published-time') } : {}),
+  }];
+  if (schema.includes('howto')) {
+    const steps = [...main.querySelectorAll('div.steps > div')].map((row) => {
+      const strong = row.querySelector('strong');
+      const full = text(row);
+      return { '@type': 'HowToStep', name: text(strong) || full.slice(0, 80), text: full };
+    });
+    if (steps.length) {
+      graph.push({
+        '@type': 'HowTo',
+        name: getMetadata('og:title') || document.title,
+        description: getMetadata('description'),
+        step: steps,
+      });
+    }
+  }
+  if (schema.includes('faq')) {
+    const items = [...main.querySelectorAll('div.accordion > div')].map((row) => ({
+      '@type': 'Question',
+      name: text(row.children[0]),
+      acceptedAnswer: { '@type': 'Answer', text: text(row.children[1]) },
+    })).filter((q) => q.name && q.acceptedAnswer.text);
+    if (items.length) graph.push({ '@type': 'FAQPage', mainEntity: items });
+  }
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+  document.head.append(script);
+}
+
+/**
  * Adds a copy button to every code block.
  * @param {Element} main The main element
  */
@@ -279,6 +331,7 @@ export function decorateMain(main) {
   decorateImageTokens(main);
   decorateIcons(main);
   buildAutoBlocks(main);
+  addStructuredData(main);
   buildGuideChrome(main);
   decorateSections(main);
   decorateSectionMetadata(main);

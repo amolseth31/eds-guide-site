@@ -34,15 +34,16 @@ GUIDES = {
     'add-site-to-cloud-manager': ('Setup', 3, None),
     'migrate-to-eds': ('Setup', 4, None),
     'build-your-site': ('Authoring', 5, 'https://medium.com/@seth.amol0992/building-an-aem-edge-delivery-site-in-da-live-step-by-step-81242bf4879f'),
-    'metadata': ('Authoring', 6, 'https://medium.com/@seth.amol0992/metadata-without-a-dialog-a-step-guide-to-site-and-page-metadata-in-eds-dc5a7ea663a6'),
-    'assets': ('Content', 7, 'https://medium.com/@seth.amol0992/configure-aem-assets-as-a-cloud-service-for-authoring-in-aem-edge-delivery-da-live-9df913e1eb0e'),
-    'content-fragments': ('Content', 8, 'https://medium.com/@seth.amol0992/use-content-fragments-in-da-live-via-cloud-manager-a-step-by-step-guide-b0aac148789b'),
-    'search': ('Search', 9, 'https://medium.com/@seth.amol0992/implement-search-in-eds-aem-edge-delivery-da-live-a-step-by-step-guide-3efb2c2d2c27'),
-    'locales': ('Languages', 10, 'https://medium.com/@seth.amol0992/rolling-out-pages-to-multiple-languages-and-locales-in-da-live-aem-edge-delivery-52566f6663b9'),
-    'translate-site': ('Languages', 11, 'https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286'),
-    'stale-pages': ('Tools', 12, None),
-    'stale-page-check-utility': ('Tools', 13, 'https://medium.com/@seth.amol0992/build-a-stale-page-check-utility-for-aem-edge-delivery-in-da-live-b8a7669b195e'),
-    'admin-tools': ('Tools', 14, 'https://medium.com/@seth.amol0992/aem-edge-delivery-admin-tools-a-step-by-step-guide-to-tools-aem-live-32c7f3626a54'),
+    'create-carousel-block': ('Blocks', 6, None),
+    'metadata': ('Authoring', 7, 'https://medium.com/@seth.amol0992/metadata-without-a-dialog-a-step-guide-to-site-and-page-metadata-in-eds-dc5a7ea663a6'),
+    'assets': ('Content', 8, 'https://medium.com/@seth.amol0992/configure-aem-assets-as-a-cloud-service-for-authoring-in-aem-edge-delivery-da-live-9df913e1eb0e'),
+    'content-fragments': ('Content', 9, 'https://medium.com/@seth.amol0992/use-content-fragments-in-da-live-via-cloud-manager-a-step-by-step-guide-b0aac148789b'),
+    'search': ('Search', 10, 'https://medium.com/@seth.amol0992/implement-search-in-eds-aem-edge-delivery-da-live-a-step-by-step-guide-3efb2c2d2c27'),
+    'locales': ('Languages', 11, 'https://medium.com/@seth.amol0992/rolling-out-pages-to-multiple-languages-and-locales-in-da-live-aem-edge-delivery-52566f6663b9'),
+    'translate-site': ('Languages', 12, 'https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286'),
+    'stale-pages': ('Tools', 13, None),
+    'stale-page-check-utility': ('Tools', 14, 'https://medium.com/@seth.amol0992/build-a-stale-page-check-utility-for-aem-edge-delivery-in-da-live-b8a7669b195e'),
+    'admin-tools': ('Tools', 15, 'https://medium.com/@seth.amol0992/aem-edge-delivery-admin-tools-a-step-by-step-guide-to-tools-aem-live-32c7f3626a54'),
 }
 TITLES = {
     'migrate-to-eds': 'Migrating an AEM Site to AEM Edge Delivery Services (EDS) in da.live: A Step-by-Step Guide',
@@ -67,6 +68,8 @@ def page(slug, title, desc, tags, *sections):
     if slug in GUIDES:
         cat, order, medium = GUIDES[slug]
         extra = {'template': 'guide', 'category': cat, 'order': str(order), 'image': f'/images/thumbs/{slug}.jpg'}
+        if slug == 'create-carousel-block':
+            extra.update({'schema': 'howto, faq', 'published-time': '2026-12-26'})
         if medium:
             if slug in SUMMARY_ONLY:
                 msg = f'This page is a summary. Read the full step-by-step article, with all screenshots, on <a href="{medium}">Medium</a>.'
@@ -354,6 +357,12 @@ for slug, desc, tags in IMPORTED:
 page('index', 'Edge Delivery Services with da.live: The Practical Guides',
      'Step-by-step guides for building an AEM Edge Delivery Services site authored in da.live.', 'eds, da.live, guides',
      sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Practical, step-by-step guides: set up, build, search, localise and clean up an EDS site authored in da.live.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p>', style='hero'),
+     sec(blk('carousel autoplay promo', [
+        ['/images/carousel/mountain-dusk.jpg', 'New: create a carousel block', 'Build an image and video carousel for Edge Delivery Services, with full code and HD sample media.', '<a href="/create-carousel-block">Read the guide</a>'],
+        ['/images/carousel/city-night.jpg', 'Set up your EDS site end to end', 'Repository, Cloud Manager, webhook, da.live and your first sync, one step at a time.', '<a href="/setup">Start the setup</a>'],
+        ['/images/carousel/aurora.jpg', 'Start from ready-made code', 'Own your repository and skip the template sync. Get the starter code in minutes.', '<a href="/starter-code">Get the starter code</a>'],
+        ['/images/carousel/ocean-sunset.jpg', 'Add search to your site', 'Query index, indexing rules and a client-side search block.', '<a href="/search">See how</a>'],
+        ['/images/carousel/city-night.jpg', 'Work with Embitel', 'Need a fast, authorable Edge Delivery Services site? Talk to our team.', '<a href="/embitel">Get in touch</a>']])),
      sec('<h2>Latest guides</h2>', blk('blog-list', [['limit', '6'], ['filters', 'no']]), '<p><a href="/guides">See all guides</a></p>'),
      sec('<h2>A learning path</h2>', steps([
         '<strong>Own your code.</strong> Start from the <a href="/starter-code">ready-made code base</a> in your own repository.',
@@ -516,7 +525,13 @@ page('glossary', 'Glossary', 'Plain-language definitions of the terms used in th
 
 # ---------------- richer HOME ----------------
 page('index', 'Edge Delivery Services with da.live: The Practical Guides', 'Step-by-step guides for building an AEM Edge Delivery Services site authored in da.live.', 'eds, da.live, guides',
-  sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Clear, step-by-step guides with screenshots and copy-ready commands: set up, build, search, localise and maintain a fast AEM Edge Delivery Services site.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p><ul><li><strong>14</strong> step-by-step guides</li><li><strong>90+</strong> screenshots</li><li><strong>Copy-ready</strong> code and commands</li></ul>', style='hero'),
+  sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Clear, step-by-step guides with screenshots and copy-ready commands: set up, build, search, localise and maintain a fast AEM Edge Delivery Services site.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p><ul><li><strong>15</strong> step-by-step guides</li><li><strong>90+</strong> screenshots</li><li><strong>Copy-ready</strong> code and commands</li></ul>', style='hero'),
+  sec(blk('carousel autoplay promo', [
+  ['/images/carousel/mountain-dusk.jpg', 'New: create a carousel block', 'Build an image and video carousel for Edge Delivery Services, with full code and HD sample media.', '<a href="/create-carousel-block">Read the guide</a>'],
+     ['/images/carousel/city-night.jpg', 'Set up your EDS site end to end', 'Repository, Cloud Manager, webhook, da.live and your first sync, one step at a time.', '<a href="/setup">Start the setup</a>'],
+     ['/images/carousel/aurora.jpg', 'Start from ready-made code', 'Own your repository and skip the template sync. Get the starter code in minutes.', '<a href="/starter-code">Get the starter code</a>'],
+     ['/images/carousel/ocean-sunset.jpg', 'Add search to your site', 'Query index, indexing rules and a client-side search block.', '<a href="/search">See how</a>'],
+     ['/images/carousel/city-night.jpg', 'Work with Embitel', 'Need a fast, authorable Edge Delivery Services site? Talk to our team.', '<a href="/embitel">Get in touch</a>']])),
   sec('<h2>Why these guides</h2><p>Edge Delivery Services changes how AEM sites are built. Pages are written as documents, code lives in your own repository, and pages are fast by default. The official documentation is complete but spread across many places. These guides put the whole journey in order, from an empty repository to a live, multilingual, searchable site.</p>',
       blk('columns', [['<p><strong>Step by step</strong></p><p>Every guide is a numbered walkthrough. Each step says what to click, what to type and what you should see.</p>', '<p><strong>Real screenshots</strong></p><p>About 90 screenshots show the screens you will meet in da.live, Cloud Manager and the admin tools.</p>', '<p><strong>Copy and run</strong></p><p>Code and commands have a copy button. Examples use placeholder names, so nothing is tied to one company.</p>']])),
   sec('<h2>A learning path</h2>', steps(['<strong>Own your code.</strong> Start from the <a href="/starter-code">ready-made code base</a> in your own repository.', '<strong>Connect and set up.</strong> Link the repository, Cloud Manager and da.live in the <a href="/setup">setup guide</a>.', '<strong>Build the site.</strong> Pages, blocks, templates and navigation in <a href="/build-your-site">build your site</a>. Coming from classic AEM? Read <a href="/migrate-to-eds">migrating to EDS</a>.', '<strong>Add features.</strong> <a href="/metadata">Metadata</a>, <a href="/search">search</a>, <a href="/assets">AEM Assets</a>, <a href="/content-fragments">Content Fragments</a> and <a href="/translate-site">languages</a>.', '<strong>Keep it clean.</strong> Use the <a href="/admin-tools">admin tools</a> and the <a href="/stale-page-check-utility">stale page check</a>.']), style='highlight'),
@@ -596,11 +611,150 @@ page('add-site-to-cloud-manager', 'Add an Edge Delivery Site to Cloud Manager', 
   sec('<h2>Troubleshooting</h2>', dt([['Symptom', 'Likely cause', 'Fix'], ['Verification fails', 'Challenge file missing on main, wrong path, or PR not merged', 'Check the exact path and code in the dialog, and that the file is on main.'], ['Verification fails with a 404', 'The origin does not resolve (community report)', 'Open https://main--site--org.aem.live/ first. Any 200 page is enough.'], ['Site uses Helix authentication', 'Challenge file cannot be reached', 'Turn authentication off, verify, turn it on again.'], ['No Edge Delivery tab', 'Program has no Edge Delivery Services licence', 'Create the program with the licence.'], ['API returns 401 or 403', 'Expired token, missing header, or profile lacks the role', 'Request a new token and check all three headers and the profile.']]),
       '<h3>Sources</h3>', ul([f'<a href="{ADOBE}add-edge-delivery-site">Add an Edge Delivery site to Cloud Manager (Adobe)</a>', f'<a href="{ADOBE}create-edge-delivery-site">Create your first Edge Delivery site with one click (Adobe)</a>', '<a href="https://developer.adobe.com/experience-cloud/cloud-manager/guides/getting-started/create-api-integration">Creating an API Integration Project (Adobe)</a>', '<a href="https://developer.adobe.com/experience-cloud/cloud-manager/guides/getting-started/authentication/authentication">Cloud Manager API authentication (Adobe)</a>', '<a href="https://experienceleaguecommunities.adobe.com/adobe-experience-manager-sites-8/how-to-configure-multiple-edge-delivery-sites-from-different-branches-of-the-same-github-repository-with-custom-domains-31397">Multiple sites from different branches (community)</a>', '<a href="https://www.tothenew.com/blog/set-up-an-eds-universal-editor-project-in-adobe-experience-cloud-manager-with-a-private-repository/">Bring your own Git walkthrough (partner blog)</a>'])))
 
+# ---------------- CAROUSEL BLOCK GUIDE ----------------
+def _src(path):
+    return open(os.path.join(os.path.dirname(__file__), '..', path)).read().rstrip()
+
+def _slide(img, title, text, cta=None):
+    return [img, title, text] + ([f'<a href="{cta[0]}">{cta[1]}</a>'] if cta else [])
+
+def _vslide(video, poster, title, text):
+    return [f'<a href="{video}">{video}</a>', poster, title, text]
+
+DEMO = blk('carousel autoplay', [
+    _slide('/images/carousel/mountain-dusk.jpg', 'Image slide', 'A 1920 x 1080 image, lazy loaded, with a caption.'),
+    _vslide('/videos/aurora-loop.mp4', '/images/carousel/aurora-loop-poster.jpg', 'Video slide', 'An MP4 with a poster image. It plays when the slide is in view.'),
+    _slide('/images/carousel/city-night.jpg', 'Slide with a link', 'Add a link in the row to get a call-to-action button.', ('/build-your-site', 'Build your site')),
+    _vslide('/videos/ocean-loop.mp4', '/images/carousel/ocean-loop-poster.jpg', 'Swipe, click or use the arrow keys', 'The track is keyboard accessible and works with touch.'),
+    _slide('/images/carousel/ocean-sunset.jpg', 'Autoplay pauses on hover', 'It also stops for visitors who prefer reduced motion.'),
+])
+
+CAR_JS = _src('blocks/carousel/carousel.js')
+CAR_CSS = _src('blocks/carousel/carousel.css')
+
+page('create-carousel-block', 'Create a Carousel Block in AEM Edge Delivery Services (EDS)',
+     'Step-by-step: build a carousel block for images and videos in AEM Edge Delivery Services (EDS), author it in da.live and publish it. Full code and HD sample media.',
+     'eds carousel block, aem edge delivery carousel, image and video slider, da.live block, eds block development, edge delivery services',
+     sec('<h1>Create a carousel block in AEM Edge Delivery Services (EDS)</h1>', DEMO,
+         '<p>The carousel above is the finished block. It shows images and videos, supports links, swipe, keyboard control and autoplay, and needs no library. This guide builds it from scratch, then shows how to author it in da.live.</p>'),
+     sec('<h2>What you will build</h2>', ul([
+        '<strong>A <code>carousel</code> block</strong> (<code>blocks/carousel/carousel.js</code> and <code>carousel.css</code>) that turns authored table rows into slides.',
+        '<strong>Image and video slides</strong>: images from the code repo or da.live, MP4 videos with a poster image.',
+        '<strong>Optional call-to-action links</strong> on a slide, and variants: <code>autoplay</code> and <code>promo</code>.',
+        '<strong>A da.live page</strong> where authors add, reorder and remove slides in a simple table.']),
+         '<p>New to blocks? In Edge Delivery Services a block is a table an author writes in a document. Your JavaScript turns that table into a component. If you have not set up a site yet, start with the <a href="/starter-code">starter code</a> and the <a href="/setup">setup guide</a>.</p>'),
+     sec('<h2>How a block works</h2>', '<p>Every block follows the same flow. The names must match exactly: the table name, the folder and the two files.</p>',
+         blk('figure', [['/images/carousel/fig-block-flow.png', 'Author table in da.live, rendered as div rows, decorated by blocks/carousel/carousel.js and carousel.css']]),
+         ul(['An author creates a table whose first cell says <code>Carousel</code>.',
+             'Edge Delivery serves it as <code>&lt;div class="carousel"&gt;</code> with one child <code>div</code> per row and one grandchild <code>div</code> per cell.',
+             'The page loader finds <code>div.carousel</code>, loads <code>/blocks/carousel/carousel.js</code> and <code>carousel.css</code>, and calls the default export <code>decorate(block)</code>.',
+             'Your function reads the rows, builds the slides and replaces the content of the block.'])),
+     sec('<h2>Before you start</h2>', ul([
+        'A working EDS project with a <code>blocks/</code> folder, connected to da.live (see <a href="/setup">set up an EDS site</a>).',
+        'The AEM CLI to preview locally: <code>npm install -g @adobe/aem-cli</code>, then <code>aem up</code>.',
+        'HD sample media. This project ships it: <code>/images/carousel/*.jpg</code> (1920 x 1080) and <code>/videos/*.mp4</code> (1280 x 720, H.264).',
+        'A code editor and Git access to push to <code>main</code>.'])),
+     sec('<h2>Step 1: Create the block files</h2>', steps([
+        '<strong>Create the folder.</strong> In the repository root add <code>blocks/carousel/</code>. The folder name is the block name.',
+        '<strong>Add two empty files</strong> with the same name as the folder: <code>carousel.js</code> and <code>carousel.css</code>.',
+        '<strong>Start the local server</strong> with <code>aem up</code> so every change reloads at <code>http://localhost:3000</code>.']),
+         code('mkdir -p blocks/carousel\ntouch blocks/carousel/carousel.js blocks/carousel/carousel.css\naem up'),
+         note('Block names are lowercase and use hyphens. A table called <em>Carousel</em> maps to <code>carousel</code>; <em>Image Carousel</em> maps to <code>image-carousel</code>.', 'tip')),
+     sec('<h2>Step 2: Decide the authoring layout</h2><p>Design the table first. Authors should only need to fill in a few obvious cells. One row is one slide:</p>',
+         dt([['Row type', 'Cell 1', 'Cell 2', 'Cell 3', 'Cell 4'],
+             ['Image slide', 'Image path or image', 'Title', 'Description (optional)', 'Link (optional)'],
+             ['Video slide', 'Link to an .mp4 file', 'Poster image', 'Title', 'Description (optional)']]),
+         blk('figure', [['/images/carousel/fig-authoring-table.png', 'The authoring table in da.live: one row per slide']]),
+         ul(['The code tells slide types apart by content: a link ending in <code>.mp4</code>, <code>.webm</code> or <code>.mov</code> is a video, an image or image path is the picture, any other link is a button.',
+             'The block name cell can carry variants in brackets, for example <code>Carousel (autoplay, promo)</code>. They become classes on the block.'])),
+     sec('<h2>Step 3: Write carousel.js</h2><p>The function does five jobs: read each row, build a slide, add controls, keep the active slide in sync and optionally autoplay. It uses native scroll snapping, so touch swiping needs no code.</p>',
+         code(CAR_JS),
+         '<p>What the important parts do:</p>',
+         ul(['<code>readRow</code> reads the authored cells. An image can be a real picture from da.live or a plain path such as <code>/images/carousel/aurora.jpg</code>. Plain paths are useful for assets that live in the code repo.',
+             '<code>buildSlide</code> creates an <code>li</code>. Videos get <code>muted</code>, <code>loop</code>, <code>playsinline</code> and <code>preload="none"</code> so they cost nothing until needed.',
+             'An <code>IntersectionObserver</code> on the scroll track marks the visible slide, updates the dots and pauses videos that scroll away. No scroll listener is needed.',
+             'Autoplay only starts when the block is on screen, stops on hover and focus, waits for a playing video, and is disabled for <code>prefers-reduced-motion</code>.'])),
+     sec('<h2>Step 4: Write carousel.css</h2><p>The layout is a horizontal flex track with scroll snapping. Each slide is 16:9, so images and videos share one frame and the page never jumps.</p>',
+         code(CAR_CSS),
+         note('Keep selectors under <code>.carousel</code> so the styles cannot leak into other blocks.', 'tip')),
+     sec('<h2>Step 5: Prepare HD images and videos</h2><p>Heavy media is the usual reason a carousel feels slow. Use these targets.</p>',
+         dt([['Asset', 'Recommended', 'Why'],
+             ['Image', '1920 x 1080 px, JPEG quality 80 to 85, under 400 KB', 'Sharp on full-HD screens and light enough for mobile'],
+             ['Video', '1280 x 720 (or 1920 x 1080), H.264 MP4, 8 to 15 seconds, under 5 MB, no audio', 'Plays in every browser and autoplays silently'],
+             ['Poster', 'Same size as the video, JPEG', 'Shown instantly before the video loads'],
+             ['Format', 'MP4 (H.264 + AAC). Optional WebM', 'Widest support']]),
+         '<p>Convert and optimise a video with FFmpeg, then pull a poster frame:</p>',
+         code('ffmpeg -i source.mov -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720" \\\n  -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -an -movflags +faststart \\\n  videos/my-video.mp4\n\nffmpeg -ss 00:00:02 -i videos/my-video.mp4 -frames:v 1 -q:v 3 images/carousel/my-video-poster.jpg'),
+         '<p>This project includes ready-to-use dummy media:</p>',
+         dt([['File', 'Type', 'Size'],
+             ['/images/carousel/aurora.jpg', 'Image', '1920 x 1080'],
+             ['/images/carousel/city-night.jpg', 'Image', '1920 x 1080'],
+             ['/images/carousel/mountain-dusk.jpg', 'Image', '1920 x 1080'],
+             ['/images/carousel/ocean-sunset.jpg', 'Image', '1920 x 1080'],
+             ['/videos/aurora-loop.mp4', 'Video, 8 s loop', '1280 x 720'],
+             ['/videos/ocean-loop.mp4', 'Video, 8 s loop', '1280 x 720'],
+             ['/images/carousel/aurora-loop-poster.jpg', 'Poster', '1280 x 720'],
+             ['/images/carousel/ocean-loop-poster.jpg', 'Poster', '1280 x 720']]),
+         '<p>These are generated sample files made for this guide, free to use as placeholders. Replace them with your own media before going live.</p>'),
+     sec('<h2>Step 6: Commit and push the code</h2>', steps([
+        '<strong>Check locally.</strong> Run <code>npm run lint</code> and fix any error.',
+        '<strong>Commit the block and the media.</strong> The folders must be tracked, not ignored.',
+        '<strong>Push to <code>main</code>.</strong> Edge Delivery serves the files from the repository root, there is no build step.']),
+         code('npm run lint\ngit add blocks/carousel images/carousel videos\ngit commit -m "Add carousel block"\ngit push origin main'),
+         note('Videos on the code repo are fine for a handful of small clips. For many or large videos, host them on a CDN or in AEM Assets and link to the absolute URL, the block accepts any link ending in <code>.mp4</code>.', 'tip')),
+     sec('<h2>Step 7: Create the da.live page</h2><p>Now author the block. This is what your content team does for every carousel.</p>', steps([
+        '<strong>Open da.live</strong> and go to your site folder: <code>https://da.live/#/example-org/example-site</code>.',
+        '<strong>Create a page.</strong> Choose <em>New</em>, then <em>Page</em>, and name it <code>carousel-demo</code>. The name becomes the URL <code>/carousel-demo</code>.',
+        '<strong>Add a heading</strong> such as <em>Product highlights</em> so the page has context.',
+        '<strong>Insert a table.</strong> In the editor use the table button and create a 4-column table. Type <code>Carousel</code> in the first cell of the first row and merge that row across all columns.',
+        '<strong>Fill one row per slide.</strong> For an image slide: image path (for example <code>/images/carousel/aurora.jpg</code>), title, description and an optional link. For a video slide: a link to <code>/videos/aurora-loop.mp4</code>, a poster path, title and description.',
+        '<strong>Add variants if needed.</strong> Change the first cell to <code>Carousel (autoplay)</code> for automatic rotation.',
+        '<strong>Preview</strong> with the Preview button (opens the <code>.aem.page</code> URL), check every slide, then use <strong>Publish</strong> to go live on <code>.aem.live</code>.']),
+         '<p>The authored table looks like this:</p>',
+         dt([['Carousel (autoplay)', '', '', ''],
+             ['/images/carousel/aurora.jpg', 'Northern lights', 'A 1920 x 1080 hero image.', ''],
+             ['/videos/aurora-loop.mp4', '/images/carousel/aurora-loop-poster.jpg', 'Aurora loop', 'Silent 8 second video.'],
+             ['/images/carousel/city-night.jpg', 'Our guides', 'Everything about EDS.', '/guides']]),
+         note('If you paste a real image into a cell, da.live stores it in your content and the block creates an optimised picture. Plain text paths are served from the code repo. Both work in the same table.', 'tip')),
+     sec('<h2>Step 8: Test the block</h2>', ul([
+        '<strong>Swipe</strong> on a phone or use trackpad scroll: the slides snap into place.',
+        '<strong>Keyboard:</strong> Tab to the slide track, then use the left and right arrow keys. The arrows and dots are real buttons.',
+        '<strong>Video:</strong> the video plays when its slide is centred and pauses when you leave it.',
+        '<strong>Performance:</strong> run Lighthouse. The first image loads eagerly, the others lazily. LCP should stay under 2.5 s.',
+        '<strong>Reduced motion:</strong> turn it on in your operating system, autoplay must stop.'])),
+     sec('<h2>Variants and customisation</h2>', dt([['Variant', 'Authoring', 'Effect'],
+             ['autoplay', 'Carousel (autoplay)', 'Rotates every 5 seconds, pauses on hover and focus'],
+             ['promo', 'Carousel (promo)', 'Wide 21:9 banner with large captions, ideal for adverts and page links'],
+             ['both', 'Carousel (autoplay, promo)', 'The home page banner uses this']]),
+         ul(['Change the interval in <code>carousel.js</code> (the <code>5000</code> in <code>setInterval</code>).',
+             'Change the slide ratio in <code>carousel.css</code> with <code>aspect-ratio</code>.',
+             'Show several slides at once by changing <code>flex: 0 0 100%</code> to <code>flex: 0 0 33.33%</code>.'])),
+     sec('<h2>Accessibility and performance checklist</h2>', ul([
+        'The block is a <code>region</code> with <code>aria-roledescription="carousel"</code>, and each slide is a labelled group.',
+        'Every control is a button with an <code>aria-label</code>. Dots expose <code>aria-current</code>.',
+        'Videos are muted, so they may autoplay, and show native controls.',
+        'Only the first slide loads eagerly. Videos use <code>preload="none"</code> and a poster.',
+        'Always fill the title cell: it becomes the image alt text.'])),
+     sec('<h2>Troubleshooting</h2>', dt([['Symptom', 'Cause', 'Fix'],
+             ['The table shows as plain rows', 'The block folder or file name does not match the table name', 'Name the folder and files exactly <code>carousel</code>, commit them and push'],
+             ['Block works locally but not on .aem.page', 'The block folders are git-ignored or not pushed', 'Run <code>git status --ignored</code>, then <code>git add -f blocks/carousel</code>'],
+             ['Image missing', 'The path is wrong or the file is not committed', 'Open the path directly in the browser. It must start with <code>/images/</code>'],
+             ['Video does not play', 'Not H.264, or it has audio and autoplay is blocked', 'Re-encode with the FFmpeg command above, keep it muted'],
+             ['Slides do not snap', 'Another style sets <code>overflow</code> on the track', 'Keep the track styles from Step 4 and test with other CSS disabled'],
+             ['Old code still shows after a push', 'Browser or CDN cache', 'Hard refresh and wait for the code sync to finish']])),
+     sec('<h2>Frequently asked questions</h2>', faq([
+        ['How do I create a carousel block in AEM Edge Delivery Services?', '<p>Create <code>blocks/carousel/carousel.js</code> and <code>carousel.css</code>, export a <code>decorate(block)</code> function that turns the authored rows into slides, commit them to <code>main</code>, then add a table named Carousel in a da.live page.</p>'],
+        ['Can an EDS carousel show videos as well as images?', '<p>Yes. Author a row with a link to an MP4 file and a poster image. The block builds a muted, looping video that plays only while its slide is visible.</p>'],
+        ['Do I need a JavaScript library such as Swiper or Slick?', '<p>No. CSS scroll snapping and a few lines of JavaScript are lighter and faster, which suits Edge Delivery Services performance goals.</p>'],
+        ['Where should I store the images and videos?', '<p>Small assets can live in the code repository. Larger media belongs in da.live, AEM Assets or a CDN. The block accepts any image path and any link that ends in .mp4.</p>'],
+        ['How do I make the carousel autoplay?', '<p>Write <code>Carousel (autoplay)</code> in the first cell of the table. It rotates every five seconds and respects reduced-motion settings.</p>']]), style='faq'),
+     sec(note('Related guides: <a href="/build-your-site">build your site</a>, <a href="/metadata">page metadata</a>, <a href="/assets">AEM Assets</a> and <a href="/search">search</a>.', 'tip')))
+
 # ---- nav + footer ----
 os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None
 nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></div><div><ul>'
        '<li><a href="/guides">Guides</a><ul>'
-       '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/add-site-to-cloud-manager">Add site to Cloud Manager</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/build-your-site">Build your site</a></li>'
+       '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/add-site-to-cloud-manager">Add site to Cloud Manager</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/build-your-site">Build your site</a></li><li><a href="/create-carousel-block">Carousel block</a></li>'
        '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li>'
        '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li><li><a href="/stale-pages">Stale pages</a></li><li><a href="/stale-page-check-utility">Stale page check</a></li>'
        '<li><a href="/admin-tools">Admin tools</a></li></ul></li>'

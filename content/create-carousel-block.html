@@ -1,0 +1,399 @@
+<body><header></header><main><div><h1>Create a carousel block in AEM Edge Delivery Services (EDS)</h1><div class="carousel autoplay"><div><div>/images/carousel/mountain-dusk.jpg</div><div>Image slide</div><div>A 1920 x 1080 image, lazy loaded, with a caption.</div></div><div><div><a href="/videos/aurora-loop.mp4">/videos/aurora-loop.mp4</a></div><div>/images/carousel/aurora-loop-poster.jpg</div><div>Video slide</div><div>An MP4 with a poster image. It plays when the slide is in view.</div></div><div><div>/images/carousel/city-night.jpg</div><div>Slide with a link</div><div>Add a link in the row to get a call-to-action button.</div><div><a href="/build-your-site">Build your site</a></div></div><div><div><a href="/videos/ocean-loop.mp4">/videos/ocean-loop.mp4</a></div><div>/images/carousel/ocean-loop-poster.jpg</div><div>Swipe, click or use the arrow keys</div><div>The track is keyboard accessible and works with touch.</div></div><div><div>/images/carousel/ocean-sunset.jpg</div><div>Autoplay pauses on hover</div><div>It also stops for visitors who prefer reduced motion.</div></div></div><p>The carousel above is the finished block. It shows images and videos, supports links, swipe, keyboard control and autoplay, and needs no library. This guide builds it from scratch, then shows how to author it in da.live.</p></div><div><h2>What you will build</h2><ul><li><strong>A <code>carousel</code> block</strong> (<code>blocks/carousel/carousel.js</code> and <code>carousel.css</code>) that turns authored table rows into slides.</li><li><strong>Image and video slides</strong>: images from the code repo or da.live, MP4 videos with a poster image.</li><li><strong>Optional call-to-action links</strong> on a slide, and variants: <code>autoplay</code> and <code>promo</code>.</li><li><strong>A da.live page</strong> where authors add, reorder and remove slides in a simple table.</li></ul><p>New to blocks? In Edge Delivery Services a block is a table an author writes in a document. Your JavaScript turns that table into a component. If you have not set up a site yet, start with the <a href="/starter-code">starter code</a> and the <a href="/setup">setup guide</a>.</p></div><div><h2>How a block works</h2><p>Every block follows the same flow. The names must match exactly: the table name, the folder and the two files.</p><div class="figure"><div><div>/images/carousel/fig-block-flow.png</div><div>Author table in da.live, rendered as div rows, decorated by blocks/carousel/carousel.js and carousel.css</div></div></div><ul><li>An author creates a table whose first cell says <code>Carousel</code>.</li><li>Edge Delivery serves it as <code>&lt;div class="carousel"&gt;</code> with one child <code>div</code> per row and one grandchild <code>div</code> per cell.</li><li>The page loader finds <code>div.carousel</code>, loads <code>/blocks/carousel/carousel.js</code> and <code>carousel.css</code>, and calls the default export <code>decorate(block)</code>.</li><li>Your function reads the rows, builds the slides and replaces the content of the block.</li></ul></div><div><h2>Before you start</h2><ul><li>A working EDS project with a <code>blocks/</code> folder, connected to da.live (see <a href="/setup">set up an EDS site</a>).</li><li>The AEM CLI to preview locally: <code>npm install -g @adobe/aem-cli</code>, then <code>aem up</code>.</li><li>HD sample media. This project ships it: <code>/images/carousel/*.jpg</code> (1920 x 1080) and <code>/videos/*.mp4</code> (1280 x 720, H.264).</li><li>A code editor and Git access to push to <code>main</code>.</li></ul></div><div><h2>Step 1: Create the block files</h2><div class="steps"><div><div><strong>Create the folder.</strong> In the repository root add <code>blocks/carousel/</code>. The folder name is the block name.</div></div><div><div><strong>Add two empty files</strong> with the same name as the folder: <code>carousel.js</code> and <code>carousel.css</code>.</div></div><div><div><strong>Start the local server</strong> with <code>aem up</code> so every change reloads at <code>http://localhost:3000</code>.</div></div></div><pre><code>mkdir -p blocks/carousel
+touch blocks/carousel/carousel.js blocks/carousel/carousel.css
+aem up</code></pre><div class="callout tip"><div><div>Block names are lowercase and use hyphens. A table called <em>Carousel</em> maps to <code>carousel</code>; <em>Image Carousel</em> maps to <code>image-carousel</code>.</div></div></div></div><div><h2>Step 2: Decide the authoring layout</h2><p>Design the table first. Authors should only need to fill in a few obvious cells. One row is one slide:</p><div class="data-table"><div><div>Row type</div><div>Cell 1</div><div>Cell 2</div><div>Cell 3</div><div>Cell 4</div></div><div><div>Image slide</div><div>Image path or image</div><div>Title</div><div>Description (optional)</div><div>Link (optional)</div></div><div><div>Video slide</div><div>Link to an .mp4 file</div><div>Poster image</div><div>Title</div><div>Description (optional)</div></div></div><div class="figure"><div><div>/images/carousel/fig-authoring-table.png</div><div>The authoring table in da.live: one row per slide</div></div></div><ul><li>The code tells slide types apart by content: a link ending in <code>.mp4</code>, <code>.webm</code> or <code>.mov</code> is a video, an image or image path is the picture, any other link is a button.</li><li>The block name cell can carry variants in brackets, for example <code>Carousel (autoplay, promo)</code>. They become classes on the block.</li></ul></div><div><h2>Step 3: Write carousel.js</h2><p>The function does five jobs: read each row, build a slide, add controls, keep the active slide in sync and optionally autoplay. It uses native scroll snapping, so touch swiping needs no code.</p><pre><code>import { createOptimizedPicture } from &#x27;../../scripts/aem.js&#x27;;
+
+const IMAGE_PATH = /^\/?[\w\-./]+\.(jpe?g|png|webp|gif|avif)$/i;
+const VIDEO_PATH = /\.(mp4|webm|mov)(\?.*)?$/i;
+
+/**
+ * Reads one authored row and returns { media, poster, text } for it.
+ * Authored layouts (one row per slide):
+ *   image slide: | image | caption (optional) |
+ *   video slide: | link to .mp4 | poster image (optional) | caption (optional) |
+ * Any other link in a row becomes a call-to-action button on the slide.
+ */
+function readRow(row) {
+  const cells = [...row.children];
+  const links = [...row.querySelectorAll(&#x27;a[href]&#x27;)];
+  const videoLink = links.find((a) =&gt; VIDEO_PATH.test(a.getAttribute(&#x27;href&#x27;)));
+  const cta = links.find((a) =&gt; a !== videoLink);
+  const video = videoLink ? videoLink.getAttribute(&#x27;href&#x27;) : &#x27;&#x27;;
+  const textOf = (c) =&gt; c.textContent.trim();
+  let image = null;
+  let imageCell = null;
+  cells.forEach((c) =&gt; {
+    if (image) return;
+    const pic = c.querySelector(&#x27;picture, img&#x27;);
+    if (pic) { image = pic; imageCell = c; return; }
+    if (!c.querySelector(&#x27;a&#x27;) &amp;&amp; IMAGE_PATH.test(textOf(c))) {
+      const img = document.createElement(&#x27;img&#x27;);
+      img.src = textOf(c).replace(/^(?!\/)/, &#x27;/&#x27;);
+      image = img;
+      imageCell = c;
+    }
+  });
+  const textCells = cells.filter((c) =&gt; c !== imageCell &amp;&amp; !c.querySelector(&#x27;a&#x27;)
+    &amp;&amp; c.textContent.trim() &amp;&amp; !IMAGE_PATH.test(textOf(c)));
+  return {
+    video, image, textCells, cta,
+  };
+}
+
+function buildSlide(row, index, total) {
+  const {
+    video, image, textCells, cta,
+  } = readRow(row);
+  const li = document.createElement(&#x27;li&#x27;);
+  li.className = &#x27;carousel-slide&#x27;;
+  li.setAttribute(&#x27;role&#x27;, &#x27;group&#x27;);
+  li.setAttribute(&#x27;aria-roledescription&#x27;, &#x27;slide&#x27;);
+  li.setAttribute(&#x27;aria-label&#x27;, `${index + 1} of ${total}`);
+  const text = textCells.map((c) =&gt; c.textContent.trim()).filter(Boolean);
+  const alt = text[0] || &#x27;&#x27;;
+
+  if (video) {
+    const v = document.createElement(&#x27;video&#x27;);
+    v.src = video;
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.controls = true;
+    v.preload = &#x27;none&#x27;;
+    v.setAttribute(&#x27;aria-label&#x27;, alt || &#x27;Video&#x27;);
+    if (image) v.poster = image.currentSrc || image.src || image.querySelector(&#x27;img&#x27;).src;
+    li.append(v);
+    li.classList.add(&#x27;carousel-video&#x27;);
+  } else if (image) {
+    const img = image.tagName === &#x27;PICTURE&#x27; ? image.querySelector(&#x27;img&#x27;) : image;
+    if (image.tagName === &#x27;PICTURE&#x27;) {
+      const pic = createOptimizedPicture(img.src, alt, index === 0, [{ media: &#x27;(min-width: 900px)&#x27;, width: &#x27;2000&#x27; }, { width: &#x27;900&#x27; }]);
+      li.append(pic);
+    } else {
+      img.alt = alt;
+      img.loading = index === 0 ? &#x27;eager&#x27; : &#x27;lazy&#x27;;
+      img.decoding = &#x27;async&#x27;;
+      li.append(img);
+    }
+  }
+
+  if (text.length) {
+    const cap = document.createElement(&#x27;div&#x27;);
+    cap.className = &#x27;carousel-caption&#x27;;
+    const [title, ...rest] = text;
+    const h = document.createElement(&#x27;strong&#x27;);
+    h.textContent = title;
+    cap.append(h);
+    if (rest.length) {
+      const p = document.createElement(&#x27;span&#x27;);
+      p.textContent = rest.join(&#x27; &#x27;);
+      cap.append(p);
+    }
+    if (cta) {
+      const a = document.createElement(&#x27;a&#x27;);
+      a.className = &#x27;carousel-cta&#x27;;
+      a.href = cta.getAttribute(&#x27;href&#x27;);
+      a.textContent = cta.textContent.trim() || &#x27;Learn more&#x27;;
+      cap.append(a);
+    }
+    li.append(cap);
+  }
+  return li;
+}
+
+export default function decorate(block) {
+  const rows = [...block.children];
+  const autoplay = block.classList.contains(&#x27;autoplay&#x27;);
+  const slides = rows.map((row, i) =&gt; buildSlide(row, i, rows.length));
+  block.textContent = &#x27;&#x27;;
+  if (!slides.length) return;
+
+  block.setAttribute(&#x27;role&#x27;, &#x27;region&#x27;);
+  block.setAttribute(&#x27;aria-roledescription&#x27;, &#x27;carousel&#x27;);
+  block.setAttribute(&#x27;aria-label&#x27;, &#x27;Image and video carousel&#x27;);
+
+  const track = document.createElement(&#x27;ul&#x27;);
+  track.className = &#x27;carousel-track&#x27;;
+  track.tabIndex = 0;
+  track.append(...slides);
+  block.append(track);
+
+  const dots = document.createElement(&#x27;div&#x27;);
+  dots.className = &#x27;carousel-dots&#x27;;
+  let current = 0;
+
+  const show = (i, smooth = true) =&gt; {
+    const n = (i + slides.length) % slides.length;
+    track.scrollTo({ left: slides[n].offsetLeft - track.offsetLeft, behavior: smooth ? &#x27;smooth&#x27; : &#x27;auto&#x27; });
+  };
+
+  if (slides.length &gt; 1) {
+    const mk = (cls, label, dir) =&gt; {
+      const b = document.createElement(&#x27;button&#x27;);
+      b.type = &#x27;button&#x27;;
+      b.className = `carousel-nav ${cls}`;
+      b.setAttribute(&#x27;aria-label&#x27;, label);
+      b.innerHTML = `&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;${dir &gt; 0 ? &#x27;M9 5l7 7-7 7&#x27; : &#x27;M15 5l-7 7 7 7&#x27;}&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;`;
+      b.addEventListener(&#x27;click&#x27;, () =&gt; show(current + dir));
+      return b;
+    };
+    block.append(mk(&#x27;carousel-prev&#x27;, &#x27;Previous slide&#x27;, -1), mk(&#x27;carousel-next&#x27;, &#x27;Next slide&#x27;, 1));
+    slides.forEach((s, i) =&gt; {
+      const d = document.createElement(&#x27;button&#x27;);
+      d.type = &#x27;button&#x27;;
+      d.setAttribute(&#x27;aria-label&#x27;, `Go to slide ${i + 1}`);
+      d.addEventListener(&#x27;click&#x27;, () =&gt; show(i));
+      dots.append(d);
+    });
+    block.append(dots);
+  }
+
+  const syncActive = (i) =&gt; {
+    current = i;
+    slides.forEach((s, n) =&gt; {
+      s.classList.toggle(&#x27;active&#x27;, n === i);
+      s.toggleAttribute(&#x27;inert&#x27;, false);
+      const v = s.querySelector(&#x27;video&#x27;);
+      if (v &amp;&amp; n !== i) v.pause();
+    });
+    [...dots.children].forEach((d, n) =&gt; d.setAttribute(&#x27;aria-current&#x27;, n === i ? &#x27;true&#x27; : &#x27;false&#x27;));
+    const v = slides[i].querySelector(&#x27;video&#x27;);
+    if (v &amp;&amp; autoplay === false &amp;&amp; v.dataset.started !== &#x27;yes&#x27;) {
+      v.dataset.started = &#x27;yes&#x27;;
+    }
+    if (v) v.play().catch(() =&gt; {});
+  };
+
+  const io = new IntersectionObserver((entries) =&gt; {
+    entries.forEach((e) =&gt; { if (e.isIntersecting) syncActive(slides.indexOf(e.target)); });
+  }, { root: track, threshold: 0.6 });
+  slides.forEach((s) =&gt; io.observe(s));
+  syncActive(0);
+  const first = slides[0].querySelector(&#x27;video&#x27;);
+  if (first) first.pause();
+
+  track.addEventListener(&#x27;keydown&#x27;, (e) =&gt; {
+    if (e.key === &#x27;ArrowRight&#x27;) { e.preventDefault(); show(current + 1); }
+    if (e.key === &#x27;ArrowLeft&#x27;) { e.preventDefault(); show(current - 1); }
+  });
+
+  if (autoplay &amp;&amp; slides.length &gt; 1 &amp;&amp; !window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches) {
+    let timer;
+    const stop = () =&gt; { clearInterval(timer); timer = null; };
+    const start = () =&gt; {
+      stop();
+      timer = setInterval(() =&gt; {
+        const v = slides[current].querySelector(&#x27;video&#x27;);
+        if (v &amp;&amp; !v.paused) return; // let a playing video finish its view
+        show(current + 1);
+      }, 5000);
+    };
+    block.addEventListener(&#x27;mouseenter&#x27;, stop);
+    block.addEventListener(&#x27;mouseleave&#x27;, start);
+    block.addEventListener(&#x27;focusin&#x27;, stop);
+    block.addEventListener(&#x27;focusout&#x27;, start);
+    new IntersectionObserver(([e]) =&gt; (e.isIntersecting ? start() : stop())).observe(block);
+  }
+}</code></pre><p>What the important parts do:</p><ul><li><code>readRow</code> reads the authored cells. An image can be a real picture from da.live or a plain path such as <code>/images/carousel/aurora.jpg</code>. Plain paths are useful for assets that live in the code repo.</li><li><code>buildSlide</code> creates an <code>li</code>. Videos get <code>muted</code>, <code>loop</code>, <code>playsinline</code> and <code>preload="none"</code> so they cost nothing until needed.</li><li>An <code>IntersectionObserver</code> on the scroll track marks the visible slide, updates the dots and pauses videos that scroll away. No scroll listener is needed.</li><li>Autoplay only starts when the block is on screen, stops on hover and focus, waits for a playing video, and is disabled for <code>prefers-reduced-motion</code>.</li></ul></div><div><h2>Step 4: Write carousel.css</h2><p>The layout is a horizontal flex track with scroll snapping. Each slide is 16:9, so images and videos share one frame and the page never jumps.</p><pre><code>.carousel {
+  position: relative;
+  margin: 28px 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b1230;
+  box-shadow: 0 24px 60px rgb(15 25 70 / 28%);
+}
+
+.carousel .carousel-track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.carousel .carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel .carousel-track:focus-visible {
+  outline: 3px solid #3b63fb;
+  outline-offset: -3px;
+}
+
+.carousel .carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.carousel .carousel-slide img,
+.carousel .carousel-slide picture,
+.carousel .carousel-slide video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carousel .carousel-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 4px;
+  padding: 48px 28px 52px;
+  background: linear-gradient(to top, rgb(5 10 35 / 82%), transparent);
+  color: #fff;
+  pointer-events: none;
+}
+
+.carousel .carousel-caption strong {
+  font-family: var(--heading-font-family);
+  font-size: clamp(18px, 2.6vw, 28px);
+  line-height: 1.2;
+}
+
+.carousel .carousel-caption span {
+  max-width: 60ch;
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.carousel .carousel-caption .carousel-cta {
+  justify-self: start;
+  margin-top: 10px;
+  border-radius: 99px;
+  padding: 9px 20px;
+  background: #fff;
+  color: #1c2f7a;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.carousel .carousel-caption .carousel-cta:hover {
+  background: #ffd166;
+}
+
+.carousel.promo .carousel-slide {
+  aspect-ratio: 21 / 9;
+}
+
+.carousel.promo .carousel-caption {
+  padding: 60px 56px 56px;
+}
+
+.carousel.promo .carousel-caption strong {
+  font-size: clamp(22px, 3.4vw, 40px);
+}
+
+.carousel.promo .carousel-caption span {
+  font-size: 17px;
+}
+
+.carousel .carousel-video .carousel-caption {
+  inset: 0 0 auto;
+  padding: 20px 28px 48px;
+  background: linear-gradient(to bottom, rgb(5 10 35 / 70%), transparent);
+}
+
+.carousel .carousel-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: rgb(255 255 255 / 92%);
+  color: #1c2f7a;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 30%);
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.carousel .carousel-nav:hover {
+  background: #fff;
+  transform: scale(1.08);
+}
+
+.carousel .carousel-nav svg {
+  width: 22px;
+  height: 22px;
+}
+
+.carousel .carousel-prev {
+  left: 14px;
+}
+
+.carousel .carousel-next {
+  right: 14px;
+}
+
+.carousel .carousel-dots {
+  position: absolute;
+  inset: auto 0 14px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.carousel .carousel-dots button {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 99px;
+  padding: 0;
+  background: rgb(255 255 255 / 55%);
+  cursor: pointer;
+  transition: width 0.25s, background 0.25s;
+}
+
+.carousel .carousel-dots button[aria-current=&quot;true&quot;] {
+  width: 28px;
+  background: #fff;
+}
+
+@media (width &lt; 600px) {
+  .carousel .carousel-nav {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+  }
+
+  .carousel .carousel-caption {
+    padding: 36px 16px 44px;
+  }
+
+  .carousel .carousel-caption span {
+    display: none;
+  }
+
+  .carousel.promo .carousel-slide {
+    aspect-ratio: 4 / 3;
+  }
+
+  .carousel.promo .carousel-caption {
+    padding: 36px 16px 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel .carousel-track {
+    scroll-behavior: auto;
+  }
+}</code></pre><div class="callout tip"><div><div>Keep selectors under <code>.carousel</code> so the styles cannot leak into other blocks.</div></div></div></div><div><h2>Step 5: Prepare HD images and videos</h2><p>Heavy media is the usual reason a carousel feels slow. Use these targets.</p><div class="data-table"><div><div>Asset</div><div>Recommended</div><div>Why</div></div><div><div>Image</div><div>1920 x 1080 px, JPEG quality 80 to 85, under 400 KB</div><div>Sharp on full-HD screens and light enough for mobile</div></div><div><div>Video</div><div>1280 x 720 (or 1920 x 1080), H.264 MP4, 8 to 15 seconds, under 5 MB, no audio</div><div>Plays in every browser and autoplays silently</div></div><div><div>Poster</div><div>Same size as the video, JPEG</div><div>Shown instantly before the video loads</div></div><div><div>Format</div><div>MP4 (H.264 + AAC). Optional WebM</div><div>Widest support</div></div></div><p>Convert and optimise a video with FFmpeg, then pull a poster frame:</p><pre><code>ffmpeg -i source.mov -vf &quot;scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720&quot; \
+  -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -an -movflags +faststart \
+  videos/my-video.mp4
+
+ffmpeg -ss 00:00:02 -i videos/my-video.mp4 -frames:v 1 -q:v 3 images/carousel/my-video-poster.jpg</code></pre><p>This project includes ready-to-use dummy media:</p><div class="data-table"><div><div>File</div><div>Type</div><div>Size</div></div><div><div>/images/carousel/aurora.jpg</div><div>Image</div><div>1920 x 1080</div></div><div><div>/images/carousel/city-night.jpg</div><div>Image</div><div>1920 x 1080</div></div><div><div>/images/carousel/mountain-dusk.jpg</div><div>Image</div><div>1920 x 1080</div></div><div><div>/images/carousel/ocean-sunset.jpg</div><div>Image</div><div>1920 x 1080</div></div><div><div>/videos/aurora-loop.mp4</div><div>Video, 8 s loop</div><div>1280 x 720</div></div><div><div>/videos/ocean-loop.mp4</div><div>Video, 8 s loop</div><div>1280 x 720</div></div><div><div>/images/carousel/aurora-loop-poster.jpg</div><div>Poster</div><div>1280 x 720</div></div><div><div>/images/carousel/ocean-loop-poster.jpg</div><div>Poster</div><div>1280 x 720</div></div></div><p>These are generated sample files made for this guide, free to use as placeholders. Replace them with your own media before going live.</p></div><div><h2>Step 6: Commit and push the code</h2><div class="steps"><div><div><strong>Check locally.</strong> Run <code>npm run lint</code> and fix any error.</div></div><div><div><strong>Commit the block and the media.</strong> The folders must be tracked, not ignored.</div></div><div><div><strong>Push to <code>main</code>.</strong> Edge Delivery serves the files from the repository root, there is no build step.</div></div></div><pre><code>npm run lint
+git add blocks/carousel images/carousel videos
+git commit -m &quot;Add carousel block&quot;
+git push origin main</code></pre><div class="callout tip"><div><div>Videos on the code repo are fine for a handful of small clips. For many or large videos, host them on a CDN or in AEM Assets and link to the absolute URL, the block accepts any link ending in <code>.mp4</code>.</div></div></div></div><div><h2>Step 7: Create the da.live page</h2><p>Now author the block. This is what your content team does for every carousel.</p><div class="steps"><div><div><strong>Open da.live</strong> and go to your site folder: <code>https://da.live/#/example-org/example-site</code>.</div></div><div><div><strong>Create a page.</strong> Choose <em>New</em>, then <em>Page</em>, and name it <code>carousel-demo</code>. The name becomes the URL <code>/carousel-demo</code>.</div></div><div><div><strong>Add a heading</strong> such as <em>Product highlights</em> so the page has context.</div></div><div><div><strong>Insert a table.</strong> In the editor use the table button and create a 4-column table. Type <code>Carousel</code> in the first cell of the first row and merge that row across all columns.</div></div><div><div><strong>Fill one row per slide.</strong> For an image slide: image path (for example <code>/images/carousel/aurora.jpg</code>), title, description and an optional link. For a video slide: a link to <code>/videos/aurora-loop.mp4</code>, a poster path, title and description.</div></div><div><div><strong>Add variants if needed.</strong> Change the first cell to <code>Carousel (autoplay)</code> for automatic rotation.</div></div><div><div><strong>Preview</strong> with the Preview button (opens the <code>.aem.page</code> URL), check every slide, then use <strong>Publish</strong> to go live on <code>.aem.live</code>.</div></div></div><p>The authored table looks like this:</p><div class="data-table"><div><div>Carousel (autoplay)</div><div></div><div></div><div></div></div><div><div>/images/carousel/aurora.jpg</div><div>Northern lights</div><div>A 1920 x 1080 hero image.</div><div></div></div><div><div>/videos/aurora-loop.mp4</div><div>/images/carousel/aurora-loop-poster.jpg</div><div>Aurora loop</div><div>Silent 8 second video.</div></div><div><div>/images/carousel/city-night.jpg</div><div>Our guides</div><div>Everything about EDS.</div><div>/guides</div></div></div><div class="callout tip"><div><div>If you paste a real image into a cell, da.live stores it in your content and the block creates an optimised picture. Plain text paths are served from the code repo. Both work in the same table.</div></div></div></div><div><h2>Step 8: Test the block</h2><ul><li><strong>Swipe</strong> on a phone or use trackpad scroll: the slides snap into place.</li><li><strong>Keyboard:</strong> Tab to the slide track, then use the left and right arrow keys. The arrows and dots are real buttons.</li><li><strong>Video:</strong> the video plays when its slide is centred and pauses when you leave it.</li><li><strong>Performance:</strong> run Lighthouse. The first image loads eagerly, the others lazily. LCP should stay under 2.5 s.</li><li><strong>Reduced motion:</strong> turn it on in your operating system, autoplay must stop.</li></ul></div><div><h2>Variants and customisation</h2><div class="data-table"><div><div>Variant</div><div>Authoring</div><div>Effect</div></div><div><div>autoplay</div><div>Carousel (autoplay)</div><div>Rotates every 5 seconds, pauses on hover and focus</div></div><div><div>promo</div><div>Carousel (promo)</div><div>Wide 21:9 banner with large captions, ideal for adverts and page links</div></div><div><div>both</div><div>Carousel (autoplay, promo)</div><div>The home page banner uses this</div></div></div><ul><li>Change the interval in <code>carousel.js</code> (the <code>5000</code> in <code>setInterval</code>).</li><li>Change the slide ratio in <code>carousel.css</code> with <code>aspect-ratio</code>.</li><li>Show several slides at once by changing <code>flex: 0 0 100%</code> to <code>flex: 0 0 33.33%</code>.</li></ul></div><div><h2>Accessibility and performance checklist</h2><ul><li>The block is a <code>region</code> with <code>aria-roledescription="carousel"</code>, and each slide is a labelled group.</li><li>Every control is a button with an <code>aria-label</code>. Dots expose <code>aria-current</code>.</li><li>Videos are muted, so they may autoplay, and show native controls.</li><li>Only the first slide loads eagerly. Videos use <code>preload="none"</code> and a poster.</li><li>Always fill the title cell: it becomes the image alt text.</li></ul></div><div><h2>Troubleshooting</h2><div class="data-table"><div><div>Symptom</div><div>Cause</div><div>Fix</div></div><div><div>The table shows as plain rows</div><div>The block folder or file name does not match the table name</div><div>Name the folder and files exactly <code>carousel</code>, commit them and push</div></div><div><div>Block works locally but not on .aem.page</div><div>The block folders are git-ignored or not pushed</div><div>Run <code>git status --ignored</code>, then <code>git add -f blocks/carousel</code></div></div><div><div>Image missing</div><div>The path is wrong or the file is not committed</div><div>Open the path directly in the browser. It must start with <code>/images/</code></div></div><div><div>Video does not play</div><div>Not H.264, or it has audio and autoplay is blocked</div><div>Re-encode with the FFmpeg command above, keep it muted</div></div><div><div>Slides do not snap</div><div>Another style sets <code>overflow</code> on the track</div><div>Keep the track styles from Step 4 and test with other CSS disabled</div></div><div><div>Old code still shows after a push</div><div>Browser or CDN cache</div><div>Hard refresh and wait for the code sync to finish</div></div></div></div><div><h2>Frequently asked questions</h2><div class="accordion"><div><div>How do I create a carousel block in AEM Edge Delivery Services?</div><div><p>Create <code>blocks/carousel/carousel.js</code> and <code>carousel.css</code>, export a <code>decorate(block)</code> function that turns the authored rows into slides, commit them to <code>main</code>, then add a table named Carousel in a da.live page.</p></div></div><div><div>Can an EDS carousel show videos as well as images?</div><div><p>Yes. Author a row with a link to an MP4 file and a poster image. The block builds a muted, looping video that plays only while its slide is visible.</p></div></div><div><div>Do I need a JavaScript library such as Swiper or Slick?</div><div><p>No. CSS scroll snapping and a few lines of JavaScript are lighter and faster, which suits Edge Delivery Services performance goals.</p></div></div><div><div>Where should I store the images and videos?</div><div><p>Small assets can live in the code repository. Larger media belongs in da.live, AEM Assets or a CDN. The block accepts any image path and any link that ends in .mp4.</p></div></div><div><div>How do I make the carousel autoplay?</div><div><p>Write <code>Carousel (autoplay)</code> in the first cell of the table. It rotates every five seconds and respects reduced-motion settings.</p></div></div></div><div class="section-metadata"><div><div>style</div><div>faq</div></div></div></div><div><div class="callout tip"><div><div>Related guides: <a href="/build-your-site">build your site</a>, <a href="/metadata">page metadata</a>, <a href="/assets">AEM Assets</a> and <a href="/search">search</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Create a Carousel Block in AEM Edge Delivery Services (EDS)</div></div><div><div>description</div><div>Step-by-step: build a carousel block for images and videos in AEM Edge Delivery Services (EDS), author it in da.live and publish it. Full code and HD sample media.</div></div><div><div>tags</div><div>eds carousel block, aem edge delivery carousel, image and video slider, da.live block, eds block development, edge delivery services</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Blocks</div></div><div><div>order</div><div>6</div></div><div><div>image</div><div>/images/thumbs/create-carousel-block.jpg</div></div><div><div>schema</div><div>howto, faq</div></div><div><div>published-time</div><div>2026-12-26</div></div></div></div></main><footer></footer></body>
