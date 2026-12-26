@@ -250,4 +250,66 @@ export default async function decorate(block) {
 <li><p><a href="https://aem.live/docs/redirects">Redirects</a></p></li>
 </ul>
 <p>The code samples are typical patterns, not copied from a specific repository, so test them in your project. The Translate app steps come from a storefront how-to for da.live, so screen names may differ in your version.</p>
-</div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Translating an AEM Edge Delivery Site into Multiple Languages and Fixing the Links</div></div><div><div>description</div><div>Language folders, the Traverse and Translate apps, link fixing, a language switcher, hreflang, sitemaps and redirects.</div></div><div><div>tags</div><div>eds, translation, localization, hreflang</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Languages</div></div><div><div>order</div><div>14</div></div><div><div>image</div><div>/images/thumbs/translate-site.jpg</div></div></div></div></main><footer></footer></body>
+</div><div><h2>Worked example: this site in English, German and Chinese</h2><p>This guide site is itself a working multilingual EDS site. Use it as a blueprint. English stays at the root so no existing URL changes. German lives in <code>/de/</code> and Simplified Chinese in <code>/zh/</code>. Use the globe button in the header to switch, or open <a href="/de/">/de/</a> and <a href="/zh/">/zh/</a> directly.</p><div class="data-table"><div><div>Folder</div><div>Language</div><div>What is translated</div></div><div><div><code>/</code></div><div>English (default, x-default)</div><div>Everything</div></div><div><div><code>/de/</code></div><div>German (de)</div><div><code>nav</code>, <code>footer</code>, home, guides list, FAQ, glossary, official docs hub</div></div><div><div><code>/zh/</code></div><div>Simplified Chinese (zh-Hans)</div><div>Same set of pages as German</div></div></div></div><div><h3>1. One folder per language, with its own nav and footer</h3><p>A language-aware page loads <code>/de/nav</code> and <code>/de/footer</code> instead of the root ones. The header and footer blocks derive the path from the page URL, so the same code serves every language.</p><pre><code>// scripts/i18n.js (excerpt)
+export const LOCALES = {
+  en: { label: &#x27;English&#x27;, short: &#x27;EN&#x27;, lang: &#x27;en&#x27; },
+  de: { label: &#x27;Deutsch&#x27;, short: &#x27;DE&#x27;, lang: &#x27;de&#x27; },
+  zh: { label: &#x27;中文&#x27;, short: &#x27;中文&#x27;, lang: &#x27;zh-Hans&#x27; },
+};
+export function getLocale(path = window.location.pathname) {
+  const seg = path.split(&#x27;/&#x27;)[1];
+  return LOCALES[seg] &amp;&amp; seg !== &#x27;en&#x27; ? seg : &#x27;en&#x27;;
+}
+export function localePath(path, loc = getLocale()) {
+  return loc === &#x27;en&#x27; ? path : `/${loc}${path}`;
+}</code></pre><pre><code>// blocks/header/header.js (excerpt)
+const navPath = navMeta ? new URL(navMeta, window.location).pathname : localePath(&#x27;/nav&#x27;);
+const fragment = await loadFragment(navPath);</code></pre></div><div><h3>2. A dictionary for the interface text</h3><p>Words that blocks generate in code (search placeholder, "On this page", "min read", Copy) cannot be translated in a document. They live in a small dictionary in <code>scripts/i18n.js</code> and blocks call <code>t('key')</code>. The official alternative is a <code>placeholders</code> sheet per language, which authors can edit without code. Use the sheet when authors own the wording, and the dictionary when developers do.</p><pre><code>// usage in a block
+import { t } from &#x27;../../scripts/i18n.js&#x27;;
+toc.setAttribute(&#x27;aria-label&#x27;, t(&#x27;onThisPage&#x27;));
+// scripts/scripts.js sets the page language once
+document.documentElement.lang = LOCALES[getLocale()].lang;</code></pre><div class="callout tip"><div><div>Chinese needs a CJK font stack. The site sets <code>html:lang(zh-Hans)</code> to use PingFang SC, Microsoft YaHei and Noto Sans SC, because the Latin web fonts have no Han glyphs. Reading time for Chinese is counted in characters, not words.</div></div></div></div><div><h3>3. Link the translations together with metadata</h3><p>Each translated page names its siblings in a <code>translations</code> row of the Metadata block. The code reads it for two things: the language switcher (go to the same page in another language) and the hreflang tags in the head.</p><div class="data-table"><div><div>Key</div><div>Value</div></div><div><div>title</div><div>EDS und da.live: Häufige Fragen</div></div><div><div>description</div><div>Kurze Antworten auf häufige Fragen ...</div></div><div><div>translations</div><div>en, de, zh</div></div></div><pre><code>&lt;link rel=&quot;alternate&quot; hreflang=&quot;en&quot; href=&quot;https://www.example.com/faq&quot;&gt;
+&lt;link rel=&quot;alternate&quot; hreflang=&quot;de&quot; href=&quot;https://www.example.com/de/faq&quot;&gt;
+&lt;link rel=&quot;alternate&quot; hreflang=&quot;zh-Hans&quot; href=&quot;https://www.example.com/zh/faq&quot;&gt;
+&lt;link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot; href=&quot;https://www.example.com/faq&quot;&gt;</code></pre><div class="callout tip"><div><div>If a language is not listed in <code>translations</code>, the switcher sends the visitor to that language home page instead of a missing page.</div></div></div></div><div><h3>4. Fall back to English for pages you have not translated</h3><p>German and Chinese have only some pages. The guides list reads the English index and, per language, replaces an entry with its translation when one exists. Entries without a translation stay in English and show an "Only in English" badge, so the list is never empty and no link is dead. Add a translated page and the badge disappears on its own.</p></div><div><h3>5. One query index per language</h3><p>Each language has its own index so search and lists never mix languages. Add the language folder to <code>helix-query.yaml</code>, and exclude it from the English index:</p><pre><code>indices:
+  site:
+    include:
+      - /**
+    exclude:
+      - /nav
+      - /footer
+      - /de/**
+      - /zh/**
+    target: /query-index.json
+  de:
+    include:
+      - /de/**
+    exclude:
+      - /de/nav
+      - /de/footer
+    target: /de/query-index.json
+  zh:
+    include:
+      - /zh/**
+    exclude:
+      - /zh/nav
+      - /zh/footer
+    target: /zh/query-index.json</code></pre></div><div><h3>6. A multi-language sitemap</h3><p>Add <code>helix-sitemap.yaml</code>. Each language gets its own source index and destination file, and <code>alternate</code> pairs a page with its translations. The official reference is <a href="https://www.aem.live/developer/sitemap">aem.live/developer/sitemap</a>.</p><pre><code>sitemaps:
+  default:
+    default: en
+    languages:
+      en:
+        source: /query-index.json
+        destination: /sitemap-en.xml
+        hreflang: en
+        alternate: /{path}
+      de:
+        source: /de/query-index.json
+        destination: /sitemap-de.xml
+        hreflang: de
+        alternate: /de/{path}
+      zh:
+        source: /zh/query-index.json
+        destination: /sitemap-zh.xml
+        hreflang: zh-Hans
+        alternate: /zh/{path}</code></pre></div><div><h3>Add another language, step by step</h3><div class="steps"><div><div>Add the language to <code>LOCALES</code> and add its words to <code>STRINGS</code> in <code>scripts/i18n.js</code>.</div></div><div><div>Create the folder in da.live, for example <code>/fr/</code>, and add <code>/fr/nav</code> and <code>/fr/footer</code>.</div></div><div><div>Translate the pages, for example with the Translate app described above. Keep links to untranslated pages pointing at English paths.</div></div><div><div>Add <code>fr</code> to the <code>translations</code> row of each translated page and of its English counterpart.</div></div><div><div>Add the <code>fr</code> index to <code>helix-query.yaml</code>, exclude <code>/fr/**</code> from the English index, and add the language to <code>helix-sitemap.yaml</code>.</div></div><div><div>Preview and publish the new pages, <code>nav</code> and <code>footer</code>, then check the switcher, the hreflang tags and the language sitemap.</div></div></div></div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Translating an AEM Edge Delivery Site into Multiple Languages and Fixing the Links</div></div><div><div>description</div><div>Language folders, the Traverse and Translate apps, link fixing, a language switcher, hreflang, sitemaps and redirects.</div></div><div><div>tags</div><div>eds, translation, localization, hreflang</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Languages</div></div><div><div>order</div><div>14</div></div><div><div>image</div><div>/images/thumbs/translate-site.jpg</div></div></div></div></main><footer></footer></body>

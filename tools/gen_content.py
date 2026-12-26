@@ -78,11 +78,13 @@ HOME_CAR = blk('carousel autoplay promo hero', [
 
 def page(slug, title, desc, tags, *sections):
     extra = None
+    if slug in ('index', 'guides', 'faq', 'glossary', 'official-docs'):
+        extra = {'translations': 'en, de, zh'}
     sections = list(sections)
     title = TITLES.get(slug, title)
     if slug in GUIDES:
         cat, order, medium = GUIDES[slug]
-        extra = {'template': 'guide', 'category': cat, 'order': str(order), 'image': f'/images/thumbs/{slug}.jpg'}
+        extra = dict(extra or {}, template='guide', category=cat, order=str(order), image=f'/images/thumbs/{slug}.jpg')
         if slug in ('create-a-block', 'dalive-config', 'official-docs'):
             extra.update({'schema': {'create-a-block': 'howto, faq', 'dalive-config': 'faq'}.get(slug, ''), 'published-time': '2026-12-26'})
         if medium:
@@ -299,9 +301,6 @@ def body_section(slug): return '<div>' + imported(slug) + '</div>'
 page('build-your-site', 'Building an AEM Edge Delivery Site in da.live, Step by Step',
      'Pages, blocks, block library, templates, navigation, JSON data, redirects, sitemap, headers and robots.txt.', 'eds, da.live, blocks, navigation, json',
      body_section('build-your-site'))
-page('translate-site', 'Translating an AEM Edge Delivery Site into Multiple Languages and Fixing the Links',
-     'Language folders, the Traverse and Translate apps, link fixing, a language switcher, hreflang, sitemaps and redirects.', 'eds, translation, localization, hreflang',
-     body_section('translate-site'))
 page('stale-pages', 'AEM Edge Delivery: Find and Unpublish Pages Deleted Without Unpublishing',
      'Why deleted pages stay live, how to find them and how to unpublish them safely.', 'eds, unpublish, stale pages, da.live',
      body_section('stale-pages'))
@@ -365,8 +364,102 @@ IMPORTED = [
  ('admin-tools', 'Operate a site from tools.aem.live: bulk preview and publish, index and cache tools, redirects and more.', 'eds, admin tools, tools.aem.live'),
  ('migrate-to-eds', 'Plan and run a migration from an AEM site to Edge Delivery Services, from content audit to go-live.', 'eds, migration, aem, da.live'),
 ]
+def _ts_extra():
+    return [
+        sec('<h2>Worked example: this site in English, German and Chinese</h2><p>This guide site is itself a working multilingual EDS site. Use it as a blueprint. English stays at the root so no existing URL changes. German lives in <code>/de/</code> and Simplified Chinese in <code>/zh/</code>. Use the globe button in the header to switch, or open <a href="/de/">/de/</a> and <a href="/zh/">/zh/</a> directly.</p>',
+         dt([['Folder', 'Language', 'What is translated'],
+             ['<code>/</code>', 'English (default, x-default)', 'Everything'],
+             ['<code>/de/</code>', 'German (de)', '<code>nav</code>, <code>footer</code>, home, guides list, FAQ, glossary, official docs hub'],
+             ['<code>/zh/</code>', 'Simplified Chinese (zh-Hans)', 'Same set of pages as German']])),
+        sec('<h3>1. One folder per language, with its own nav and footer</h3><p>A language-aware page loads <code>/de/nav</code> and <code>/de/footer</code> instead of the root ones. The header and footer blocks derive the path from the page URL, so the same code serves every language.</p>',
+         code("""// scripts/i18n.js (excerpt)
+export const LOCALES = {
+  en: { label: 'English', short: 'EN', lang: 'en' },
+  de: { label: 'Deutsch', short: 'DE', lang: 'de' },
+  zh: { label: '中文', short: '中文', lang: 'zh-Hans' },
+};
+export function getLocale(path = window.location.pathname) {
+  const seg = path.split('/')[1];
+  return LOCALES[seg] && seg !== 'en' ? seg : 'en';
+}
+export function localePath(path, loc = getLocale()) {
+  return loc === 'en' ? path : `/${loc}${path}`;
+}"""),
+         code("""// blocks/header/header.js (excerpt)
+const navPath = navMeta ? new URL(navMeta, window.location).pathname : localePath('/nav');
+const fragment = await loadFragment(navPath);""")),
+        sec('<h3>2. A dictionary for the interface text</h3><p>Words that blocks generate in code (search placeholder, "On this page", "min read", Copy) cannot be translated in a document. They live in a small dictionary in <code>scripts/i18n.js</code> and blocks call <code>t(\'key\')</code>. The official alternative is a <code>placeholders</code> sheet per language, which authors can edit without code. Use the sheet when authors own the wording, and the dictionary when developers do.</p>',
+         code("""// usage in a block
+import { t } from '../../scripts/i18n.js';
+toc.setAttribute('aria-label', t('onThisPage'));
+// scripts/scripts.js sets the page language once
+document.documentElement.lang = LOCALES[getLocale()].lang;"""),
+         note('Chinese needs a CJK font stack. The site sets <code>html:lang(zh-Hans)</code> to use PingFang SC, Microsoft YaHei and Noto Sans SC, because the Latin web fonts have no Han glyphs. Reading time for Chinese is counted in characters, not words.', 'tip')),
+        sec('<h3>3. Link the translations together with metadata</h3><p>Each translated page names its siblings in a <code>translations</code> row of the Metadata block. The code reads it for two things: the language switcher (go to the same page in another language) and the hreflang tags in the head.</p>',
+         dt([['Key', 'Value'], ['title', 'EDS und da.live: Häufige Fragen'], ['description', 'Kurze Antworten auf häufige Fragen ...'], ['translations', 'en, de, zh']]),
+         code("""<link rel="alternate" hreflang="en" href="https://www.example.com/faq">
+<link rel="alternate" hreflang="de" href="https://www.example.com/de/faq">
+<link rel="alternate" hreflang="zh-Hans" href="https://www.example.com/zh/faq">
+<link rel="alternate" hreflang="x-default" href="https://www.example.com/faq">"""),
+         note('If a language is not listed in <code>translations</code>, the switcher sends the visitor to that language home page instead of a missing page.', 'tip')),
+        sec('<h3>4. Fall back to English for pages you have not translated</h3><p>German and Chinese have only some pages. The guides list reads the English index and, per language, replaces an entry with its translation when one exists. Entries without a translation stay in English and show an "Only in English" badge, so the list is never empty and no link is dead. Add a translated page and the badge disappears on its own.</p>'),
+        sec('<h3>5. One query index per language</h3><p>Each language has its own index so search and lists never mix languages. Add the language folder to <code>helix-query.yaml</code>, and exclude it from the English index:</p>',
+         code("""indices:
+  site:
+    include:
+      - /**
+    exclude:
+      - /nav
+      - /footer
+      - /de/**
+      - /zh/**
+    target: /query-index.json
+  de:
+    include:
+      - /de/**
+    exclude:
+      - /de/nav
+      - /de/footer
+    target: /de/query-index.json
+  zh:
+    include:
+      - /zh/**
+    exclude:
+      - /zh/nav
+      - /zh/footer
+    target: /zh/query-index.json""")),
+        sec('<h3>6. A multi-language sitemap</h3><p>Add <code>helix-sitemap.yaml</code>. Each language gets its own source index and destination file, and <code>alternate</code> pairs a page with its translations. The official reference is <a href="https://www.aem.live/developer/sitemap">aem.live/developer/sitemap</a>.</p>',
+         code("""sitemaps:
+  default:
+    default: en
+    languages:
+      en:
+        source: /query-index.json
+        destination: /sitemap-en.xml
+        hreflang: en
+        alternate: /{path}
+      de:
+        source: /de/query-index.json
+        destination: /sitemap-de.xml
+        hreflang: de
+        alternate: /de/{path}
+      zh:
+        source: /zh/query-index.json
+        destination: /sitemap-zh.xml
+        hreflang: zh-Hans
+        alternate: /zh/{path}""")),
+        sec('<h3>Add another language, step by step</h3>', steps([
+         'Add the language to <code>LOCALES</code> and add its words to <code>STRINGS</code> in <code>scripts/i18n.js</code>.',
+         'Create the folder in da.live, for example <code>/fr/</code>, and add <code>/fr/nav</code> and <code>/fr/footer</code>.',
+         'Translate the pages, for example with the Translate app described above. Keep links to untranslated pages pointing at English paths.',
+         'Add <code>fr</code> to the <code>translations</code> row of each translated page and of its English counterpart.',
+         'Add the <code>fr</code> index to <code>helix-query.yaml</code>, exclude <code>/fr/**</code> from the English index, and add the language to <code>helix-sitemap.yaml</code>.',
+         'Preview and publish the new pages, <code>nav</code> and <code>footer</code>, then check the switcher, the hreflang tags and the language sitemap.']))
+    ]
+
+EXTRA = {'translate-site': _ts_extra}
 for slug, desc, tags in IMPORTED:
-    page(slug, TITLES.get(slug, slug), desc, tags, body_section(slug))
+    page(slug, TITLES.get(slug, slug), desc, tags, body_section(slug), *(EXTRA[slug]() if slug in EXTRA else []))
 
 # ---- index + guides pages ----
 page('index', 'Edge Delivery Services with da.live: The Practical Guides',
@@ -941,6 +1034,9 @@ page('official-docs', 'Official AEM Edge Delivery Docs: A Searchable Link Hub',
         card('Configure da.live', 'Library, permissions and config sheets with generators.', '/dalive-config'),
         card('Set up your site', 'Repository, Cloud Manager, da.live and the first sync.', '/setup')])),
      sec(note('The full documentation index is at <a href="https://www.aem.live/docs/">aem.live/docs</a>. Pages can move, so use that index if a link above stops working.', 'tip')))
+
+# ---- locales (de, zh) ----
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_locales.py'), encoding='utf-8').read(), 'gen_locales.py', 'exec'))
 
 # ---- nav + footer ----
 os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None

@@ -112,7 +112,7 @@ header nav .nav-brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-width: 0;
+  min-width: max-content;
 }
 
 header nav .brand-by {
@@ -503,9 +503,17 @@ header nav[aria-expanded="true"] .nav-search input:focus {
   width: 100%;
 }
 
-@media (width >= 900px) and (width < 1200px) {
+@media (width >= 900px) and (width < 1500px) {
   header nav .nav-search input {
     width: 130px;
+  }
+
+  header nav .nav-sections {
+    padding-left: 12px;
+  }
+
+  header nav .nav-sections .default-content-wrapper > ul {
+    gap: 0;
   }
 }
 
@@ -513,4 +521,78 @@ header nav[aria-expanded="true"] .nav-search input:focus {
   header nav .nav-sections .default-content-wrapper > ul > li {
     white-space: nowrap;
   }
+}
+
+/* language switcher */
+header nav .nav-lang {
+  position: relative;
+  margin-right: 10px;
+}
+
+header nav .nav-lang .nav-lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  border: 1.5px solid #d6def4;
+  border-radius: 99px;
+  padding: 0 14px;
+  background: #fff;
+  color: #1f3b99;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+header nav .nav-lang .nav-lang-btn:hover {
+  background: #eef2ff;
+}
+
+header nav .nav-lang svg {
+  width: 16px;
+  height: 16px;
+}
+
+header nav .nav-lang .nav-lang-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 130;
+  min-width: 150px;
+  margin: 0;
+  border: 1px solid #e3e8f5;
+  border-radius: 12px;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  box-shadow: 0 20px 44px rgb(20 30 80 / 18%);
+}
+
+header nav .nav-lang .nav-lang-menu[hidden] {
+  display: none;
+}
+
+header nav .nav-lang .nav-lang-item {
+  margin: 0;
+  padding: 0;
+}
+
+header nav .nav-lang .nav-lang-link {
+  display: block;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #1c2547;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+header nav .nav-lang .nav-lang-link:hover,
+header nav .nav-lang .nav-lang-link[aria-current="true"] {
+  background: #eef2ff;
+  color: #1f3b99;
+  font-weight: 700;
+}
+
+header nav[aria-expanded="true"] .nav-lang {
+  margin: 0 0 12px;
 }

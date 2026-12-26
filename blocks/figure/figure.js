@@ -1,3 +1,5 @@
+import { t } from '../../scripts/i18n.js';
+
 export default function decorate(block) {
   const cells = [...block.querySelectorAll(':scope > div > div')];
   let img = block.querySelector('img');
@@ -19,7 +21,7 @@ export default function decorate(block) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'figure-zoom';
-  button.setAttribute('aria-label', `Enlarge image: ${caption || 'screenshot'}`);
+  button.setAttribute('aria-label', `${t('enlarge')}: ${caption || ''}`);
   button.append(img);
   figure.append(button);
   if (caption) {

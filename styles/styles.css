@@ -523,3 +523,14 @@ body:not(.guide) main > .section:not(.hero) h2::after {
   background: linear-gradient(90deg, #3b63fb, #22c1ee);
 }
 
+
+/* Chinese: use system CJK fonts for body and headings (the Latin web fonts have no Han glyphs) */
+html:lang(zh-Hans) {
+  --body-font-family: roboto, roboto-fallback, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --heading-font-family: roboto, roboto-fallback, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+
+html:lang(zh-Hans) body {
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+}

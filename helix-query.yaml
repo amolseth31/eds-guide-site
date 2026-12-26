@@ -7,9 +7,69 @@ indices:
     exclude:
       - /nav
       - /footer
+      - /de/**
+      - /zh/**
       - /fragments/**
       - /library/**
     target: /query-index.json
+    properties:
+      title:
+        select: head > meta[property="og:title"]
+        value: attribute(el, "content")
+      description:
+        select: head > meta[name="description"]
+        value: attribute(el, "content")
+      image:
+        select: head > meta[property="og:image"]
+        value: attribute(el, "content")
+      template:
+        select: head > meta[name="template"]
+        value: attribute(el, "content")
+      category:
+        select: head > meta[name="category"]
+        value: attribute(el, "content")
+      order:
+        select: head > meta[name="order"]
+        value: attribute(el, "content")
+      tags:
+        select: head > meta[name="tags"]
+        value: attribute(el, "content")
+  de:
+    include:
+      - /de/**
+    exclude:
+      - /de/nav
+      - /de/footer
+    target: /de/query-index.json
+    properties:
+      title:
+        select: head > meta[property="og:title"]
+        value: attribute(el, "content")
+      description:
+        select: head > meta[name="description"]
+        value: attribute(el, "content")
+      image:
+        select: head > meta[property="og:image"]
+        value: attribute(el, "content")
+      template:
+        select: head > meta[name="template"]
+        value: attribute(el, "content")
+      category:
+        select: head > meta[name="category"]
+        value: attribute(el, "content")
+      order:
+        select: head > meta[name="order"]
+        value: attribute(el, "content")
+      tags:
+        select: head > meta[name="tags"]
+        value: attribute(el, "content")
+  zh:
+    include:
+      - /zh/**
+    exclude:
+      - /zh/nav
+      - /zh/footer
+    target: /zh/query-index.json
     properties:
       title:
         select: head > meta[property="og:title"]

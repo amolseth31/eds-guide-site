@@ -13,3 +13,8 @@
 
 .accordion .accordion-item-body { padding: 0 20px 16px; }
 .accordion .accordion-item-body > :first-child { margin-top: 0; }
+
+.accordion summary p {
+  display: inline;
+  margin: 0;
+}

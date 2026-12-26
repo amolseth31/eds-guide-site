@@ -1,13 +1,10 @@
+import fetchGuides from '../../scripts/guides.js';
+import { t } from '../../scripts/i18n.js';
+
 let guidesPromise;
 
 function loadGuides() {
-  if (!guidesPromise) {
-    guidesPromise = fetch('/query-index.json?limit=500')
-      .then((r) => (r.ok ? r.json() : { data: [] }))
-      .then((j) => (j.data || []).filter((e) => e.template === 'guide')
-        .sort((a, b) => (parseInt(a.order, 10) || 999) - (parseInt(b.order, 10) || 999)))
-      .catch(() => []);
-  }
+  if (!guidesPromise) guidesPromise = fetchGuides();
   return guidesPromise;
 }
 
@@ -33,7 +30,7 @@ export default function addNavSearch(nav) {
   wrap.setAttribute('role', 'search');
   wrap.action = '/guides';
   wrap.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <input type="search" name="q" placeholder="Search guides" autocomplete="off" aria-label="Search guides" aria-controls="nav-search-results" aria-expanded="false">
+    <input type="search" name="q" placeholder="${t('searchPlaceholder')}" autocomplete="off" aria-label="${t('searchLabel')}" aria-controls="nav-search-results" aria-expanded="false">
     <ul id="nav-search-results" class="nav-search-results" role="listbox" hidden></ul>`;
   tools.prepend(wrap);
 
@@ -60,7 +57,7 @@ export default function addNavSearch(nav) {
     if (!found.length) {
       const li = document.createElement('li');
       li.className = 'nav-search-empty';
-      li.textContent = 'No guides match.';
+      li.textContent = t('noMatch');
       list.append(li);
     }
     found.forEach((g) => {
@@ -71,11 +68,11 @@ export default function addNavSearch(nav) {
       const a = document.createElement('a');
       a.href = g.path;
       a.className = 'nav-search-link';
-      const t = document.createElement('strong');
-      t.textContent = g.title;
+      const title = document.createElement('strong');
+      title.textContent = g.title;
       const d = document.createElement('span');
       d.textContent = g.category || '';
-      a.append(t, d);
+      a.append(title, d);
       li.append(a);
       list.append(li);
     });

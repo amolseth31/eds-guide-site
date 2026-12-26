@@ -12,6 +12,9 @@ import {
   buildBlock,
   getMetadata,
 } from './aem.js';
+import {
+  LOCALES, DEFAULT_LOCALE, getLocale, localePath, stripLocale, t,
+} from './i18n.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -183,7 +186,7 @@ function buildGuideChrome(main) {
   toc.append(buildBlock('toc', [['']]));
   const related = document.createElement('div');
   const title = document.createElement('h2');
-  title.textContent = 'More guides';
+  title.textContent = t('moreGuides');
   related.append(title, buildBlock('blog-list', [['related', 'yes'], ['limit', '3']]));
   main.prepend(header, toc);
   main.append(related);
@@ -209,7 +212,7 @@ function addStructuredData(main) {
     image: abs(getMetadata('og:image')),
     mainEntityOfPage: window.location.href.split('#')[0],
     keywords: getMetadata('tags'),
-    inLanguage: 'en',
+    inLanguage: LOCALES[getLocale()].lang,
     ...(getMetadata('published-time') ? { datePublished: getMetadata('published-time') } : {}),
   }];
   if (schema.includes('howto')) {
@@ -254,15 +257,15 @@ function decorateCodeBlocks(main) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'code-copy';
-    btn.textContent = 'Copy';
+    btn.textContent = t('copy');
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(pre.innerText);
-        btn.textContent = 'Copied';
+        btn.textContent = t('copied');
       } catch (e) {
-        btn.textContent = 'Press Ctrl+C';
+        btn.textContent = t('pressCtrlC');
       }
-      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+      setTimeout(() => { btn.textContent = t('copy'); }, 1800);
     });
     wrap.append(pre, btn);
   });
@@ -342,11 +345,31 @@ export function decorateMain(main) {
 }
 
 /**
+ * Adds hreflang alternate links for the languages listed in the `translations` metadata,
+ * for example `en, de, zh`. English is also the x-default.
+ */
+function addAlternateLinks() {
+  const codes = (getMetadata('translations') || '').split(',').map((c) => c.trim()).filter((c) => LOCALES[c]);
+  if (codes.length < 2) return;
+  const here = stripLocale(window.location.pathname);
+  const add = (hreflang, path) => {
+    const link = document.createElement('link');
+    link.rel = 'alternate';
+    link.hreflang = hreflang;
+    link.href = `${window.location.origin}${path}`;
+    document.head.append(link);
+  };
+  codes.forEach((c) => add(LOCALES[c].lang, localePath(here, c)));
+  if (codes.includes(DEFAULT_LOCALE)) add('x-default', localePath(here, DEFAULT_LOCALE));
+}
+
+/**
  * Loads everything needed to get to LCP.
  * @param {Element} doc The container element
  */
 async function loadEager(doc) {
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = LOCALES[getLocale()].lang;
+  addAlternateLinks();
   decorateTemplateAndTheme();
   const isGuide = getMetadata('template') === 'guide';
   if (isGuide) {

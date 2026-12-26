@@ -1,17 +1,19 @@
+import { t } from '../../scripts/i18n.js';
+
 export default function decorate(block) {
   const heads = [...document.querySelectorAll('main .section:not(.toc-container, .blog-list-container) h2')];
   heads.forEach((h) => {
-    if (!h.id) h.id = h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!h.id) h.id = h.textContent.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
   });
   if (heads.length < 2) {
     block.closest('.section')?.remove();
     return;
   }
   const nav = document.createElement('nav');
-  nav.setAttribute('aria-label', 'On this page');
+  nav.setAttribute('aria-label', t('onThisPage'));
   const title = document.createElement('p');
   title.className = 'toc-title';
-  title.textContent = 'On this page';
+  title.textContent = t('onThisPage');
   const ul = document.createElement('ul');
   heads.forEach((h) => {
     const li = document.createElement('li');

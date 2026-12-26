@@ -1,15 +1,6 @@
 import { readBlockConfig } from '../../scripts/aem.js';
-
-async function fetchGuides() {
-  try {
-    const resp = await fetch('/query-index.json?limit=500');
-    if (!resp.ok) return [];
-    const json = await resp.json();
-    return (json.data || []).filter((e) => e.template === 'guide');
-  } catch (e) {
-    return [];
-  }
-}
+import fetchGuides from '../../scripts/guides.js';
+import { t } from '../../scripts/i18n.js';
 
 function imagePath(src) {
   try { return new URL(src, window.location).pathname; } catch (e) { return ''; }
@@ -29,6 +20,12 @@ function card(entry) {
   }
   const body = document.createElement('div');
   body.className = 'blog-list-body';
+  if (entry.fallback) {
+    const flag = document.createElement('span');
+    flag.className = 'blog-list-flag';
+    flag.textContent = t('inEnglish');
+    body.append(flag);
+  }
   if (entry.category) {
     const pill = document.createElement('span');
     pill.className = 'blog-list-pill';
@@ -55,7 +52,6 @@ export default async function decorate(block) {
   let guides = await fetchGuides();
   const here = window.location.pathname.replace(/\/$/, '');
   guides = guides.filter((g) => g.path.replace(/\/$/, '') !== here);
-  guides.sort((a, b) => (parseInt(a.order, 10) || 999) - (parseInt(b.order, 10) || 999));
   if (!guides.length) return;
 
   const ul = document.createElement('ul');
@@ -70,7 +66,7 @@ export default async function decorate(block) {
     if (!shown.length) {
       const li = document.createElement('li');
       li.className = 'blog-list-empty';
-      li.textContent = 'No guides match.';
+      li.textContent = t('noMatch');
       ul.append(li);
     }
   };
@@ -80,19 +76,19 @@ export default async function decorate(block) {
     bar.className = 'blog-list-bar';
     const input = document.createElement('input');
     input.type = 'search';
-    input.placeholder = 'Search the guides...';
-    input.setAttribute('aria-label', 'Search guides');
+    input.placeholder = t('filterPlaceholder');
+    input.setAttribute('aria-label', t('searchLabel'));
     input.value = query;
     input.addEventListener('input', () => { query = input.value.trim().toLowerCase(); render(); });
     const chips = document.createElement('div');
     chips.className = 'blog-list-chips';
-    ['All', ...new Set(guides.map((g) => g.category).filter(Boolean))].forEach((name) => {
+    [t('all'), ...new Set(guides.map((g) => g.category).filter(Boolean))].forEach((name) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = name;
-      b.setAttribute('aria-pressed', name === 'All' ? 'true' : 'false');
+      b.setAttribute('aria-pressed', name === t('all') ? 'true' : 'false');
       b.addEventListener('click', () => {
-        cat = name === 'All' ? '' : name;
+        cat = name === t('all') ? '' : name;
         chips.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         render();
       });

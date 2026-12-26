@@ -1,0 +1,23 @@
+# Multi-language sitemap. English lives at the root; German and Chinese live in folders.
+# Every page that lists its translations in the "translations" metadata row also gets
+# hreflang alternates. English is the x-default.
+sitemaps:
+  default:
+    default: en
+    lastmod: YYYY-MM-DD
+    languages:
+      en:
+        source: /query-index.json
+        destination: /sitemap-en.xml
+        hreflang: en
+        alternate: /{path}
+      de:
+        source: /de/query-index.json
+        destination: /sitemap-de.xml
+        hreflang: de
+        alternate: /de/{path}
+      zh:
+        source: /zh/query-index.json
+        destination: /sitemap-zh.xml
+        hreflang: zh-Hans
+        alternate: /zh/{path}

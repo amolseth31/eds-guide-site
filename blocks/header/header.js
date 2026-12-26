@@ -1,6 +1,8 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 import addNavSearch from './nav-search.js';
+import addLangSwitch from './lang-switch.js';
+import { localePath } from '../../scripts/i18n.js';
 
 // Path of the Embitel logo file once added to the repo, e.g. '/icons/embitel-logo.svg'.
 // Leave empty to show the text name instead.
@@ -98,7 +100,7 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
 export default async function decorate(block) {
   // load nav as fragment
   const navMeta = getMetadata('nav');
-  const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
+  const navPath = navMeta ? new URL(navMeta, window.location).pathname : localePath('/nav');
   const fragment = await loadFragment(navPath);
 
   // decorate nav DOM
@@ -118,7 +120,7 @@ export default async function decorate(block) {
     const text = navBrand.textContent.trim() || 'Edge Delivery Services Guide';
     const match = text.match(/^(.*?)\s+(Guides?)$/);
     const [main, accent] = match ? [match[1], match[2]] : [text, ''];
-    navBrand.innerHTML = `<a class="brand-link" href="/" aria-label="${text}">
+    navBrand.innerHTML = `<a class="brand-link" href="${localePath('/')}" aria-label="${text}">
       <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
         <defs><linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b63fb"/><stop offset="1" stop-color="#22c1ee"/></linearGradient></defs>
         <rect width="40" height="40" rx="11" fill="url(#brand-grad)"/>
@@ -159,6 +161,7 @@ export default async function decorate(block) {
   }
 
   addNavSearch(nav);
+  addLangSwitch(nav);
 
   // hamburger for mobile
   const hamburger = document.createElement('div');
