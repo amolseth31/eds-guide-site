@@ -89,7 +89,7 @@
 }
 
 .carousel.promo .carousel-caption {
-  padding: 60px 56px 56px;
+  padding: 60px 76px 56px;
 }
 
 .carousel.promo .carousel-caption strong {
@@ -121,7 +121,7 @@
 }
 
 .carousel.hero .carousel-caption {
-  padding: 80px max(28px, calc(50vw - 600px)) 72px;
+  padding: 80px max(76px, calc(50vw - 600px)) 72px;
 }
 
 .carousel.hero .carousel-caption strong {
