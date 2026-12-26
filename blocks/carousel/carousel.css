@@ -101,6 +101,7 @@
 }
 
 .carousel .carousel-video .carousel-caption {
+  z-index: 2;
   inset: 0 0 auto;
   padding: 20px 28px 48px;
   background: linear-gradient(to bottom, rgb(5 10 35 / 70%), transparent);
@@ -227,3 +228,27 @@
     scroll-behavior: auto;
   }
 }
+
+.carousel .carousel-slide video {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* never show the browser's own video controls, not even on hover */
+.carousel .carousel-slide video::-webkit-media-controls,
+.carousel .carousel-slide video::-webkit-media-controls-enclosure,
+.carousel .carousel-slide video::-webkit-media-controls-panel,
+.carousel .carousel-slide video::-webkit-media-controls-overlay-play-button,
+.carousel .carousel-slide video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* transparent shield over the video, so browser hover toolbars never see the video element */
+.carousel .carousel-video::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+

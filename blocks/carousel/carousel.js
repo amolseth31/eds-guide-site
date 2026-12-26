@@ -55,7 +55,12 @@ function buildSlide(row, index, total) {
     v.muted = true;
     v.loop = true;
     v.playsInline = true;
-    v.controls = true;
+    // decorative looping video: no pause, seek, volume, fullscreen or download controls
+    v.controls = false;
+    v.removeAttribute('controls');
+    v.disablePictureInPicture = true;
+    v.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate noremoteplayback');
+    v.addEventListener('contextmenu', (e) => e.preventDefault());
     v.preload = 'none';
     v.setAttribute('aria-label', alt || 'Video');
     if (image) v.poster = image.currentSrc || image.src || image.querySelector('img').src;
