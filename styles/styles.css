@@ -302,6 +302,10 @@ main img {
 }
 
 /* sections */
+main {
+  overflow-x: clip;
+}
+
 main > .section {
   margin: 40px 0;
 }

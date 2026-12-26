@@ -166,15 +166,25 @@ export default function decorate(block) {
   }, { root: track, threshold: 0.6 });
   slides.forEach((s) => io.observe(s));
   syncActive(0);
+  const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const first = slides[0].querySelector('video');
-  if (first) first.pause();
+  if (first && !(autoplay && motionOk)) first.pause();
+  if (autoplay && motionOk && slides.length > 1) {
+    // in autoplay mode a video plays once, then the carousel moves on
+    slides.forEach((sl) => {
+      const v = sl.querySelector('video');
+      if (!v) return;
+      v.loop = false;
+      v.addEventListener('ended', () => show(slides.indexOf(sl) + 1));
+    });
+  }
 
   track.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
   });
 
-  if (autoplay && slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (autoplay && slides.length > 1 && motionOk) {
     let timer;
     const stop = () => { clearInterval(timer); timer = null; };
     const start = () => {

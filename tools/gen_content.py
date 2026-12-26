@@ -63,6 +63,19 @@ TITLES = {
 }
 SUMMARY_ONLY = set()
 
+def _hv(video, poster, title, text, link, cta):
+    return [f'<a href="{video}">{video}</a>', poster, title, text, f'<a href="{link}">{cta}</a>']
+
+HOME_CAR = blk('carousel autoplay promo hero', [
+    _hv('/videos/gradient-flow.mp4', '/images/carousel/gradient-flow-poster.jpg', 'New: create a block, step by step', 'Every step to build an Edge Delivery Services block, with a working image and video carousel.', '/create-a-block', 'Read the guide'),
+    ['/images/carousel/city-night.jpg', 'Set up your EDS site end to end', 'Repository, Cloud Manager, webhook, da.live and your first sync, one step at a time.', '<a href="/setup">Start the setup</a>'],
+    _hv('/videos/network-pulse.mp4', '/images/carousel/network-pulse-poster.jpg', 'Configure da.live like a pro', 'Block library, permissions and config sheets, with generators that write the rows for you.', '/dalive-config', 'Open the guide'),
+    ['/images/carousel/aurora.jpg', 'Start from ready-made code', 'Own your repository and skip the template sync. Get the starter code in minutes.', '<a href="/starter-code">Get the starter code</a>'],
+    _hv('/videos/light-streaks.mp4', '/images/carousel/light-streaks-poster.jpg', 'Every official doc in one place', 'Search and filter the aem.live documentation that these guides build on.', '/official-docs', 'Browse the docs hub'),
+    ['/images/carousel/ocean-sunset.jpg', 'Work with Embitel', 'Need a fast, authorable Edge Delivery Services site? Talk to our team.', '<a href="/embitel">Get in touch</a>'],
+])
+
+
 def page(slug, title, desc, tags, *sections):
     extra = None
     sections = list(sections)
@@ -359,12 +372,7 @@ for slug, desc, tags in IMPORTED:
 page('index', 'Edge Delivery Services with da.live: The Practical Guides',
      'Step-by-step guides for building an AEM Edge Delivery Services site authored in da.live.', 'eds, da.live, guides',
      sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Practical, step-by-step guides: set up, build, search, localise and clean up an EDS site authored in da.live.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p>', style='hero'),
-     sec(blk('carousel autoplay promo', [
-        ['/images/carousel/mountain-dusk.jpg', 'New: create a block, step by step', 'Every step to build an Edge Delivery Services block, with a working image and video carousel and HD sample media.', '<a href="/create-a-block">Read the guide</a>'],
-        ['/images/carousel/city-night.jpg', 'Set up your EDS site end to end', 'Repository, Cloud Manager, webhook, da.live and your first sync, one step at a time.', '<a href="/setup">Start the setup</a>'],
-        ['/images/carousel/aurora.jpg', 'Start from ready-made code', 'Own your repository and skip the template sync. Get the starter code in minutes.', '<a href="/starter-code">Get the starter code</a>'],
-        ['/images/carousel/ocean-sunset.jpg', 'Add search to your site', 'Query index, indexing rules and a client-side search block.', '<a href="/search">See how</a>'],
-        ['/images/carousel/city-night.jpg', 'Work with Embitel', 'Need a fast, authorable Edge Delivery Services site? Talk to our team.', '<a href="/embitel">Get in touch</a>']])),
+  sec(HOME_CAR),
      sec('<h2>Latest guides</h2>', blk('blog-list', [['limit', '6'], ['filters', 'no']]), '<p><a href="/guides">See all guides</a></p>'),
      sec('<h2>A learning path</h2>', steps([
         '<strong>Own your code.</strong> Start from the <a href="/starter-code">ready-made code base</a> in your own repository.',
@@ -527,13 +535,8 @@ page('glossary', 'Glossary', 'Plain-language definitions of the terms used in th
 
 # ---------------- richer HOME ----------------
 page('index', 'Edge Delivery Services with da.live: The Practical Guides', 'Step-by-step guides for building an AEM Edge Delivery Services site authored in da.live.', 'eds, da.live, guides',
+  sec(HOME_CAR),
   sec('<h1>Build an Edge Delivery Services site with da.live</h1><p>Clear, step-by-step guides with screenshots and copy-ready commands: set up, build, search, localise and maintain a fast AEM Edge Delivery Services site.</p><p><strong><a href="/guides">Browse all guides</a></strong></p><p><em><a href="/starter-code">Get the starter code</a></em></p><ul><li><strong>15</strong> step-by-step guides</li><li><strong>90+</strong> screenshots</li><li><strong>Copy-ready</strong> code and commands</li></ul>', style='hero'),
-  sec(blk('carousel autoplay promo', [
-  ['/images/carousel/mountain-dusk.jpg', 'New: create a block, step by step', 'Every step to build an Edge Delivery Services block, with a working image and video carousel and HD sample media.', '<a href="/create-a-block">Read the guide</a>'],
-     ['/images/carousel/city-night.jpg', 'Set up your EDS site end to end', 'Repository, Cloud Manager, webhook, da.live and your first sync, one step at a time.', '<a href="/setup">Start the setup</a>'],
-     ['/images/carousel/aurora.jpg', 'Start from ready-made code', 'Own your repository and skip the template sync. Get the starter code in minutes.', '<a href="/starter-code">Get the starter code</a>'],
-     ['/images/carousel/ocean-sunset.jpg', 'Add search to your site', 'Query index, indexing rules and a client-side search block.', '<a href="/search">See how</a>'],
-     ['/images/carousel/city-night.jpg', 'Work with Embitel', 'Need a fast, authorable Edge Delivery Services site? Talk to our team.', '<a href="/embitel">Get in touch</a>']])),
   sec('<h2>Why these guides</h2><p>Edge Delivery Services changes how AEM sites are built. Pages are written as documents, code lives in your own repository, and pages are fast by default. The official documentation is complete but spread across many places. These guides put the whole journey in order, from an empty repository to a live, multilingual, searchable site.</p>',
       blk('columns', [['<p><strong>Step by step</strong></p><p>Every guide is a numbered walkthrough. Each step says what to click, what to type and what you should see.</p>', '<p><strong>Real screenshots</strong></p><p>About 90 screenshots show the screens you will meet in da.live, Cloud Manager and the admin tools.</p>', '<p><strong>Copy and run</strong></p><p>Code and commands have a copy button. Examples use placeholder names, so nothing is tied to one company.</p>']])),
   sec('<h2>A learning path</h2>', steps(['<strong>Own your code.</strong> Start from the <a href="/starter-code">ready-made code base</a> in your own repository.', '<strong>Connect and set up.</strong> Link the repository, Cloud Manager and da.live in the <a href="/setup">setup guide</a>.', '<strong>Build the site.</strong> Pages, blocks, templates and navigation in <a href="/build-your-site">build your site</a>. Coming from classic AEM? Read <a href="/migrate-to-eds">migrating to EDS</a>.', '<strong>Add features.</strong> <a href="/metadata">Metadata</a>, <a href="/search">search</a>, <a href="/assets">AEM Assets</a>, <a href="/content-fragments">Content Fragments</a> and <a href="/translate-site">languages</a>.', '<strong>Keep it clean.</strong> Use the <a href="/admin-tools">admin tools</a> and the <a href="/stale-page-check-utility">stale page check</a>.']), style='highlight'),
@@ -628,7 +631,9 @@ DEMO = blk('carousel autoplay', [
     _vslide('/videos/aurora-loop.mp4', '/images/carousel/aurora-loop-poster.jpg', 'Video slide', 'An MP4 with a poster image. It plays when the slide is in view.'),
     _slide('/images/carousel/city-night.jpg', 'Slide with a link', 'Add a link in the row to get a call-to-action button.', ('/build-your-site', 'Build your site')),
     _vslide('/videos/ocean-loop.mp4', '/images/carousel/ocean-loop-poster.jpg', 'Swipe, click or use the arrow keys', 'The track is keyboard accessible and works with touch.'),
+    _vslide('/videos/network-pulse.mp4', '/images/carousel/network-pulse-poster.jpg', 'Animated video slide', 'A generated 8 second loop: use motion for backgrounds, not for long content.'),
     _slide('/images/carousel/ocean-sunset.jpg', 'Autoplay pauses on hover', 'It also stops for visitors who prefer reduced motion.'),
+    _vslide('/videos/light-streaks.mp4', '/images/carousel/light-streaks-poster.jpg', 'In autoplay a video plays once', 'Then the carousel moves on to the next slide.'),
 ])
 
 CAR_JS = _src('blocks/carousel/carousel.js')
@@ -769,12 +774,14 @@ page('create-a-block', 'Create a Block in AEM Edge Delivery Services (EDS): Caro
          dt([['File', 'Type', 'Size'],
              ['/images/carousel/aurora.jpg, city-night.jpg, mountain-dusk.jpg, ocean-sunset.jpg', 'Images', '1920 x 1080'],
              ['/videos/aurora-loop.mp4, ocean-loop.mp4', 'Videos, 8 s loops', '1280 x 720'],
-             ['/images/carousel/aurora-loop-poster.jpg, ocean-loop-poster.jpg', 'Posters', '1280 x 720']]),
+             ['/videos/gradient-flow.mp4, network-pulse.mp4, light-streaks.mp4', 'Animated videos, 8 s loops', '1280 x 720'],
+             ['/images/carousel/*-poster.jpg', 'Posters, one per video', '1280 x 720']]),
          note('Videos in the code repo are fine for a few small clips. For many or large videos, host them on a CDN or in AEM Assets and link to the absolute URL: the block accepts any link ending in <code>.mp4</code>.', 'tip')),
      sec('<h2>Variants and customisation</h2>', dt([['Variant', 'Authoring', 'Effect'],
              ['autoplay', 'Carousel (autoplay)', 'Rotates every 5 seconds, pauses on hover and focus'],
              ['promo', 'Carousel (promo)', 'Wide 21:9 banner with large captions, for adverts and page links'],
-             ['both', 'Carousel (autoplay, promo)', 'The home page banner uses this']]),
+             ['hero', 'Carousel (autoplay, promo, hero)', 'Full-width, hero-height banner (about 72% of the screen height). The home page uses this'],
+             ['autoplay + video', 'any carousel with videos', 'In autoplay a video plays once, then the carousel moves on']]),
          ul(['Change the interval in <code>carousel.js</code> (the <code>5000</code> in <code>setInterval</code>).',
              'Change the slide ratio in <code>carousel.css</code> with <code>aspect-ratio</code>.',
              'Show several slides at once by changing <code>flex: 0 0 100%</code> to <code>flex: 0 0 33.33%</code>.'])),
