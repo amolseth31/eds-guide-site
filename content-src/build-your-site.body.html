@@ -159,7 +159,7 @@ git push origin feature-cards</code></pre>
 <h3>Step 8. Check your work</h3>
 <ul>
 <li><p>Open the browser dev tools, go to the Network tab, and confirm cards.js and cards.css load with status 200.</p></li>
-<li><p>If the block shows as a plain table, the folder or file name does not match the block name, or the code was not committed. This is the .gitignore problem from the setup guide.</p></li>
+<li><p>If the block shows as a plain table, the folder or file name does not match the block name, or the code was not committed. This is the <code>.gitignore</code> problem from the setup guide.</p></li>
 </ul>
 <div class="figure"><div><div>/images/build-your-site/image4.png</div><div>The cards block rendered on the branch preview URL</div></div></div>
 <h2>Part 3: Block library and the block paths in config</h2>
@@ -539,7 +539,7 @@ Sitemap: https://www.example.com/sitemap.xml</code></pre>
 <li><p>Lighthouse has been run on the home page and one content page</p></li>
 </ul>
 <h2>When something goes wrong</h2>
-<p><strong>A block shows as a plain table.</strong> The folder or file name does not match the block name, or the code was not committed. Match the names exactly, run git add -f for ignored folders, and push.</p>
+<p><strong>A block shows as a plain table.</strong> The folder or file name does not match the block name, or the code was not committed. Match the names exactly, run <code>git add -f for ignored folders</code>, and push.</p>
 <p><strong>Block styles are missing.</strong> The CSS file is not served, or its rules are not scoped to the block class. Check the Network tab and scope rules to .block-name.</p>
 <p><strong>The block library list is empty.</strong> The blocks sheet is not published, or its paths are not on content.da.live. Publish the sheet and fix the path in the library tab.</p>
 <p><strong>Templates are not listed.</strong> The Templates row is missing in the library tab. Add it with the templates.json path and save.</p>

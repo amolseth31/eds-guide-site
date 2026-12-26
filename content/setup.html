@@ -41,24 +41,24 @@
 <li><p>Local tools: Git, Node.js with your project’s package manager, PowerShell, and the AEM Sidekick browser extension.</p></li>
 <li><p>Org name on github.com: Adobe’s guide says the aem.live org name must also exist as a github.com org you control, even when the code lives elsewhere, so nobody else can use the same org name.</p></li>
 </ul>
-<p><strong>PowerShell note.</strong> In Windows PowerShell, curl is an alias for Invoke-WebRequest and rejects -X, -H and --data. Every API call here uses Invoke-RestMethod. Set the token on its own line first, then run the call.</p>
+<p><strong>PowerShell note.</strong> In Windows PowerShell, curl is an alias for <code>Invoke-WebRequest</code> and rejects <code>-X, -H and --data</code>. Every API call here uses <code>Invoke-RestMethod</code>. Set the token on its own line first, then run the call.</p>
 <h3>Getting an admin token</h3>
-<div class="steps"><div><div><p>Open https://admin.hlx.page/auth/adobe and sign in with the account that is admin on the org. Use /auth/microsoft or /auth/google for those providers.</p></div></div><div><div><p>Press F12, go to Application, then Cookies, then <a href="https://admin.hlx.page.">https://admin.hlx.page.</a></p></div></div><div><div><p>Copy the value of the auth_token cookie.</p></div></div><div><div><p>In PowerShell run $token = "PASTE_ADMIN_TOKEN" and $h = @{ "x-auth-token" = $token }.</p></div></div></div>
+<div class="steps"><div><div><p>Open https://admin.hlx.page/auth/adobe and sign in with the account that is admin on the org. Use /auth/microsoft or /auth/google for those providers.</p></div></div><div><div><p>Press F12, go to Application, then Cookies, then <a href="https://admin.hlx.page.">https://admin.hlx.page.</a></p></div></div><div><div><p>Copy the value of the auth_token cookie.</p></div></div><div><div><p>In PowerShell run <code>$token = "PASTE_ADMIN_TOKEN"</code> and <code>$h = @{ "x-auth-token" = $token }</code>.</p></div></div></div>
 <p>The token expires after about an hour. A 401 unauthorized from the Admin API means you need a new one.</p>
 <div class="figure"><div><div>/images/setup/image2.png</div><div></div></div></div>
 <h2>Part A: Prepare the Edge Delivery site</h2>
 <p>This is step 1 of Adobe’s Bring your own git guide. Before you can configure an external repository, you need an aem.live org registered in the configuration service and an admin user who can update the site configuration. Adobe's guide recommends starting from its developer tutorial, which creates a site and gives you the admin role.</p>
 <p>Cloud Manager’s site validation later calls the Edge Delivery origin, and a site that does not exist gives a 404. An Adobe community answer says the same, and the validation call returned 404 Error while validating site in this setup. So the site must exist and be reachable first. Create example-site as a new site under the existing org, reusing the code of an existing Edge Delivery repository and pointing its content to da.live. This code source is temporary, because Part G switches it to the Cloud Manager repository.</p>
 <p><strong>A1. Check whether the site exists</strong> (a 404 means it does not):</p>
-<p>$token = "PASTE_ADMIN_TOKEN"<br/>
-$h = @{ "x-auth-token" = $token }<br/>
-Invoke-RestMethod -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h</p>
+<pre><code>$token = "PASTE_ADMIN_TOKEN"
+$h = @{ "x-auth-token" = $token }
+Invoke-RestMethod -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h</code></pre>
 <p><strong>A2. Create the site.</strong> Adobe’s docs say to use PUT for the first creation and POST for later updates. A successful PUT returns nothing:</p>
-<p>$body = '{"version":1,"code":{"owner":"acme-partner","repo":"example-starter"},"content":{"source":{"url":"https://content.da.live/example-org/example-site/","type":"markup"}}}'<br/>
-Invoke-RestMethod -Method Put -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h -ContentType "application/json" -Body $body</p>
+<pre><code>$body = '{"version":1,"code":{"owner":"acme-partner","repo":"example-starter"},"content":{"source":{"url":"https://content.da.live/example-org/example-site/","type":"markup"}}}'
+Invoke-RestMethod -Method Put -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h -ContentType "application/json" -Body $body</code></pre>
 <h3>A3. Confirm it</h3>
-<p>Invoke-RestMethod -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h | ConvertTo-Json -Depth 6</p>
-<p>The response should show the code and content blocks. The temporary repository must contain the Edge Delivery boilerplate files and have the AEM Code Sync app installed. Open https://main--example-site--example-org.aem.page/scripts/aem.js in an incognito window. It should load.</p>
+<pre><code>Invoke-RestMethod -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h | ConvertTo-Json -Depth 6</code></pre>
+<p>The response should show the code and content blocks. The temporary repository must contain the Edge Delivery boilerplate files and have the AEM Code Sync app installed. Open https://main--example-site--example-org.aem.page/<code>scripts/aem.js</code> in an incognito window. It should load.</p>
 <p><strong>A4. Publish a first page.</strong> Open https://da.live/#/example-org/example-site, create an index page, and use the Sidekick to Preview and Publish it. Then https://main--example-site--example-org.aem.live/ returns 200, which Cloud Manager needs in Part F.</p>
 <div class="figure"><div><div>/images/setup/image3.png</div><div></div></div></div>
 <h2>Part B: Create the repository and the code structure</h2>
@@ -72,26 +72,29 @@ Invoke-RestMethod -Method Put -Uri "https://admin.hlx.page/config/example-org/si
 <li><p>head.html: shared &lt;head&gt; content</p></li>
 <li><p>well-known/adobe/cloudmanager-challenge.txt: the Cloud Manager ownership check (Part F)</p></li>
 </ul>
-<p><strong>B3. If those folders are build output.</strong> Many projects build their front end from source with a bundler, sometimes inside a monorepo, and the .gitignore excludes the build output folders. Then scripts/, styles/ and blocks/ never reach the repository. A sync job can then end without errors while copying only a small share of the files, none of them the code folders. Edge Delivery does not build, so git must track that output. In the local project folder:</p>
-<p># 1. Build the project so scripts/aem.js, styles/styles.css and blocks/ exist<br/>
-# (the exact build command is in your project's package.json)</p>
-<p># 2. Check the output exists<br/>
-Test-Path scripts/aem.js<br/>
-Test-Path styles/styles.css<br/>
-Get-ChildItem blocks | Select-Object -First 5</p>
-<p># 3. See what git ignores, and which rule hides the folders<br/>
-git status --ignored<br/>
-git check-ignore -v scripts/aem.js styles/styles.css blocks</p>
-<p># 4. Force-add only the three build folders<br/>
-git add -f scripts styles blocks<br/>
-git status</p>
-<p>Check that git status lists only files under those three folders. Do not force-add dependency folders, build caches or temporary output. If a folder is empty, git ignores it. If a nested .git folder sits inside one of them, delete it, because git skips its contents.</p>
+<p><strong>B3. If those folders are build output.</strong> Many projects build their front end from source with a bundler, sometimes inside a monorepo, and the <code>.gitignore</code> excludes the build output folders. Then scripts/, styles/ and blocks/ never reach the repository. A sync job can then end without errors while copying only a small share of the files, none of them the code folders. Edge Delivery does not build, so git must track that output. In the local project folder:</p>
+<pre><code># 1. Build the project so scripts/aem.js, styles/styles.css and blocks/ exist
+# (the exact build command is in your project's package.json)
+
+# 2. Check the output exists
+Test-Path scripts/aem.js
+Test-Path styles/styles.css
+Get-ChildItem blocks | Select-Object -First 5
+
+# 3. See what git ignores, and which rule hides the folders
+git status --ignored
+git check-ignore -v scripts/aem.js styles/styles.css blocks
+
+# 4. Force-add only the three build folders
+git add -f scripts styles blocks
+git status</code></pre>
+<p>Check that <code>git status</code> lists only files under those three folders. Do not force-add dependency folders, build caches or temporary output. If a folder is empty, <code>git ignores</code> it. If a nested .git folder sits inside one of them, delete it, because git skips its contents.</p>
 <p><strong>B4. The challenge file.</strong> Part F gives you the code. Create well-known/adobe/cloudmanager-challenge.txt (no dot before well-known) containing only that code, with no extra spaces or blank lines.</p>
-<p><strong>B5. .hlxignore.</strong> It controls what Code Sync skips. A typical file excludes dotfiles, *.md, *.yaml, *.yml, package.json, package-lock.json and folders such as test/*, docs/* and .github/*. Make sure it does not exclude scripts/, styles/ or blocks/. Also add any tooling file at the repository root that does not belong on the website, such as build-tool configuration, lock files, sample data or certificate bundles, because everything Code Sync accepts is served on a public path.</p>
+<p><strong>B5. .hlxignore.</strong> It controls what Code Sync skips. A typical file excludes dotfiles, *.md, *.yaml, *.yml, <code>package.json</code>, package-lock.json and folders such as test/*, docs/* and .github/*. Make sure it does not exclude scripts/, styles/ or blocks/. Also add any tooling file at the repository root that does not belong on the website, such as build-tool configuration, lock files, sample data or certificate bundles, because everything Code Sync accepts is served on a public path.</p>
 <h3>B6. Commit and push to main</h3>
-<p>git commit -m "Add built EDS output"<br/>
-git push origin main</p>
-<p>If the repository is new and the local folder has no remote yet, start with git init -b main, git add ., git commit -m "Initial commit", git remote add origin https://github.example.com/ACME-ORG/example-site.git and then the push. If your team requires reviews on main, push a branch and merge it with a pull request, because Edge Delivery needs the files on main. Check in the browser that scripts/aem.js is now on main.</p>
+<pre><code>git commit -m "Add built EDS output"
+git push origin main</code></pre>
+<p>If the repository is new and the local folder has no remote yet, start with <code>git init -b main</code>, <code>git add .</code>, <code>git commit -m "Initial commit"</code>, <code>git remote add origin https://github.example.com/ACME-ORG/example-site.git</code> and then the push. If your team requires reviews on main, push a branch and merge it with a pull request, because Edge Delivery needs the files on main. Check in the browser that <code>scripts/aem.js</code> is now on main.</p>
 <p>Committing build output by hand goes stale over time. A CI workflow that builds on merge and commits the output to main removes that step.</p>
 <div class="figure"><div><div>/images/setup/image5.png</div><div></div></div></div>
 <h2>Part C: Create the personal access token</h2>
@@ -103,14 +106,13 @@ git push origin main</p>
 <p>This follows the “Add an external repository” section of Adobe’s Cloud Manager page. Adobe lists GitHub Enterprise, GitLab, Bitbucket and Azure DevOps as supported types, and it describes the GitHub type as covering GitHub Enterprise and the self-hosted version of GitHub.</p>
 <div class="steps"><div><div><p>Sign in to https://my.cloudmanager.adobe.com and select the organization.</p></div></div><div><div><p>On My Programs, open the Example Websites program.</p></div></div><div><div><p>In the side menu, under Program, click Repositories.</p></div></div><div><div><p>Click Add Repository (top right) and choose Private Repository.</p></div></div><div><div><p>Fill in the fields. Repository Name: example-site. Repository URL: https://github.example.com/ACME-ORG/example-site.git, because Adobe says a GitHub-hosted path must end in .git. Repository type: GitHub.</p></div></div><div><div><p>Click Save. The Private Repository Ownership Validation dialog opens.</p></div></div><div><div><p>Choose Add new Access Token, enter a token name and paste the token from Part C. Use existing Access Token only works for a token already saved in your organization.</p></div></div><div><div><p>Set API Base URL to <a href="https://github.example.com/api/v3.">https://github.example.com/api/v3.</a></p></div></div><div><div><p>Click Validate. After validation the repository is ready to use.</p></div></div></div>
 <div class="figure"><div><div>/images/setup/image7.png</div><div></div></div></div>
-<p><em>[Figure to upload: the Private Repository Ownership Validation dialog with Add new Access Token selected, a token name, the access token field and the API Base URL filled in, and the Validate button.]</em></p>
 <p><strong>Test the token and URL outside Cloud Manager first</strong> if validation fails. This is the same call Cloud Manager makes:</p>
-<p>$token = "PASTE_GITHUB_TOKEN"<br/>
-Invoke-RestMethod -Uri "https://github.example.com/api/v3/repos/ACME-ORG/example-site/branches" -Headers @{ Authorization = "Bearer $token" }</p>
+<pre><code>$token = "PASTE_GITHUB_TOKEN"
+Invoke-RestMethod -Uri "https://github.example.com/api/v3/repos/ACME-ORG/example-site/branches" -Headers @{ Authorization = "Bearer $token" }</code></pre>
 <p>A list of branches including main means the token and URL work. A 401 means the token is invalid or expired. A 404 means the token cannot see the repository, or the URL is wrong. To see exactly what comes back:</p>
-<p>$r = Invoke-WebRequest -Uri "https://github.example.com/api/v3/repos/ACME-ORG/example-site/branches" -Headers @{ Authorization = "Bearer $token" }<br/>
-$r.Headers["Content-Type"]<br/>
-$r.Content.Substring(0, [Math]::Min(300, $r.Content.Length))</p>
+<pre><code>$r = Invoke-WebRequest -Uri "https://github.example.com/api/v3/repos/ACME-ORG/example-site/branches" -Headers @{ Authorization = "Bearer $token" }
+$r.Headers["Content-Type"]
+$r.Content.Substring(0, [Math]::Min(300, $r.Content.Length))</code></pre>
 <p>JSON that starts with [{"name":"main" is correct. HTML means the base URL is wrong. [] means the repository has no branches yet. For *.ghe.com data-residency tenants the REST API appears to be served from an api. subdomain (for example https://api.github.example.com), so if the /api/v3 form fails, try that as the base URL. Adobe's page does not say this, so treat it as a fallback to test.</p>
 <h3>Errors met here</h3>
 <ul>
@@ -143,15 +145,17 @@ $r.Content.Substring(0, [Math]::Min(300, $r.Content.Length))</p>
 <h2>Part G: Configure the site to use Cloud Manager</h2>
 <p>This is step 4 of Adobe’s Bring your own git guide. Do it only after Part F shows Verified and you hold the secret. Running it earlier would point the site at a source that has no secret yet. You need the program ID and repository ID from the repository’s Config Webhook dialog (123456 and 654321).</p>
 <p><strong>G1. Set the code source and store the secret.</strong> Get a fresh admin token first.</p>
-<p>$token = "PASTE_FRESH_ADMIN_TOKEN"<br/>
-$h = @{ "x-auth-token" = $token }</p>
-<p>$code = '{"source":{"url":"https://cm-repo.adobe.io/api","raw_url":"https://cm-repo.adobe.io/api/raw","owner":"123456","repo":"654321","type":"byogit","secretId":"cm-byog"}}'<br/>
-Invoke-RestMethod -Method Post -Uri "https://admin.hlx.page/config/example-org/sites/example-site/code.json" -Headers $h -ContentType "application/json" -Body $code</p>
-<p>$secret = '{"value":"PASTE_SECRET_FROM_CLOUD_MANAGER"}'<br/>
-Invoke-RestMethod -Method Post -Uri "https://admin.hlx.page/config/example-org/sites/example-site/secrets/cm-byog.json" -Headers $h -ContentType "application/json" -Body $secret</p>
+<pre><code>$token = "PASTE_FRESH_ADMIN_TOKEN"
+$h = @{ "x-auth-token" = $token }
+
+$code = '{"source":{"url":"https://cm-repo.adobe.io/api","raw_url":"https://cm-repo.adobe.io/api/raw","owner":"123456","repo":"654321","type":"byogit","secretId":"cm-byog"}}'
+Invoke-RestMethod -Method Post -Uri "https://admin.hlx.page/config/example-org/sites/example-site/code.json" -Headers $h -ContentType "application/json" -Body $code
+
+$secret = '{"value":"PASTE_SECRET_FROM_CLOUD_MANAGER"}'
+Invoke-RestMethod -Method Post -Uri "https://admin.hlx.page/config/example-org/sites/example-site/secrets/cm-byog.json" -Headers $h -ContentType "application/json" -Body $secret</code></pre>
 <p>The secret is the value Cloud Manager showed in Part F. It is not the webhook secret, the GitHub token, the Client ID or the admin token. The secret must be named exactly cm-byog, which matches secretId in the code source.</p>
 <h3>G2. Check the result</h3>
-<p>Invoke-RestMethod -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h | ConvertTo-Json -Depth 6</p>
+<pre><code>Invoke-RestMethod -Uri "https://admin.hlx.page/config/example-org/sites/example-site.json" -Headers $h | ConvertTo-Json -Depth 6</code></pre>
 <p>The code.source block should show the cm-repo.adobe.io URLs, owner 123456, repo 654321 and secretId cm-byog. The secrets list should contain cm-byog, without its value. The service adds its own generated code.owner. The type may print as github even though byogit was sent. That happened here and the sync still worked, so treat Part H as the real test.</p>
 <p>[[img:/images/setup/image15.png|]]<em>the trimmed site config output, showing the code source, the content source and the secrets list.</em></p>
 <p><strong>For a second site on the same code (repoless).</strong> Adobe’s guide says to create the second site with the same program and repository IDs, and not to set the cm-byog secret again.</p>
@@ -160,14 +164,13 @@ Invoke-RestMethod -Method Post -Uri "https://admin.hlx.page/config/example-org/s
 <p><strong>H1. Trigger the sync.</strong> In Cloud Manager, open the menu of the site on the Edge Delivery Sites page and choose Sync Code. In the pop-up, choose the branch main. This updates the Edge Delivery site with the code from your repository and the selected branch.</p>
 <p>[[img:/images/setup/image16.png|]]<em>the Sync Code pop-up with main selected.</em></p>
 <p><strong>H2. Check the sync jobs.</strong> Adobe’s guide shows the job list call. Use a fresh admin token:</p>
-<p>Invoke-RestMethod -Uri "https://admin.hlx.page/job/example-org/example-site/main/code" -Headers $h | ConvertTo-Json -Depth 8</p>
+<pre><code>Invoke-RestMethod -Uri "https://admin.hlx.page/job/example-org/example-site/main/code" -Headers $h | ConvertTo-Json -Depth 8</code></pre>
 <p>Open one job by its name to see the counts:</p>
-<p>Invoke-RestMethod -Uri "https://admin.hlx.page/job/example-org/example-site/main/code/JOB_NAME" -Headers $h | ConvertTo-Json -Depth 8</p>
-<p>The progress block shows total, processed, failed and ignored. The job's /details URL lists each synced path, so you can search it for /scripts/aem.js. In PowerShell:</p>
-<p>$d = Invoke-RestMethod -Uri "https://admin.hlx.page/job/example-org/example-site/main/code/JOB_NAME/details" -Headers $h<br/>
-$d | ConvertTo-Json -Depth 8 | Out-File "$env:TEMP\details.json"<br/>
-notepad "$env:TEMP\details.json"</p>
-<p><em>[Figure to upload: an example job output with state stopped and a progress block showing total, processed, failed 0 and ignored.]</em></p>
+<pre><code>Invoke-RestMethod -Uri "https://admin.hlx.page/job/example-org/example-site/main/code/JOB_NAME" -Headers $h | ConvertTo-Json -Depth 8</code></pre>
+<p>The progress block shows total, processed, failed and ignored. The job's /details URL lists each synced path, so you can search it for /<code>scripts/aem.js</code>. In PowerShell:</p>
+<pre><code>$d = Invoke-RestMethod -Uri "https://admin.hlx.page/job/example-org/example-site/main/code/JOB_NAME/details" -Headers $h
+$d | ConvertTo-Json -Depth 8 | Out-File "$env:TEMP\details.json"
+notepad "$env:TEMP\details.json"</code></pre>
 <p><strong>H3. Verify the site.</strong> Open these in an incognito window and expect 200:</p>
 <ul>
 <li><p><a href="https://main--example-site--example-org.aem.page/scripts/aem.js">https://main--example-site--example-org.aem.page/scripts/aem.js</a></p></li>
@@ -176,7 +179,7 @@ notepad "$env:TEMP\details.json"</p>
 <li><p><a href="https://main--example-site--example-org.aem.page/well-known/adobe/cloudmanager-challenge.txt">https://main--example-site--example-org.aem.page/well-known/adobe/cloudmanager-challenge.txt</a></p></li>
 </ul>
 <p>To test continuous sync, change a visible code file, push it to main, and refresh. Adobe notes that sync is asynchronous, so use an incognito window to avoid the browser cache.</p>
-<p><strong>What happened the first time.</strong> The job finished with failed: 0 but processed only a small share of the files, and none of them were scripts/, styles/ or blocks/. The cause was .gitignore, which excluded those folders. Force-adding them in Part B fixed it. A job that ends without errors does not prove the right files were synced, so always check the details.</p>
+<p><strong>What happened the first time.</strong> The job finished with failed: 0 but processed only a small share of the files, and none of them were scripts/, styles/ or blocks/. The cause was <code>.gitignore</code>, which excluded those folders. Force-adding them in Part B fixed it. A job that ends without errors does not prove the right files were synced, so always check the details.</p>
 <p>[[img:/images/setup/image5.png|]]<em>aem.js loading in the browser from the .aem.page URL</em></p>
 <h2>Part I: Content, assets and access</h2>
 <h3>Author content in da.live</h3>
@@ -210,7 +213,7 @@ notepad "$env:TEMP\details.json"</p>
 <h2>Troubleshooting</h2>
 <p>Every error met during this setup, as symptom, cause and fix.</p>
 <ul>
-<li><p>Invoke-WebRequest : A parameter cannot be found that matches parameter name 'X'. Cause: PowerShell treats curl as Invoke-WebRequest. Fix: use Invoke-RestMethod as in this article, or curl.exe.</p></li>
+<li><p><code>Invoke-WebRequest</code> : A parameter cannot be found that matches parameter name 'X'. Cause: PowerShell treats curl as <code>Invoke-WebRequest</code>. Fix: use <code>Invoke-RestMethod</code> as in this article, or <code>curl.exe</code>.</p></li>
 <li><p>-H : The term '-H' is not recognized. Cause: a multi-line curl command with \ was pasted into PowerShell. Fix: use the PowerShell commands here, one block at a time.</p></li>
 <li><p>Admin API returns 401 unauthorized. Cause: the admin token expired or was not sent. Fix: copy a new auth_token from https://admin.hlx.page/auth/adobe and rebuild $h.</p></li>
 <li><p>Admin API returns 403. Cause: your user lacks the config-admin role on the org. Fix: an org admin assigns config-admin.</p></li>
@@ -224,7 +227,7 @@ notepad "$env:TEMP\details.json"</p>
 <li><p>Webhook delivery shows 401 or 403. Cause: the API key or secret is wrong. Fix: re-check the Client ID in the URL (no braces) and the webhook secret.</p></li>
 <li><p>Developer Console shows ECONNREFUSED on a credential status call. Cause: an Adobe-side error. Fix: wait and reload, check the credential in the project page, or contact Adobe with the request ID.</p></li>
 <li><p>Unable to fetch hlxignore: 401 in a sync job. Cause: the cm-byog secret is wrong. Fix: re-copy the secret from Cloud Manager and store it again (Part G).</p></li>
-<li><p>The sync job ends fine but /scripts/aem.js returns 404. Cause: the folders are not in the repository, because .gitignore excludes them. Fix: build, then git add -f scripts styles blocks and push (Part B).</p></li>
+<li><p>The sync job ends fine but /<code>scripts/aem.js</code> returns 404. Cause: the folders are not in the repository, because <code>.gitignore</code> excludes them. Fix: build, then <code>git add -f scripts styles blocks and push</code> (Part B).</p></li>
 <li><p>The site shows content but no styling. Cause: code files are not synced, or head.html references missing files. Fix: check the three code URLs in Part H and the browser's Network tab for 404s.</p></li>
 <li><p>The site is still showing old code after a push. Cause: the webhook event did not reach Cloud Manager. Fix: check Recent Deliveries, then the latest job status in the Admin API (Adobe’s own check for this symptom).</p></li>
 </ul>

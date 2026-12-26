@@ -92,7 +92,7 @@ git push origin main</code></pre>
 <h2>Step 2: Test the index output</h2>
 <p>Check the data before you build any interface. Empty titles or missing pages are much easier to fix now.</p>
 <ol>
-<li><p><strong>Test the selectors locally.</strong> In your project folder run aem up --print-index. Keep the local preview running and edit the index definition. The AEM CLI prints the index record each time you change the configuration, which helps you find the right CSS selectors. If a value such as title comes back empty, fix its select line and save again.</p></li>
+<li><p><strong>Test the selectors locally.</strong> In your project folder run <code>aem up --print-index</code>. Keep the local preview running and edit the index definition. The AEM CLI prints the index record each time you change the configuration, which helps you find the right CSS selectors. If a value such as title comes back empty, fix its select line and save again.</p></li>
 </ol>
 <div class="figure"><div><div>/images/search/image4.png</div><div>Terminal output listing the index record for one page</div></div></div>
 <p><em>Figure 4: The index record printed by the CLI for one page. The exact output format may differ. Illustrative mock-up with placeholder values.</em></p>
@@ -111,7 +111,9 @@ git push origin main</code></pre>
 <p><strong>Done when:</strong> /query-index.json returns your published pages with non-empty title and description values.</p>
 <h2>Step 3: Build the search block</h2>
 <p>A block in Edge Delivery is a folder under /blocks/ with a JavaScript file and a CSS file of the same name. Adobe's block collection includes a Search block with the same purpose, and you can copy its .js and .css files into your project instead. The version below is a compact alternative you can read and adjust in a few minutes.</p>
-<div class="steps"><div><div><p>Open a terminal in your project folder and create a branch for the work: git checkout -b feat-search.</p></div></div><div><div><p>Check that blocks/ has no search folder yet. If it does, stop and compare it with the code below before you overwrite anything.</p></div></div><div><div><p>Create the folder blocks/search/.</p></div></div><div><div><p>Inside it, create search.js and paste the JavaScript below exactly.</p></div></div><div><div><p>Create search.css in the same folder and paste the CSS below.</p></div></div><div><div><p>Commit and push: git add blocks/search, then git commit -m "Add search block", then git push origin feat-search.</p></div></div><div><div><p>On GitHub, open the feat-search branch and confirm both files are in blocks/search, as in Figure 7.</p></div></div></div>
+<div class="steps"><div><div><p>Open a terminal in your project folder and create a branch for the work:</p><pre><code>git checkout -b feat-search</code></pre></div></div><div><div><p>Check that blocks/ has no search folder yet. If it does, stop and compare it with the code below before you overwrite anything.</p></div></div><div><div><p>Create the folder blocks/search/.</p></div></div><div><div><p>Inside it, create search.js and paste the JavaScript below exactly.</p></div></div><div><div><p>Create search.css in the same folder and paste the CSS below.</p></div></div><div><div><p>Commit and push:</p><pre><code>git add blocks/search
+git commit -m "Add search block"
+git push origin feat-search</code></pre></div></div><div><div><p>On GitHub, open the feat-search branch and confirm both files are in blocks/search, as in Figure 7.</p></div></div></div>
 <pre><code>const DEFAULT_INDEX = '/query-index.json';
 const PAGE_SIZE = 500;
 async function fetchIndex(indexPath) {
@@ -195,8 +197,9 @@ export default async function decorate(block) {
     clearTimeout(timer);
     timer = setTimeout(run, 200);
   });
-}</code></pre>
-<pre><code>.search input[type="search"] {
+}
+
+.search input[type="search"] {
   width: 100%;
   max-width: 40rem;
   padding: 0.75rem 1rem;
@@ -271,7 +274,7 @@ export default async function decorate(block) {
 <li><p><strong>/query-index.json returns 404.</strong> No index is defined, or its target is a different path. Check Step 1, and look in the Log Viewer filtered by Indexer.</p></li>
 <li><p><strong>The index is empty.</strong> The default index holds published pages only. Publish a page, then reload the JSON.</p></li>
 <li><p><strong>A page is missing from the results.</strong> It matches an exclude rule, it was published before you changed the rules and needs publishing again, or its robots value contains noindex.</p></li>
-<li><p><strong>Results show a path instead of a title.</strong> The page has no og:title meta tag, or the selector does not match. Run aem up --print-index and compare.</p></li>
+<li><p><strong>Results show a path instead of a title.</strong> The page has no <code>og:title</code> meta tag, or the selector does not match. Run <code>aem up --print-index</code> and compare.</p></li>
 <li><p><strong>The page shows only an empty table.</strong> The block name does not match the folder. The first cell must say Search and the folder must be blocks/search.</p></li>
 <li><p><strong>Nothing happens when typing.</strong> Open the browser console. A failed request for the index, or a script error, shows there.</p></li>
 <li><p><strong>Index rules saved in the Configuration Service vanished.</strong> Changing the site's content configuration does not migrate index configs. Upload them again.</p></li>

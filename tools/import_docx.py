@@ -4,6 +4,8 @@ Needs: pandoc, beautifulsoup4, Pillow."""
 import sys, os, re, html, zipfile, subprocess, tempfile, shutil
 from bs4 import BeautifulSoup
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import codefix
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
@@ -40,6 +42,9 @@ def convert(docx, slug):
         if key in cmap and p.find('br') is not None or key in cmap and len(cmap[key]) > 40:
             pre = soup.new_tag('pre'); code = soup.new_tag('code'); code.string = cmap[key]; pre.append(code)
             p.replace_with(pre); used += 1
+    codefix.codeblocks(soup)
+    for p in soup.find_all('p'):
+        if re.match(r'^\[Figure to upload', p.get_text().strip()): p.decompose()
     # tables -> data-table blocks (raw tables get rewritten into odd blocks by da.live)
     for t in soup.find_all('table'):
         blk = soup.new_tag('div', **{'class': 'data-table'})
