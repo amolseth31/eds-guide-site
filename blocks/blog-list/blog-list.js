@@ -60,7 +60,7 @@ export default async function decorate(block) {
 
   const ul = document.createElement('ul');
   ul.className = 'blog-list-grid';
-  let query = '';
+  let query = (new URLSearchParams(window.location.search).get('q') || '').trim().toLowerCase();
   let cat = '';
 
   const render = () => {
@@ -82,6 +82,7 @@ export default async function decorate(block) {
     input.type = 'search';
     input.placeholder = 'Search the guides...';
     input.setAttribute('aria-label', 'Search guides');
+    input.value = query;
     input.addEventListener('input', () => { query = input.value.trim().toLowerCase(); render(); });
     const chips = document.createElement('div');
     chips.className = 'blog-list-chips';

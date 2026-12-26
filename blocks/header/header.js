@@ -1,5 +1,6 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
+import addNavSearch from './nav-search.js';
 
 // Path of the Embitel logo file once added to the repo, e.g. '/icons/embitel-logo.svg'.
 // Leave empty to show the text name instead.
@@ -156,6 +157,8 @@ export default async function decorate(block) {
       });
     });
   }
+
+  addNavSearch(nav);
 
   // hamburger for mobile
   const hamburger = document.createElement('div');
