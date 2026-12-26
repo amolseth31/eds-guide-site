@@ -1,0 +1,571 @@
+<body><header></header><main><div>
+<p>Your repository is connected and code sync works. Now comes the part visitors actually see: pages, blocks, navigation and data.</p>
+<p>This is the step-by-step guide I wish I had when building an AEM Edge Delivery Services site with da.live. Every step says what to click, what to type and what you should see. It follows on from the setup guide, so it assumes the repository, Cloud Manager and code sync are already working.</p>
+<div class="figure"><div><div>/images/build-your-site/image1.png</div><div>Content, code and settings reach the Edge Delivery site</div></div></div>
+<p>I use placeholder names throughout. Replace them with yours:</p>
+<ul>
+<li><p>Org: example-org</p></li>
+<li><p>Site: example-site</p></li>
+<li><p>Repository: ACME-ORG/example-site</p></li>
+<li><p>Preview URL: https://main--example-site--example-org.aem.page</p></li>
+<li><p>Live URL: https://main--example-site--example-org.aem.live</p></li>
+</ul>
+<p>What you will build, in order:</p>
+<ul>
+<li><p>Pages in da.live</p></li>
+<li><p>A block, with code</p></li>
+<li><p>A block library and the block paths in the config</p></li>
+<li><p>Page templates</p></li>
+<li><p>Header and footer navigation</p></li>
+<li><p>JSON data and a page index</p></li>
+<li><p>A block that loads that JSON</p></li>
+<li><p>Redirects, sitemap, headers and robots.txt</p></li>
+</ul>
+<p>Two things to keep in mind. EDS has no build step, so whatever is in your repository is what runs. And every change goes through preview first, so you check it on the .aem.page URL before it reaches .aem.live.</p>
+<h2>Part 1: Create pages in da.live</h2>
+<p>A da.live document becomes a web page. Its path in da.live is its URL, so /products/overview in da.live is /products/overview on the site.</p>
+<h3>Step 1. Open your site</h3>
+<div class="steps"><div><div><p>Go to https://da.live and sign in with your Adobe ID.</p></div></div><div><div><p>Open the example-org organization, then the example-site folder.</p></div></div><div><div><p>You should see an empty folder, or the starter content if you copied one.</p></div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image2.png</div><div>The da.live file browser at example-org/example-site</div></div></div>
+<h3>Step 2. Create the home page</h3>
+<div class="steps"><div><div><p>Click <strong>New</strong> and choose <strong>Document</strong>.</p></div></div><div><div><p>Name it index. The document named index is the home page of its folder.</p></div></div><div><div><p>Open it and type a heading, a paragraph and a link.</p></div></div></div>
+<p>Naming rules that avoid broken URLs: lowercase letters, numbers and hyphens only. No spaces, no underscores, no file extension.</p>
+<h3>Step 3. Understand sections and blocks</h3>
+<p>Edge Delivery turns a document into HTML using three building units:</p>
+<ul>
+<li><p>Default content: headings, paragraphs, lists, images and links. They need no code.</p></li>
+<li><p>Sections: groups of content separated by a horizontal rule in the document.</p></li>
+<li><p>Blocks: tables whose first row holds the block name. Each block maps to code in blocks/&lt;name&gt;/.</p></li>
+</ul>
+<p>A block table in the editor has the block name in its first row, then one row per piece of content. A Hero block looks like this:</p>
+<pre><code>Hero
+(banner image)
+# Welcome to Example Websites</code></pre>
+<p>Every row after the name is content that the block code decorates.</p>
+<h3>Step 4. Add page metadata</h3>
+<p>Add a block named Metadata at the bottom of the page. Visitors do not see it. It fills the &lt;head&gt; of the page. Use two columns, with the name on the left and the value on the right:</p>
+<pre><code>Metadata
+title        Home - Example Websites
+description  One sentence that appears in search results.
+image        https://main--example-site--example-org.aem.live/media/social.jpg
+template     landing</code></pre>
+<p>template is optional. Part 4 uses it to load template-specific styles.</p>
+<h3>Step 5. Add a styled section</h3>
+<p>Separate sections with a horizontal rule. Add a Section Metadata block at the end of a section to style it:</p>
+<pre><code>Section Metadata
+style  highlight</code></pre>
+<p>The boilerplate adds the value as a CSS class on the section. Write the matching CSS in styles/styles.css:</p>
+<pre><code>main .section.highlight {
+  background-color: var(--light-color);
+}</code></pre>
+<h3>Step 6. Preview and publish</h3>
+<div class="steps"><div><div><p>Open the page in da.live and click the <strong>Sidekick</strong> button.</p></div></div><div><div><p>Click <strong>Preview</strong>. The page opens on the .aem.page URL.</p></div></div><div><div><p>Check the page. Blocks without code show as plain tables until you add their code in Part 2.</p></div></div><div><div><p>Click <strong>Publish</strong>. The page is now on the .aem.live URL.</p></div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image3.png</div><div>The index page in da.live with the Sidekick open</div></div></div>
+<h3>Step 7. Plan a folder structure</h3>
+<p>These folders keep a site tidy:</p>
+<ul>
+<li><p>/ for the home page and top-level pages, such as /about</p></li>
+<li><p>/products/ for a content section, such as /products/overview</p></li>
+<li><p>/blog/ for articles that a list block will load from JSON (Parts 6 and 7)</p></li>
+<li><p>/fragments/ for reusable pieces that are not meant as pages</p></li>
+<li><p>/library/ for the block and template library documents</p></li>
+<li><p>/nav and /footer for the header and footer documents</p></li>
+</ul>
+<p>Keep anything that is not a visitor page out of search results. Part 6 shows how.</p>
+<h2>Part 2: Create a block</h2>
+<p>A block is a folder with a JavaScript file and a CSS file that share the block's name. The example builds a cards block, the most common first block.</p>
+<h3>Step 1. Create the folder</h3>
+<pre><code>cd example-site
+mkdir blocks/cards
+touch blocks/cards/cards.js blocks/cards/cards.css</code></pre>
+<p>The folder name, the file names and the CSS class all use the same name: cards.</p>
+<h3>Step 2. Know what your code receives</h3>
+<p>The loader gives your function a div with the author's table already converted to nested divs. Each table row is a child div, and each cell is a grandchild div:</p>
+<pre><code>&lt;div class="cards block" data-block-name="cards"&gt;
+  &lt;div&gt;            &lt;!-- row 1 --&gt;
+    &lt;div&gt;...&lt;/div&gt; &lt;!-- cell 1: image --&gt;
+    &lt;div&gt;...&lt;/div&gt; &lt;!-- cell 2: text --&gt;
+  &lt;/div&gt;
+  &lt;div&gt;...&lt;/div&gt;   &lt;!-- row 2 --&gt;
+&lt;/div&gt;</code></pre>
+<p>Your job is to turn that markup into the final markup and add classes for styling.</p>
+<h3>Step 3. Write the JavaScript</h3>
+<p>File blocks/cards/cards.js:</p>
+<pre><code>import { createOptimizedPicture } from '../../scripts/aem.js';
+export default function decorate(block) {
+  const ul = document.createElement('ul');
+  [...block.children].forEach((row) =&gt; {
+    const li = document.createElement('li');
+    while (row.firstElementChild) li.append(row.firstElementChild);
+    [...li.children].forEach((div) =&gt; {
+      if (div.children.length === 1 &amp;&amp; div.querySelector('picture')) {
+        div.className = 'cards-card-image';
+      } else {
+        div.className = 'cards-card-body';
+      }
+    });
+    ul.append(li);
+  });
+  ul.querySelectorAll('picture &gt; img').forEach((img) =&gt; {
+    img.closest('picture').replaceWith(
+      createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]),
+    );
+  });
+  block.replaceChildren(ul);
+}</code></pre>
+<p>The loader calls the default export once for each block on the page.</p>
+<h3>Step 4. Write the CSS</h3>
+<p>File blocks/cards/cards.css. Scope every rule to the block so it never leaks into other blocks:</p>
+<pre><code>.cards &gt; ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(257px, 1fr));
+  gap: 24px;
+}
+.cards &gt; ul &gt; li {
+  border: 1px solid var(--dark-color);
+  background-color: var(--background-color);
+}
+.cards .cards-card-body {
+  margin: 16px;
+}
+.cards .cards-card-image img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}</code></pre>
+<h3>Step 5. Add a variant (optional)</h3>
+<p>Authors add a variant in brackets after the block name, for example Cards (dark). The loader adds dark as a second CSS class:</p>
+<pre><code>.cards.dark &gt; ul &gt; li {
+  background-color: var(--dark-color);
+  color: var(--background-color);
+}</code></pre>
+<h3>Step 6. Author the block in da.live</h3>
+<p>In a da.live page, add a table. Type Cards in the first row. Add one row per card, with an image in the first cell and text in the second:</p>
+<pre><code>Cards
+(image)  First card. Short description.
+(image)  Second card. Short description.
+(image)  Third card. Short description.</code></pre>
+<h3>Step 7. Test on a branch before main</h3>
+<pre><code>git checkout -b feature-cards
+git add blocks/cards
+git commit -m "Add cards block"
+git push origin feature-cards</code></pre>
+<p>Cloud Manager syncs the branch through the webhook. Open the page on the branch preview URL:</p>
+<pre><code>https://feature-cards--example-site--example-org.aem.page/</code></pre>
+<p>When it looks right, merge to main. The main preview and live URLs then serve the new block.</p>
+<h3>Step 8. Check your work</h3>
+<ul>
+<li><p>Open the browser dev tools, go to the Network tab, and confirm cards.js and cards.css load with status 200.</p></li>
+<li><p>If the block shows as a plain table, the folder or file name does not match the block name, or the code was not committed. This is the <code>.gitignore</code> problem from the setup guide.</p></li>
+</ul>
+<div class="figure"><div><div>/images/build-your-site/image4.png</div><div>The cards block rendered on the branch preview URL</div></div></div>
+<h2>Part 3: Block library and the block paths in config</h2>
+<p>The block library is the list authors see when they insert a block. You build it from documents and sheets in da.live, then register it in the site config. The steps follow the <a href="https://www.aem.live/docs/ew/administering/set-up-library">da.live library setup guide</a>.</p>
+<h3>Step 1. Create one document per block</h3>
+<div class="steps"><div><div><p>In da.live create the folder library/blocks under example-site.</p></div></div><div><div><p>Create a document named after the block, for example cards.</p></div></div><div><div><p>Add the block table: the first row is the block name, later rows are sample content.</p></div></div><div><div><p>For a visual variant, put it in brackets in the first row, for example Cards (dark).</p></div></div><div><div><p>Preview and publish each document.</p></div></div></div>
+<h3>Step 2. Create the blocks sheet</h3>
+<div class="steps"><div><div><p>In the library folder create a <strong>Sheet</strong> named blocks.</p></div></div><div><div><p>Add two columns, name and path, and one row per block. Each row is a name and a path:</p></div></div></div>
+<pre><code>name      path
+Cards     https://content.da.live/example-org/example-site/library/blocks/cards
+Hero      https://content.da.live/example-org/example-site/library/blocks/hero
+Columns   https://content.da.live/example-org/example-site/library/blocks/columns</code></pre>
+<p>Use the content.da.live domain in the paths, not da.live.</p>
+<ol start="3">
+<li><p>Save, then preview and publish the sheet so it is served as JSON at /library/blocks.json.</p></li>
+</ol>
+<h3>Step 3. Register the library in the site config</h3>
+<p>This is the step that defines where the block list lives.</p>
+<div class="steps"><div><div><p>Open https://da.live/config#/example-org/example-site/.</p></div></div><div><div><p>Click the gear icon in the breadcrumbs to open the site configuration sheet.</p></div></div><div><div><p>Add a tab named library.</p></div></div><div><div><p>Add the columns title, path, format, ref, icon and experience. Keep the headers exactly as they are.</p></div></div><div><div><p>Add a row with the title Blocks and this path:</p></div></div></div>
+<pre><code>https://content.da.live/example-org/example-site/library/blocks.json</code></pre>
+<ol start="6">
+<li><p>Click <strong>Save</strong>.</p></li>
+</ol>
+<div class="figure"><div><div>/images/build-your-site/image5.png</div><div>The library tab of the config sheet with the Blocks and Templates rows</div></div></div>
+<h3>Step 4. Check it</h3>
+<div class="steps"><div><div><p>Open any page as an author and switch to the <strong>Content</strong> view.</p></div></div><div><div><p>Put the cursor where the block should go.</p></div></div><div><div><p>Open the tools panel and choose <strong>Blocks</strong>.</p></div></div><div><div><p>You should see Cards, Hero and Columns. Click one to insert it.</p></div></div></div>
+<p>If the list is empty, check that the sheet is published, that the path uses content.da.live, and that the headers in the library tab are unchanged.</p>
+<p><strong>Optional: block options</strong></p>
+<p>A block options sheet lets authors pick metadata values from dropdowns. Its columns are key, blocks, values, type and label. Values are separated by pipes, for example Light=light|Dark=dark.</p>
+<p><strong>Alternative: Sidekick Library</strong></p>
+<p>If you use Sidekick's own library instead, the setup is different. Follow the <a href="https://www.aem.live/docs/sidekick-library">Sidekick Library documentation</a>. The two libraries are separate, so pick one.</p>
+<h2>Part 4: Templates</h2>
+<p>There are two things called a template, and a site usually needs both:</p>
+<ul>
+<li><p>Starter templates: ready-made page layouts that authors insert into a new page. They are documents listed in a templates sheet.</p></li>
+<li><p>The page template: the template metadata value on a page, which your code reads to load template-specific CSS or JavaScript.</p></li>
+</ul>
+<h3>Step 1. Create the template documents</h3>
+<div class="steps"><div><div><p>In da.live create the folder library/templates.</p></div></div><div><div><p>Create one document per template, for example landing-page and article.</p></div></div><div><div><p>Fill each with the blocks, sections and placeholder text a new page of that type should start with.</p></div></div><div><div><p>Add a Metadata block with template set to the template name, for example article.</p></div></div><div><div><p>Preview and publish each document.</p></div></div></div>
+<h3>Step 2. Create the templates sheet</h3>
+<p>In the library folder create a <strong>Sheet</strong> named templates. Use the columns key (the name authors see) and value (the path):</p>
+<pre><code>key            value
+Landing page   https://content.da.live/example-org/example-site/library/templates/landing-page
+Article        https://content.da.live/example-org/example-site/library/templates/article</code></pre>
+<p>Save, then preview and publish the sheet.</p>
+<h3>Step 3. Register it in the site config</h3>
+<p>Open https://da.live/config#/example-org/example-site/, go to the library tab and add a row with the title Templates and this path:</p>
+<pre><code>https://content.da.live/example-org/example-site/library/templates.json</code></pre>
+<p>Save. Then, as an author, open the tools panel and check that <strong>Templates</strong> lists both entries.</p>
+<div class="figure"><div><div>/images/build-your-site/image6.png</div><div>The tools panel listing the templates</div></div></div>
+<h3>Step 4. Use the template name in code</h3>
+<p>The boilerplate reads the page's template metadata and adds it as a CSS class on the body. Check that your scripts/scripts.js still contains this:</p>
+<pre><code>const template = getMetadata('template');
+if (template) addClass(document.body, toClassName(template));</code></pre>
+<p>Then scope styles to it in styles/styles.css:</p>
+<pre><code>body.article main .default-content-wrapper {
+  max-width: 720px;
+}</code></pre>
+<p>For bigger differences, load a template-specific script from scripts.js when the class is present, so only the pages that need it download it.</p>
+<h3>Step 5. Icons and placeholders (optional)</h3>
+<p>The same library tab can point at an icons sheet and a placeholders sheet. In the icons sheet the key is inserted into the page as ::key::, and the link points to an .svg file under content.da.live. Check the library guide linked in Part 3 for the exact row format in your version.</p>
+<h2>Part 5: Header and footer navigation</h2>
+<p>The header and footer are not hard-coded. The boilerplate header and footer blocks load the documents /nav and /footer as fragments, so authors change the menu in da.live and publish, with no code release. See the <a href="https://www.aem.live/developer/block-collection/header">header block reference</a> and <a href="https://www.aem.live/docs/fragments">fragments</a>.</p>
+<h3>Step 1. Create the nav document</h3>
+<p>In da.live, at the root of example-site, create a document named nav. Build it in three sections, separated by horizontal rules, in this order:</p>
+<div class="steps"><div><div><p>Brand: the logo image, linked to /</p></div></div><div><div><p>Sections: a nested bullet list, which becomes the menu</p></div></div><div><div><p>Tools: utility links such as Search or Contact</p></div></div></div>
+<p>Example content for the three sections:</p>
+<pre><code>[Section 1: brand]
+(logo image) linked to /
+---
+[Section 2: menu, as a nested list]
+- Products
+    - Overview  -&gt; /products/overview
+    - Pricing   -&gt; /products/pricing
+- Blog          -&gt; /blog
+- About         -&gt; /about
+---
+[Section 3: tools]
+- Contact       -&gt; /contact</code></pre>
+<p>The link text is the label, and the link target is a relative path such as /blog. Items with a nested list become dropdowns.</p>
+<h3>Step 2. Create the footer document</h3>
+<p>Create a document named footer at the root. Put the footer content in one section: links, legal text and copyright. The footer block loads it the same way.</p>
+<h3>Step 3. Preview and publish both</h3>
+<p>Preview and publish nav and footer with Sidekick. They are published separately from pages, and a change to nav shows on every page that uses it.</p>
+<div class="figure"><div><div>/images/build-your-site/image7.png</div><div>The nav document with its three sections</div></div></div>
+<h3>Step 4. Know how the header block loads it</h3>
+<p>The boilerplate blocks/header/header.js starts like this. Do not rewrite it. Read it so you know what it expects:</p>
+<pre><code>import { getMetadata } from '../../scripts/aem.js';
+import { loadFragment } from '../fragment/fragment.js';
+export default async function decorate(block) {
+  // the nav path comes from page metadata, or defaults to /nav
+  const navMeta = getMetadata('nav');
+  const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
+  const fragment = await loadFragment(navPath);
+  // ...builds .nav-brand, .nav-sections and .nav-tools from the three sections
+}</code></pre>
+<p>The boilerplate gives the three sections the classes nav-brand, nav-sections and nav-tools, and adds the mobile menu button and the dropdown behavior. Style them in blocks/header/header.css.</p>
+<h3>Step 5. Use a different nav for part of the site</h3>
+<p>Sites often have one nav per language or section. Create a nav document in each folder, for example /en/nav, then set the path in the page metadata of every page in that folder. In the Metadata block add two rows:</p>
+<pre><code>nav     /en/nav
+footer  /en/footer</code></pre>
+<p>To avoid editing every page, use a <a href="https://www.aem.live/docs/bulk-metadata">bulk metadata sheet</a> that sets nav and footer for a path pattern such as /en/**.</p>
+<h3>Step 6. Fragments for reusable content</h3>
+<p>Anything shared across pages, such as a promo banner, can live in /fragments/. Authors place it on a page with the Fragment block, using the fragment's link. Fragments are served as normal pages, so exclude them from the index (Part 6).</p>
+<h2>Part 6: JSON data for pages and lists</h2>
+<p>Edge Delivery serves two kinds of JSON, and blocks can read both:</p>
+<ul>
+<li><p>Sheets: a spreadsheet you author in da.live, served at the same path plus .json. Use these for data you maintain by hand, such as a product list or FAQs.</p></li>
+<li><p>The page index: query-index.json, generated from your published pages. Use it for lists of pages, such as article cards.</p></li>
+</ul>
+<p>See <a href="https://www.aem.live/developer/spreadsheets">Spreadsheets and JSON</a> and <a href="https://aem.live/developer/indexing">Indexing</a>.</p>
+<p><strong>A. Sheets as JSON</strong></p>
+<div class="steps"><div><div><p>In da.live, go to a folder such as /data and create a <strong>Sheet</strong> named products.</p></div></div><div><div><p>In the first row type the column names: title, path, category. Each later row is one record.</p></div></div><div><div><p>Preview and publish the sheet.</p></div></div><div><div><p>Open https://main--example-site--example-org.aem.live/data/products.json.</p></div></div></div>
+<p>The response has this shape:</p>
+<pre><code>{
+  "total": 2,
+  "offset": 0,
+  "limit": 2,
+  "columns": ["title", "path", "category"],
+  "data": [
+    { "title": "Product A", "path": "/products/a", "category": "pumps" },
+    { "title": "Product B", "path": "/products/b", "category": "valves" }
+  ],
+  ":type": "sheet"
+}</code></pre>
+<p>Rules to remember:</p>
+<ul>
+<li><p>The first row becomes the keys, and every later row becomes an object in data.</p></li>
+<li><p>With no limit, up to 1,000 rows are returned. Page through larger data with ?limit= and ?offset=.</p></li>
+<li><p>Cell values are strings. Store lists as JSON text and parse them in code with JSON.parse().</p></li>
+<li><p>In a sheet with several tabs, only tabs whose name starts with shared- are delivered. Add ?sheet=name to fetch the tab shared-name.</p></li>
+</ul>
+<div class="figure"><div><div>/images/build-your-site/image8.png</div><div>A da.live sheet with the columns title, path and category</div></div></div>
+<p><strong>B. The page index</strong></p>
+<p>The index lists your published pages with the properties you choose, and is served at /query-index.json by default.</p>
+<ul>
+<li><p>Only published pages are indexed. Unpublish a page to remove it.</p></li>
+<li><p>The same data is served on .aem.page and .aem.live.</p></li>
+<li><p>It always uses the single-sheet format shown above.</p></li>
+</ul>
+<p>The properties you can extract are author, title, date, image, category, tags, description, robots and lastModified. Most come from &lt;meta&gt; tags in the page head, which the page's Metadata block fills. So set description, image, category and tags on every page you want listed.</p>
+<p><strong>C. Create the index</strong></p>
+<p>There are two ways. Use the first one.</p>
+<div class="steps"><div><div><p>Index Admin tool (recommended): open it from the aem.live tools, connect your organization and site, click <strong>Add Index</strong>, name it, add the properties you need and click <strong>Save</strong>. After changing properties, click <strong>Reindex</strong>.</p></div></div><div><div><p>Configuration or Admin API: the index can also be created through the config service. Older projects define it in a helix-query.yaml file in the repository. Check which method your project uses before editing, so you change the definition that is actually active.</p></div></div></div>
+<p>A helix-query.yaml index definition looks like this (property names and selectors are examples):</p>
+<pre><code>indices:
+  site:
+    include:
+      - /blog/**
+    exclude:
+      - /fragments/**
+      - /library/**
+    properties:
+      title:
+        select: head &gt; meta[property="og:title"]
+        value: attribute(el, "content")
+      description:
+        select: head &gt; meta[name="description"]
+        value: attribute(el, "content")
+      image:
+        select: head &gt; meta[property="og:image"]
+        value: attribute(el, "content")</code></pre>
+<p>Selectors run against the page source HTML, not the rendered page, so use View Page Source to write them. Everything included and not excluded is indexed.</p>
+<p><strong>D. Keep non-pages out of the index</strong></p>
+<p>Nav, footer, fragments and library documents should not appear in lists. Exclude their paths in the index definition, as above, or do not publish them as pages. If an author sets robots to noindex on a page, filter it in your block code with the robots column.</p>
+<p><strong>E. Verify</strong></p>
+<div class="steps"><div><div><p>Publish two or three pages with complete Metadata blocks.</p></div></div><div><div><p>Open https://main--example-site--example-org.aem.live/query-index.json.</p></div></div><div><div><p>You should see one entry per published page with the properties you chose.</p></div></div><div><div><p>If it is empty, check that the pages are published, the include paths match, and you clicked <strong>Reindex</strong> after the last change.</p></div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image9.png</div><div>query-index.json in the browser with two page entries</div></div></div>
+<h2>Part 7: Load JSON data into a block</h2>
+<p>Blocks read JSON with a plain fetch call. Use a relative path so the same code works on .aem.page and .aem.live. The example builds an article-list block that lists pages from query-index.json, with a filter, sorting and a Load more button. The same pattern works for any sheet, such as /data/products.json.</p>
+<h3>Step 1. Decide how authors control the block</h3>
+<p>Authors configure the block with key and value rows. In da.live:</p>
+<pre><code>Article List
+path      /blog/
+category  pumps
+limit     6</code></pre>
+<ul>
+<li><p>path: only pages whose path starts with this value</p></li>
+<li><p>category: optional filter on the category column of the index</p></li>
+<li><p>limit: how many items show at first and per click of Load more</p></li>
+</ul>
+<h3>Step 2. Create the files</h3>
+<pre><code>mkdir blocks/article-list
+touch blocks/article-list/article-list.js blocks/article-list/article-list.css</code></pre>
+<h3>Step 3. Write the JavaScript</h3>
+<p>File blocks/article-list/article-list.js:</p>
+<pre><code>import { createOptimizedPicture } from '../../scripts/aem.js';
+// Read the key/value rows the author typed into the block table.
+function readConfig(block) {
+  const config = {};
+  [...block.children].forEach((row) =&gt; {
+    const [key, value] = [...row.children];
+    if (key &amp;&amp; value) {
+      config[key.textContent.trim().toLowerCase()] = value.textContent.trim();
+    }
+  });
+  return config;
+}
+// Fetch the page index once, so several blocks on a page share one request.
+async function getIndex() {
+  if (!window.pageIndex) {
+    window.pageIndex = fetch('/query-index.json?limit=1000')
+      .then((resp) =&gt; {
+        if (!resp.ok) throw new Error(`Index request failed: ${resp.status}`);
+        return resp.json();
+      })
+      .then((json) =&gt; json.data);
+  }
+  return window.pageIndex;
+}
+function buildCard(item) {
+  const li = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = item.path;
+  if (item.image) {
+    const imageUrl = new URL(item.image, window.location.href);
+    link.append(createOptimizedPicture(imageUrl.pathname, item.title, false, [{ width: '600' }]));
+  }
+  const title = document.createElement('h3');
+  title.textContent = item.title;
+  const description = document.createElement('p');
+  description.textContent = item.description || '';
+  link.append(title, description);
+  li.append(link);
+  return li;
+}
+export default async function decorate(block) {
+  const config = readConfig(block);
+  const pageSize = parseInt(config.limit, 10) || 6;
+  block.textContent = '';
+  let items;
+  try {
+    items = await getIndex();
+  } catch (e) {
+    block.textContent = 'The list could not be loaded.';
+    return;
+  }
+  items = items
+    .filter((item) =&gt; item.path.startsWith(config.path || '/'))
+    .filter((item) =&gt; !config.category || item.category === config.category)
+    .sort((a, b) =&gt; Number(b.lastModified) - Number(a.lastModified));
+  const ul = document.createElement('ul');
+  block.append(ul);
+  let shown = 0;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Load more';
+  const showNext = () =&gt; {
+    items.slice(shown, shown + pageSize).forEach((item) =&gt; ul.append(buildCard(item)));
+    shown += pageSize;
+    if (shown &gt;= items.length) button.remove();
+  };
+  button.addEventListener('click', showNext);
+  showNext();
+  if (shown &lt; items.length) block.append(button);
+}</code></pre>
+<p>Points worth knowing:</p>
+<ul>
+<li><p>The index is fetched once and filtered in the browser. That is fine up to a few hundred pages. For larger sets, page through with ?limit= and ?offset=.</p></li>
+<li><p>lastModified is a number in the index. Check the value in your own query-index.json before relying on the sort.</p></li>
+<li><p>Image values may be relative. Resolving them with new URL(item.image, window.location.href) avoids broken images.</p></li>
+<li><p>Always handle a failed request, so the page still renders.</p></li>
+</ul>
+<h3>Step 4. Write the CSS</h3>
+<p>File blocks/article-list/article-list.css:</p>
+<pre><code>.article-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+.article-list li a {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.article-list li img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.article-list button {
+  margin-top: 24px;
+}</code></pre>
+<h3>Step 5. Read a sheet instead of the index</h3>
+<p>For data you maintain by hand, fetch the sheet path. The response has the same data array:</p>
+<pre><code>const resp = await fetch('/data/products.json');
+const { data } = await resp.json();
+// data = [{ title: 'Product A', path: '/products/a', category: 'pumps' }, ...]</code></pre>
+<p>For a multi-tab sheet, request a tab with ?sheet=name. The tab must be named shared-name.</p>
+<h3>Step 6. Test it</h3>
+<div class="steps"><div><div><p>Commit and push the block on a branch and open the branch preview URL.</p></div></div><div><div><p>Open the dev tools Network tab and confirm query-index.json returns 200.</p></div></div><div><div><p>You should see cards for the published pages under /blog/, newest first.</p></div></div><div><div><p>If the list is empty, check that the path value matches the start of your page paths, and that the pages are published and indexed (Part 6).</p></div></div></div>
+<div class="figure"><div><div>/images/build-your-site/image10.png</div><div>The article list block rendered with three cards</div></div></div>
+<h2>Part 8: Redirects, metadata, sitemap, headers and robots</h2>
+<p>These settings sit around the pages. Each has a different home:</p>
+<ul>
+<li><p>Redirects: a redirects sheet at the content root. Preview and publish the sheet.</p></li>
+<li><p>Bulk metadata: a metadata sheet at the content root. Preview and publish the sheet.</p></li>
+<li><p>Sitemap: generated automatically. An optional sitemap.yaml goes in the site config.</p></li>
+<li><p>Custom headers: a headers object in the site config. It applies to preview and live.</p></li>
+<li><p>robots.txt: in the repository root. Commit and push to main.</p></li>
+<li><p>Global head markup: head.html in the repository root. Commit and push to main.</p></li>
+</ul>
+<h3>Step 1. Redirects</h3>
+<div class="steps"><div><div><p>In da.live, at the root of example-site, create a <strong>Sheet</strong> named redirects.</p></div></div><div><div><p>Add two columns, Source and Destination.</p></div></div><div><div><p>Add one row per redirect. The source is a relative path. The destination is a relative path or a full URL:</p></div></div></div>
+<pre><code>Source          Destination
+/old-products   /products/overview
+/press          https://www.example.com/news</code></pre>
+<ol start="4">
+<li><p>Preview the sheet, check the redirects on the .aem.page site, then publish.</p></li>
+</ol>
+<p>Things to know, from the <a href="https://aem.live/docs/redirects">redirects documentation</a>:</p>
+<ul>
+<li><p>Wildcard patterns are not supported in the sheet. Handle those at the CDN.</p></li>
+<li><p>A redirect hides any existing page at the same path.</p></li>
+<li><p>The documentation says only the worksheet named helix-default is used. If your redirects do not work, check the tab name against the documentation.</p></li>
+</ul>
+<h3>Step 2. Bulk metadata</h3>
+<p>A metadata sheet at the content root sets metadata for many pages at once. Per the <a href="https://www.aem.live/docs/bulk-metadata">bulk metadata documentation</a>:</p>
+<ul>
+<li><p>The first column is URL, holding a path or glob pattern. Each other column is a metadata name, such as template, nav or robots.</p></li>
+<li><p>Rows are read top to bottom, so put site-wide rows such as /** first and specific ones after.</p></li>
+<li><p>A Metadata block on a page overrides the sheet.</p></li>
+<li><p>Preview and publish the sheet after every change.</p></li>
+</ul>
+<pre><code>URL        template  nav
+/**        default   /nav
+/blog/**   article   /nav
+/en/**     default   /en/nav</code></pre>
+<h3>Step 3. Sitemap</h3>
+<p>By default Edge Delivery generates sitemap.xml and lists all published pages. For most sites that is enough. Open https://main--example-site--example-org.aem.live/sitemap.xml and confirm it lists your pages.</p>
+<p>To control it (languages, lastmod, several sitemaps), add a sitemaps: definition in the site configuration. Each entry has a source (your query-index.json) and a destination:</p>
+<pre><code>sitemaps:
+  default:
+    source: /query-index.json
+    destination: /sitemap.xml
+    lastmod: YYYY-MM-DD</code></pre>
+<p>A sitemap built from an index needs the robots property in the index, so pages marked noindex are left out. Each sitemap holds at most 50,000 URLs and 50 MB uncompressed. See the <a href="https://www.aem.live/developer/sitemap">sitemap documentation</a>.</p>
+<h3>Step 4. Custom headers</h3>
+<p>Headers are set in the headers object of the site configuration. Each key is a URL pattern and each value is a list of key and value pairs:</p>
+<pre><code>{
+  "headers": {
+    "/fragments/**": [
+      { "key": "access-control-allow-origin", "value": "https://www.example.com" }
+    ]
+  }
+}</code></pre>
+<ul>
+<li><p>* matches as a prefix or suffix, and ** matches deep paths.</p></li>
+<li><p>Do not set access-control-allow-origin to * for the whole site. The documentation warns it can expose preview and live environments to attacks on signed-in authors. Limit it to the paths that need it.</p></li>
+<li><p>Headers apply to both preview and live, and take effect without a code release.</p></li>
+</ul>
+<p>When you update the site configuration through the Admin API, read the current config first and send back the whole object with your change, so a partial update does not drop settings. Follow the <a href="https://www.aem.live/docs/custom-headers">custom headers documentation</a> for the exact call.</p>
+<h3>Step 5. robots.txt</h3>
+<p>robots.txt is a file in the repository root, so it ships with code. Edit it, then commit and push to main:</p>
+<pre><code>User-agent: *
+Allow: /
+Sitemap: https://www.example.com/sitemap.xml</code></pre>
+<p>Use your production domain in the Sitemap line. For preview-only or test sites, use Disallow: / so search engines do not index them.</p>
+<h3>Step 6. head.html</h3>
+<p>head.html in the repository root is injected into the &lt;head&gt; of every page. Use it for site-wide tags that must be there before the page renders. Keep it small, because it affects the first paint of every page.</p>
+<h2>Go-live checklist</h2>
+<p>Before you point your domain at the site, go through this list:</p>
+<ul>
+<li><p>Home page, key pages and a 404.html look right on the .aem.page URL</p></li>
+<li><p>Every page has a Metadata block with title, description and image</p></li>
+<li><p>All blocks used on pages are committed on main, build folders included</p></li>
+<li><p>The block library, templates and icons show in the author tools panel</p></li>
+<li><p>nav and footer are published, and the links in them work</p></li>
+<li><p>query-index.json lists the published pages and excludes nav, footer, fragments and library</p></li>
+<li><p>List blocks render real data on the .aem.live URL</p></li>
+<li><p>Redirects are tested on .aem.page, then published</p></li>
+<li><p>sitemap.xml loads, and robots.txt has the production sitemap URL</p></li>
+<li><p>Custom headers are limited to the paths that need them</p></li>
+<li><p>Lighthouse has been run on the home page and one content page</p></li>
+</ul>
+<h2>When something goes wrong</h2>
+<p><strong>A block shows as a plain table.</strong> The folder or file name does not match the block name, or the code was not committed. Match the names exactly, run <code>git add -f for ignored folders</code>, and push.</p>
+<p><strong>Block styles are missing.</strong> The CSS file is not served, or its rules are not scoped to the block class. Check the Network tab and scope rules to .block-name.</p>
+<p><strong>The block library list is empty.</strong> The blocks sheet is not published, or its paths are not on content.da.live. Publish the sheet and fix the path in the library tab.</p>
+<p><strong>Templates are not listed.</strong> The Templates row is missing in the library tab. Add it with the templates.json path and save.</p>
+<p><strong>The nav is empty or old.</strong> nav is not published, or the path in the page metadata is wrong. Publish nav and check the nav metadata value.</p>
+<p><strong>query-index.json is empty.</strong> Pages are not published, the index does not exist, or you did not reindex after a change. Publish the pages, create the index and click Reindex.</p>
+<p><strong>A page is missing from the index.</strong> The include path does not match, or the page is unpublished. Check the include and exclude paths and publish the page.</p>
+<p><strong>Sheet JSON returns 404.</strong> The sheet was not previewed or published. Preview and publish it.</p>
+<p><strong>Only one tab appears in the JSON.</strong> The other tabs lack the shared- prefix. Rename them, or request them with ?sheet=.</p>
+<p><strong>A redirect does not fire.</strong> The tab name is wrong, or the sheet was not published. Check the tab name and publish the sheet.</p>
+<p><strong>Changes do not show.</strong> It is usually the browser or CDN cache. Publish again, hard refresh, and check the .aem.page URL first.</p>
+<h2>Sources</h2>
+<p>Pages I opened while writing this guide:</p>
+<ul>
+<li><p><a href="https://www.aem.live/docs/ew/administering/set-up-library">Set up the library in da.live</a></p></li>
+<li><p><a href="https://referencedemo.adobe.com/document-authoring-with-da/setting-up-library-extensions">Setting up library extensions (reference demo)</a></p></li>
+<li><p><a href="https://www.aem.live/docs/sidekick-library">Sidekick Library</a></p></li>
+<li><p><a href="https://aem.live/developer/anatomy-of-a-project">The anatomy of a project</a></p></li>
+<li><p><a href="https://www.aem.live/docs/fragments">Fragments</a></p></li>
+<li><p><a href="https://www.aem.live/developer/block-collection/header">Header block</a></p></li>
+<li><p><a href="https://www.aem.live/developer/spreadsheets">Spreadsheets and JSON</a></p></li>
+<li><p><a href="https://aem.live/developer/indexing">Indexing</a></p></li>
+<li><p><a href="https://www.aem.live/docs/indexing-reference">Indexing reference</a></p></li>
+<li><p><a href="https://www.aem.live/docs/bulk-metadata">Bulk metadata</a></p></li>
+<li><p><a href="https://aem.live/docs/redirects">Redirects</a></p></li>
+<li><p><a href="https://www.aem.live/developer/sitemap">Sitemap</a></p></li>
+<li><p><a href="https://www.aem.live/docs/custom-headers">Custom headers</a></p></li>
+</ul>
+<p>The code examples (cards, article-list and the header.js excerpt) are typical patterns based on the boilerplate, not copies from a specific repository. Compare them with your own files before using them, and check screen names against the current da.live version.</p>
+</div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/building-an-aem-edge-delivery-site-in-da-live-step-by-step-81242bf4879f">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Building an AEM Edge Delivery Site in da.live, Step by Step</div></div><div><div>description</div><div>Pages, blocks, block library, templates, navigation, JSON data, redirects, sitemap, headers and robots.txt.</div></div><div><div>tags</div><div>eds, da.live, blocks, navigation, json</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Authoring</div></div><div><div>order</div><div>5</div></div><div><div>image</div><div>/images/thumbs/build-your-site.jpg</div></div></div></div></main><footer></footer></body>

@@ -10,6 +10,3 @@ node_modules/*
 # Ensure these files are tracked
 !CLAUDE.md
 !AGENTS.md
-__pycache__/
-__pycache__/
-__pycache__/

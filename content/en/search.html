@@ -1,0 +1,296 @@
+<body><header></header><main><div>
+<p>Dec 16, 2026</p>
+<h2>Overview</h2>
+<p>This guide adds a search box to an Edge Delivery site authored in da.live. Visitors type a word, and the block lists matching pages by title, description and tags. It reads the site's JSON query index in the browser, so it needs no search service. Names are placeholders: org example-org, site example-site, branch main.</p>
+<p>You will:</p>
+<div class="steps"><div><div><p>Define which pages and fields go into the index.</p></div></div><div><div><p>Check that the index returns clean data.</p></div></div><div><div><p>Add the search block code to your repository.</p></div></div><div><div><p>Insert the block on a da.live page and test it.</p></div></div></div>
+<p>The approach follows Adobe's indexing documentation and the Search block in Adobe's block collection. The code in Step 3 is an adapted version of a starter pattern, written to avoid unsafe HTML insertion and to read large indexes in pages.</p>
+<h2>Prerequisites</h2>
+<ul>
+<li><p>An Edge Delivery site authored in da.live, with its code in GitHub (example-org/example-site) and synced through AEM Code Sync.</p></li>
+<li><p>Write access to that repository, to add helix-query.yaml and the block files.</p></li>
+<li><p>Some pages already published. By default the index holds published pages only, so unpublished pages never appear in search.</p></li>
+<li><p>The AEM CLI (aem), if you want to test index rules locally. It is optional.</p></li>
+<li><p>An admin API token, only if you manage the index through the Configuration Service instead of a repository file (Step 1, Option B).</p></li>
+</ul>
+<h2>How search works</h2>
+<p>Search on a da.live site is client-side. Edge Delivery builds a JSON index of your pages, and a block in the browser fetches it and filters the entries.</p>
+<div class="steps"><div><div><p>An author publishes a page in da.live. The indexer adds it to the index. Unpublishing removes it.</p></div></div><div><div><p>The index is served as JSON at /query-index.json by default. You can change the path or define more than one index.</p></div></div><div><div><p>The search block fetches that JSON, once, when the visitor starts typing.</p></div></div><div><div><p>The block filters the entries in the browser and lists the matches.</p></div></div></div>
+<div class="figure"><div><div>/images/search/image1.png</div><div>Five boxes in a row: publish, index, JSON file, search block, results</div></div></div>
+<p><em>Figure 1: From a published page to a search result. Illustrative mock-up with placeholder values.</em></p>
+<p>Five facts shape the setup:</p>
+<ul>
+<li><p><strong>No spreadsheet index for da.live.</strong> Spreadsheet-based indexing works only with Google Drive or SharePoint. For da.live you define the index in helix-query.yaml or in the Configuration Service.</p></li>
+<li><p><strong>Published pages only, by default.</strong> The default index is the live partition, and it is what /query-index.json returns on both .aem.page and .aem.live. A page you have only previewed is not in it. Sites can optionally enable a preview partition for markup and Document Authoring content.</p></li>
+<li><p><strong>The response is paged.</strong> It carries total, offset, limit and data. The offset and limit parameters choose the rows. If you send no limit, up to 1000 rows come back.</p></li>
+<li><p><strong>Pages cannot be left out of the index.</strong> With markup sources such as da.live, you cannot omit pages from the index, so filter on the robots property in the browser. Step 3 does this.</p></li>
+<li><p><strong>Several indexes are allowed.</strong> For example /query-index.json for the whole site and /blog/query-index.json for articles. Smaller indexes load faster.</p></li>
+</ul>
+<h2>Step 1: Configure the query index</h2>
+<p>Tell Edge Delivery which pages to index and which fields to extract from each. Choose one of two places for the definition.</p>
+<h3>Option A: a file in the repository</h3>
+<div class="steps"><div><div><p>Open your repository on GitHub (example-org/example-site) on the main branch, or clone it to your computer.</p></div></div><div><div><p>Go to the repository root, the folder that holds blocks, scripts and styles. Create a file named helix-query.yaml there. On GitHub use Add file, then Create new file.</p></div></div><div><div><p>Paste the definition below into the file. Keep the indentation exactly as shown: YAML uses spaces, not tabs.</p></div></div></div>
+<pre><code>version: 1
+indices:
+  site:
+    include:
+      - /**
+    exclude:
+      - /nav/**
+      - /footer/**
+      - /fragments/**
+      - /search
+    target: /query-index.json
+    properties:
+      title:
+        select: head &gt; meta[property="og:title"]
+        value: attribute(el, "content")
+      description:
+        select: head &gt; meta[name="description"]
+        value: attribute(el, "content")
+      image:
+        select: head &gt; meta[property="og:image"]
+        value: attribute(el, "content")
+      tags:
+        select: head &gt; meta[name="tags"]
+        value: attribute(el, "content")
+      robots:
+        select: head &gt; meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")</code></pre>
+<ol start="4">
+<li><p>Save the file and push it to main. From a terminal:</p></li>
+</ol>
+<pre><code>git add helix-query.yaml
+git commit -m "Add search index definition"
+git push origin main</code></pre>
+<ol start="5">
+<li><p>Open the file on GitHub and confirm it sits in the repository root, as in Figure 2.</p></li>
+</ol>
+<div class="figure"><div><div>/images/search/image2.png</div><div>Repository root with helix-query.yaml highlighted and its first lines shown</div></div></div>
+<p><em>Figure 2: helix-query.yaml in the repository root. Illustrative mock-up with placeholder values.</em></p>
+<p>How to read it:</p>
+<ul>
+<li><p><strong>include and exclude:</strong> a page is indexed if it matches include and not exclude. ** matches everything under a prefix. Navigation, footer, fragment and search pages are kept out so they do not show up as results.</p></li>
+<li><p><strong>target:</strong> the path where the JSON is served.</p></li>
+<li><p><strong>properties:</strong> each one has a select (a CSS selector, run on the page's raw HTML head) and a value expression. attribute(el, "content") reads the meta tag's content.</p></li>
+<li><p><strong>robots:</strong> added to the PDF's starter definition. The search block in Step 3 uses it to hide pages marked noindex.</p></li>
+</ul>
+<h3>Option B: the Configuration Service</h3>
+<p>Use this if your project keeps its configuration in the Configuration Service instead of Git files.</p>
+<div class="steps"><div><div><p>Save the same definition as helix-query.yaml on your computer.</p></div></div><div><div><p>Get an admin API token for example-org.</p></div></div><div><div><p>Upload it with a POST request:</p></div></div></div>
+<pre><code>curl -X POST "https://admin.hlx.page/config/example-org/sites/example-site/content/query.yaml" \
+  -H "Content-Type: text/yaml" \
+  -H "x-auth-token: &lt;your-token&gt;" \
+  --data @helix-query.yaml</code></pre>
+<div class="figure"><div><div>/images/search/image3.png</div><div>Terminal showing the curl command that uploads the index definition</div></div></div>
+<p><em>Figure 3: Uploading the definition from a terminal. Illustrative mock-up with placeholder values.</em></p>
+<p>The site must already exist in the Configuration Service, and the org needs a matching GitHub org with at least one repository synced through AEM Code Sync. If you later change the site's content configuration, index configs are not migrated automatically and must be created again.</p>
+<p><strong>Done when:</strong> the definition is in the repository, or the request returns a success status.</p>
+<h2>Step 2: Test the index output</h2>
+<p>Check the data before you build any interface. Empty titles or missing pages are much easier to fix now.</p>
+<ol>
+<li><p><strong>Test the selectors locally.</strong> In your project folder run <code>aem up --print-index</code>. Keep the local preview running and edit the index definition. The AEM CLI prints the index record each time you change the configuration, which helps you find the right CSS selectors. If a value such as title comes back empty, fix its select line and save again.</p></li>
+</ol>
+<div class="figure"><div><div>/images/search/image4.png</div><div>Terminal output listing the index record for one page</div></div></div>
+<p><em>Figure 4: The index record printed by the CLI for one page. The exact output format may differ. Illustrative mock-up with placeholder values.</em></p>
+<ol start="2">
+<li><p><strong>Check one published page.</strong> Open https://admin.hlx.page/index/example-org/example-site/main/&lt;path&gt; in your browser, replacing &lt;path&gt; with a published page, for example blog/first-post. The data node holds that page's index record.</p></li>
+</ol>
+<div class="figure"><div><div>/images/search/image5.png</div><div>Browser showing the Admin API index record for one page</div></div></div>
+<p><em>Figure 5: The index record for a single page. Illustrative mock-up with placeholder values.</em></p>
+<ol start="3">
+<li><p><strong>Check the whole live index.</strong> Open https://main--example-site--example-org.aem.live/query-index.json. Confirm that total matches the number of published pages you expect and that each entry in data has a title and description.</p></li>
+</ol>
+<div class="figure"><div><div>/images/search/image6.png</div><div>Browser showing query-index.json with total, offset, limit and data</div></div></div>
+<p><em>Figure 6: The live index as JSON. Illustrative mock-up with placeholder values.</em></p>
+<div class="steps"><div><div><p><strong>Re-index after a change.</strong> Publish the affected pages again after you change the index rules.</p></div></div><div><div><p><strong>Look for errors.</strong> The Log Viewer, filtered by Indexer, shows indexing errors.</p></div></div></div>
+<p>Preview does not feed the default index, so a page appears in /query-index.json only after it is published.</p>
+<p><strong>Done when:</strong> /query-index.json returns your published pages with non-empty title and description values.</p>
+<h2>Step 3: Build the search block</h2>
+<p>A block in Edge Delivery is a folder under /blocks/ with a JavaScript file and a CSS file of the same name. Adobe's block collection includes a Search block with the same purpose, and you can copy its .js and .css files into your project instead. The version below is a compact alternative you can read and adjust in a few minutes.</p>
+<div class="steps"><div><div><p>Open a terminal in your project folder and create a branch for the work:</p><pre><code>git checkout -b feat-search</code></pre></div></div><div><div><p>Check that blocks/ has no search folder yet. If it does, stop and compare it with the code below before you overwrite anything.</p></div></div><div><div><p>Create the folder blocks/search/.</p></div></div><div><div><p>Inside it, create search.js and paste the JavaScript below exactly.</p></div></div><div><div><p>Create search.css in the same folder and paste the CSS below.</p></div></div><div><div><p>Commit and push:</p><pre><code>git add blocks/search
+git commit -m "Add search block"
+git push origin feat-search</code></pre></div></div><div><div><p>On GitHub, open the feat-search branch and confirm both files are in blocks/search, as in Figure 7.</p></div></div></div>
+<pre><code>const DEFAULT_INDEX = '/query-index.json';
+const PAGE_SIZE = 500;
+async function fetchIndex(indexPath) {
+  const entries = [];
+  let offset = 0;
+  let total = 0;
+  do {
+    const url = new URL(indexPath, window.location.origin);
+    url.searchParams.set('offset', offset);
+    url.searchParams.set('limit', PAGE_SIZE);
+    // eslint-disable-next-line no-await-in-loop
+    const resp = await fetch(url);
+    if (!resp.ok) break;
+    // eslint-disable-next-line no-await-in-loop
+    const json = await resp.json();
+    const rows = json.data || [];
+    entries.push(...rows);
+    total = Number(json.total) || 0;
+    offset += rows.length;
+    if (!rows.length) break;
+  } while (offset &lt; total);
+  return entries;
+}
+function findMatches(entries, query) {
+  const terms = query.toLowerCase().split(' ').filter(Boolean);
+  if (!terms.length) return [];
+  return entries.filter((entry) =&gt; {
+    if ((entry.robots || '').includes('noindex')) return false;
+    const text = `${entry.title || ''} ${entry.description || ''} ${entry.tags || ''}`.toLowerCase();
+    return terms.every((term) =&gt; text.includes(term));
+  });
+}
+function renderResults(container, results, query) {
+  container.textContent = '';
+  if (!query) return;
+  if (!results.length) {
+    const none = document.createElement('p');
+    none.className = 'search-no-results';
+    none.textContent = `No results found for "${query}".`;
+    container.append(none);
+    return;
+  }
+  const list = document.createElement('ul');
+  list.className = 'search-results-list';
+  results.forEach((item) =&gt; {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = item.path;
+    const title = document.createElement('h3');
+    title.textContent = item.title || item.path;
+    const description = document.createElement('p');
+    description.textContent = item.description || '';
+    a.append(title, description);
+    li.append(a);
+    list.append(li);
+  });
+  container.append(list);
+}
+export default async function decorate(block) {
+  const link = block.querySelector('a');
+  const indexPath = link
+    ? new URL(link.href, window.location.href).pathname
+    : DEFAULT_INDEX;
+  block.textContent = '';
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.placeholder = 'Search site...';
+  input.setAttribute('aria-label', 'Search');
+  const results = document.createElement('div');
+  results.className = 'search-results';
+  results.setAttribute('aria-live', 'polite');
+  block.append(input, results);
+  let entries = null;
+  let timer;
+  const run = async () =&gt; {
+    const query = input.value.trim();
+    if (!entries) entries = await fetchIndex(indexPath);
+    renderResults(results, findMatches(entries, query), query);
+  };
+  input.addEventListener('input', () =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(run, 200);
+  });
+}
+
+.search input[type="search"] {
+  width: 100%;
+  max-width: 40rem;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+}
+.search .search-results-list {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.search .search-results-list li {
+  margin-bottom: 1rem;
+}
+.search .search-results-list a {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.search .search-results-list h3 {
+  margin: 0 0 0.25rem;
+}
+.search .search-results-list p {
+  margin: 0;
+}</code></pre>
+<div class="figure"><div><div>/images/search/image7.png</div><div>GitHub branch view showing search.js and search.css inside blocks/search</div></div></div>
+<p><em>Figure 7: The two block files on the feature branch. Illustrative mock-up with placeholder values.</em></p>
+<p>What the code does:</p>
+<ul>
+<li><p><strong>Lazy loading.</strong> The index is fetched on the first keystroke, not on page load, so the page's load performance is unaffected.</p></li>
+<li><p><strong>Paged fetching.</strong> fetchIndex requests 500 rows at a time with offset and limit until it has all total entries. A site with thousands of pages still loads completely.</p></li>
+<li><p><strong>Index path.</strong> If the author puts a link in the block, its path is used. Otherwise the block uses /query-index.json. Only the path is used, so the block always reads from the current site.</p></li>
+<li><p><strong>Matching.</strong> Every word the visitor types must appear in the title, description or tags. Pages whose robots value contains noindex are skipped.</p></li>
+<li><p><strong>Safe output.</strong> Results are built with textContent, so the typed query and the page data are never inserted as HTML.</p></li>
+<li><p><strong>Debounce.</strong> Filtering waits 200 ms after the last keystroke.</p></li>
+</ul>
+<p><strong>Done when:</strong> the files are pushed and the branch builds without errors.</p>
+<h2>Step 4: Add the block in da.live and test</h2>
+<div class="steps"><div><div><p>Open da.live and go to your site's folder: https://da.live/#/example-org/example-site.</p></div></div><div><div><p>Create a new page named search, so that its address becomes /search.</p></div></div><div><div><p>In the page, insert a table with one column and one row. Type Search in the cell. This first row is the block name, and it must match the block folder name search.</p></div></div><div><div><p>Optional: add a second row with a single cell holding a link to a different index, for example /blog/query-index.json. Leave the row out to use /query-index.json.</p></div></div></div>
+<div class="figure"><div><div>/images/search/image8.png</div><div>da.live editor with a Search block table and an optional index link row</div></div></div>
+<p><em>Figure 8: The Search block table in da.live. Illustrative mock-up with placeholder values.</em></p>
+<div class="steps"><div><div><p>Click Preview. The block code is still on your feature branch, so test it on the branch address: https://feat-search--example-site--example-org.aem.page/search.</p></div></div><div><div><p>Click into the search box and type a word from a published page's title or description. After a short pause the matching pages appear. Click one result to check that it opens the right page.</p></div></div></div>
+<div class="figure"><div><div>/images/search/image9.png</div><div>Search page with the word speed typed and three results listed</div></div></div>
+<p><em>Figure 9: Results for a typed word. Illustrative mock-up with placeholder values.</em></p>
+<ol start="7">
+<li><p>Type a word that matches nothing and confirm the "No results" message appears.</p></li>
+</ol>
+<div class="figure"><div><div>/images/search/image10.png</div><div>Search page showing a no results message</div></div></div>
+<p><em>Figure 10: The empty state. Illustrative mock-up with placeholder values.</em></p>
+<div class="steps"><div><div><p>Open a pull request from feat-search into main and merge it.</p></div></div><div><div><p>In da.live, publish the search page. Open https://main--example-site--example-org.aem.live/search and repeat the test.</p></div></div><div><div><p>Add a link to /search in your navigation document and publish it, so visitors can find the page.</p></div></div></div>
+<p><strong>Done when:</strong> the published /search page on .aem.live returns matching pages for a test word.</p>
+<h2>Improve it</h2>
+<ul>
+<li><p><strong>Separate indexes.</strong> For a large site, add a second index with its own include and target, such as /blog/ and /blog/query-index.json, and point a second Search block at it with the link in step 3 above. Per-locale indexes work the same way, for example /en/query-index.json. Adobe's indexing reference describes a default index that other indexes can reuse and override.</p></li>
+<li><p><strong>Show images.</strong> The index already holds image. Add an img element to each result in renderResults.</p></li>
+<li><p><strong>Sort by freshness.</strong> Sort matches on lastModified, which is in seconds since 1 Jan 1970.</p></li>
+<li><p><strong>Preview index.</strong> Sites can opt in to a preview index for markup and Document Authoring content, so unpublished pages can be searched on .aem.page. Check Adobe's indexing page for how to enable it.</p></li>
+<li><p><strong>Faceted or AI search.</strong> The guide you supplied points to community extensions on Adobe's Block Party page. I did not open that page.</p></li>
+</ul>
+<h2>Before you go live</h2>
+<ul class="task-list">
+<li><p><label><input type="checkbox"/>/query-index.json on .aem.live lists the pages you expect, with titles and descriptions.</label></p></li>
+<li><p><label><input type="checkbox"/>Navigation, footer, fragment and search pages are excluded in helix-query.yaml.</label></p></li>
+<li><p><label><input type="checkbox"/>Pages that should stay out of search carry robots set to noindex. Remember that the block hides them, but they still sit in the JSON file.</label></p></li>
+<li><p><label><input type="checkbox"/>Searches work on .aem.live, not only on a branch preview.</label></p></li>
+<li><p><label><input type="checkbox"/>The block has been tested with the keyboard: Tab to the box, type, and follow a result link.</label></p></li>
+<li><p><label><input type="checkbox"/>The search page is linked from the navigation.</label></p></li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li><p><strong>/query-index.json returns 404.</strong> No index is defined, or its target is a different path. Check Step 1, and look in the Log Viewer filtered by Indexer.</p></li>
+<li><p><strong>The index is empty.</strong> The default index holds published pages only. Publish a page, then reload the JSON.</p></li>
+<li><p><strong>A page is missing from the results.</strong> It matches an exclude rule, it was published before you changed the rules and needs publishing again, or its robots value contains noindex.</p></li>
+<li><p><strong>Results show a path instead of a title.</strong> The page has no <code>og:title</code> meta tag, or the selector does not match. Run <code>aem up --print-index</code> and compare.</p></li>
+<li><p><strong>The page shows only an empty table.</strong> The block name does not match the folder. The first cell must say Search and the folder must be blocks/search.</p></li>
+<li><p><strong>Nothing happens when typing.</strong> Open the browser console. A failed request for the index, or a script error, shows there.</p></li>
+<li><p><strong>Index rules saved in the Configuration Service vanished.</strong> Changing the site's content configuration does not migrate index configs. Upload them again.</p></li>
+<li><p><strong>Search is slow on a big site.</strong> Split the index by section or locale so each file is smaller.</p></li>
+</ul>
+
+
+<h2>Sources</h2>
+<ul>
+<li><p><a href="https://www.aem.live/developer/indexing">Indexing (aem.live)</a></p></li>
+<li><p><a href="https://www.aem.live/docs/indexing-reference">Indexing reference (aem.live)</a></p></li>
+<li><p><a href="https://www.aem.live/docs/config-service-setup">Configuration Service setup (aem.live)</a></p></li>
+<li><p><a href="https://www.aem.live/developer/spreadsheets">Spreadsheets and JSON (aem.live)</a></p></li>
+<li><p><a href="https://aem.live/developer/block-collection/search">Search block (aem.live block collection)</a></p></li>
+<li><p><a href="https://experienceleague.adobe.com/en/docs/experience-manager-edge-delivery/using/other/developer/search">Search (Experience League)</a></p></li>
+<li><p>Search Implementation Guide: AEM EDS &amp; da.live (the PDF you supplied)</p></li>
+</ul>
+<p>Adobe pages were read from stored copies between 2026-11-30 and 2026-12-16.</p>
+</div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/implement-search-in-eds-aem-edge-delivery-da-live-a-step-by-step-guide-3efb2c2d2c27">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Implement Search in EDS (AEM Edge Delivery, da.live): A Step-by-Step Guide</div></div><div><div>description</div><div>Add search to an EDS site: the query index, a search block, indexing rules and testing.</div></div><div><div>tags</div><div>eds, search, query index, block</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Search</div></div><div><div>order</div><div>12</div></div><div><div>image</div><div>/images/thumbs/search.jpg</div></div></div></div></main><footer></footer></body>

@@ -19,8 +19,8 @@ async function fetchIndex(url) {
  */
 export default async function fetchGuides() {
   const loc = getLocale();
-  const english = (await fetchIndex('/query-index.json?limit=500'))
-    .filter((e) => e.template === 'guide' && getLocale(e.path) === DEFAULT_LOCALE);
+  const english = (await fetchIndex(`/${DEFAULT_LOCALE}/query-index.json?limit=500`))
+    .filter((e) => e.template === 'guide');
   let list = english;
   if (loc !== DEFAULT_LOCALE) {
     const local = new Map((await fetchIndex(`/${loc}/query-index.json?limit=500`))

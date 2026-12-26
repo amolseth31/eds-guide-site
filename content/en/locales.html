@@ -1,0 +1,169 @@
+<body><header></header><main><div>
+<p><em>A step-by-step guide to setting up languages and country locales in da.live, and rolling English changes out to every market.</em></p>
+<p>In da.live you translate and roll out content with the Translate app, driven by a translate config sheet. A rollout copies pages from a language folder into country locales. It runs as a project that someone starts, not automatically when an author edits a page.</p>
+<p>That last point matters for your goal. The official docs describe rollout as a project step. They do not say that a later edit on the English page pushes itself to other locales. The practical routine is therefore: edit English, then start a new project (or copy the last one) to translate or roll out the change. Section 3 gives the exact routine. Section 5 lists what to confirm on your own site and what to do if you need an automatic trigger.</p>
+<h2>Overview</h2>
+<p>Six terms matter, taken from the <a href="https://www.aem.live/docs/ew/administering/translation-strategy">localization strategy page</a>:</p>
+<ul>
+<li><p><strong>Translate</strong>: convert a page from one language into another.</p></li>
+<li><p><strong>Copy</strong>: place source content in a language folder without translating it.</p></li>
+<li><p><strong>Rollout</strong>: copy pages from a language folder into several locales or regions. If the destination already has content, rollout can merge instead of overwriting.</p></li>
+<li><p><strong>Locale</strong>: a language plus a region, such as English for the UK.</p></li>
+<li><p><strong>Region</strong>: a broad geographic area.</p></li>
+<li><p><strong>Do not translate (DNT)</strong>: rules that pass URLs, product names or chosen columns through unchanged.</p></li>
+</ul>
+<p>This guide uses placeholder names: organisation example-org, site example-site. Every path and sheet value below is an example to adapt.</p>
+<h2>1. Choose the folder structure</h2>
+<p>For "English changes reach many countries", use the hybrid (language-based) strategy: one folder per language, each rolling out to country locales. The strategy page recommends locale-based or hybrid when a site is mostly language-based but needs some regional content, and prefers hybrid because it keeps duplication low.</p>
+<ul>
+<li><p><strong>Language-based</strong> (/en, /fr, /de): no rollout. Pick it when you only need the content in several languages.</p></li>
+<li><p><strong>Region-based</strong> (/ch, /ch/de, /ch/fr): no rollout. Pick it when regions hold substantially different content, which is common in commerce.</p></li>
+<li><p><strong>Locale-based</strong> (/en-us, /en-ca, /fr-fr): no rollout. Pick it when each language-country pair is translated on its own.</p></li>
+<li><p><strong>Hybrid</strong> (/en, /en/us, /fr, /fr/ca): each language rolls out to its locales. Pick it when you have mostly one text per language, with some country edits.</p></li>
+</ul>
+<p>A hybrid layout for example-site looks like this:</p>
+<pre><code>/example-org/example-site/
+  en/            &lt;- source of truth (English)
+    us/  gb/  in/        &lt;- English country locales (rollout from /en)
+  de/            &lt;- German (translated from /en)
+    at/  ch/             &lt;- German country locales (rollout from /de)
+  fr/            &lt;- French (translated from /en)
+    ca/  ch/             &lt;- French country locales (rollout from /fr)
+  .da/translate  &lt;- the config sheet (hidden folder)</code></pre>
+<div class="figure"><div><div>/images/locales/image1.png</div><div>da.live folder view showing en as the source with us, gb and in locale folders, plus de, fr and the hidden .da folder</div></div></div>
+<p><em>Figure 1. The hybrid folder layout in da.live (illustrative mock-up with placeholder names).</em></p>
+<p>The shape of this tree is yours to choose. Decide these four things before you build anything:</p>
+<div class="steps"><div><div><p><strong>One source of truth.</strong> Pick one language, normally English, where authors write first.</p></div></div><div><div><p><strong>Locale codes.</strong> Use a consistent pattern such as /en/gb (language folder, then country). Do not mix /en-gb and /en/gb in one site.</p></div></div><div><div><p><strong>Which countries get which language.</strong> List each country once under its main language.</p></div></div><div><div><p><strong>Where regional edits live.</strong> Country teams edit inside their own locale folder, such as /de/ch. Use <strong>Merge</strong> on rollout so those edits survive later updates.</p></div></div></div>
+<p>Trade-offs from the strategy page: language-based can complicate commerce, currencies and VAT, while locale-based simplifies commerce but duplicates content, which can hurt SEO. Hybrid keeps duplication low when most pages share one text per language.</p>
+<h2>2. Set up languages, locales and rollout</h2>
+<p>All setup lives in one sheet, .da/translate, in your site. It has six tabs: config, languages, custom-doc-rules, dnt-content-rules, dnt-sheet-rules and dnt. Rollout has no tab of its own. It is controlled by the languages tab and the rollout.conflict.behavior key, per the <a href="https://www.aem.live/docs/ew/administering/translation-config">translation config reference</a>.</p>
+<h3>Create the sheet</h3>
+<p>The fastest start is to download a sample from the <a href="https://www.aem.live/docs/ew/administering/translation-config-samples">translation config samples</a>, rename it translate.json and upload it to https://da.live/edit#/example-org/example-site/.da. Use the locale-based (language to region) Google Translate sample: source in /en, translated into language folders, rolled out into their locales. To build it by hand, follow the <a href="https://www.aem.live/docs/ew/administering/set-up-translation">setup steps</a>:</p>
+<div class="steps"><div><div><p>Open https://da.live/#/example-org/example-site and append /.da to reach the hidden folder.</p></div></div><div><div><p>Click <strong>New</strong>, then <strong>Sheet</strong>, name it translate and click <strong>Create</strong>.</p></div></div><div><div><p>Rename the default tab data to config with the edit icon, then click the checkmark.</p></div></div><div><div><p>Put key in the first column of row 1 and value in the second, then add the settings below.</p></div></div><div><div><p>Add a second tab named languages for the folders (see Figure 3).</p></div></div><div><div><p>Click <strong>Save</strong> to activate.</p></div></div></div>
+<h3>The config tab</h3>
+<ul>
+<li><p><strong>translation.service.name</strong> (example Google): the translation connector. Google needs no credentials. Other options: Lionbridge, Smartling, Trados.</p></li>
+<li><p><strong>source.language</strong> (example English): the source-of-truth language. It must match a name on the languages tab.</p></li>
+<li><p><strong>translate.conflict.behavior</strong> (example merge, overwrite): what happens when translated text returns. The first value is the project default.</p></li>
+<li><p><strong>rollout.conflict.behavior</strong> (example merge, overwrite): what happens when content rolls out to a locale that already has content.</p></li>
+<li><p><strong>sync.conflict.behavior</strong> (example overwrite): what happens when sources sync into the source folder.</p></li>
+<li><p><strong>copy.conflict.behavior</strong> (example overwrite): what happens when a source is copied into a region.</p></li>
+<li><p><strong>complete.aem.preview</strong> (example true): auto-previews finished documents unless merge conflicts exist.</p></li>
+<li><p><strong>complete.aem.publish</strong> (example false): auto-publishes finished documents unless merge conflicts exist.</p></li>
+</ul>
+<p>merge preserves regional edits where possible and overwrite replaces destination content. Set merge first for rollout so country teams keep their own changes. Leave complete.aem.publish off until your review process is proven.</p>
+<div class="figure"><div><div>/images/locales/image2.png</div><div>The config tab of the translate sheet in da.live with rollout.conflict.behavior highlighted</div></div></div>
+<p><em>Figure 2. The config tab of .da/translate (illustrative mock-up).</em></p>
+<h3>The languages tab</h3>
+<p>One row per language. The locales column lists the countries that language rolls out to.</p>
+<div class="figure"><div><div>/images/locales/image3.png</div><div>The languages tab with English, German and French rows and their country locales</div></div></div>
+<p><em>Figure 3. The languages tab (illustrative values: compare with Adobe's sample before saving).</em></p>
+<ul>
+<li><p><strong>English</strong> (en): location /en, actions Copy and Rollout, locales /en/us, /en/gb, /en/in.</p></li>
+<li><p><strong>German</strong> (de): location /de, actions Translate and Rollout, locales /de/at, /de/ch, source language English.</p></li>
+<li><p><strong>French</strong> (fr): location /fr, actions Translate and Rollout, locales /fr/ca, /fr/ch, source language English.</p></li>
+</ul>
+<p>How to read it:</p>
+<ul>
+<li><p>actions sets what the author can choose per language: Translate, Copy, Rollout. Skip is always available. The first listed action is the default.</p></li>
+<li><p>default locales is the subset of locales ticked by default in a project.</p></li>
+<li><p>source language makes German and French wait for English to be saved first, then submit automatically.</p></li>
+<li><p>The column names come from the config reference. The values here are illustrative: compare them with the sample you downloaded before saving.</p></li>
+</ul>
+<h3>Keep some content untranslated</h3>
+<p>The other four tabs stop translation from breaking things:</p>
+<ul>
+<li><p>dnt-content-rules: a content column of exact strings that stay as written everywhere, such as product names, paths and colour values.</p></li>
+<li><p>custom-doc-rules: block and rule columns that mark a column, row or cell as dnt.</p></li>
+<li><p>dnt-sheet-rules: pattern and action columns that keep matching spreadsheet or JSON values.</p></li>
+<li><p>dnt: whole sheets or columns excluded with dnt-sheet and dnt-columns.</p></li>
+</ul>
+<h3>Confirm it works</h3>
+<p>Open <strong>Apps</strong>, then <strong>Translate</strong>, and start a project. On the <strong>Confirm options</strong> tab check that your languages, locales and conflict defaults appear. If they do not, the sheet is not saved in .da/translate or a tab name is wrong. The docs do not state which permissions an author needs, so test with a real author account, not only an admin.</p>
+<h2>3. Roll out a change from English to every locale</h2>
+<p>Run this routine each time English content changes. It follows the <a href="https://www.aem.live/docs/ew/authoring/translation-projects">translation projects guide</a>.</p>
+<h3>Run a project</h3>
+<div class="figure"><div><div>/images/locales/image4.png</div><div>The Setup basics step of the Translate app with a title, three page URLs and the Validate sources button</div></div></div>
+<p><em>Figure 4. Setup basics: name the project and paste the page URLs (illustrative mock-up).</em></p>
+<div class="steps"><div><div><p>Edit and save the English page in da.live, then preview or publish it. The Translate app expects pages that are previewed or published and belong to one site.</p></div></div><div><div><p>Open <strong>Apps</strong>, then <strong>Translate</strong>. If projects exist, the Localization Dashboard shows first.</p></div></div><div><div><p>On <strong>Setup basics</strong>, enter a <strong>Title</strong> and paste the page URLs, then click <strong>Validate sources</strong>.</p></div></div><div><div><p>Review the counts for Docs, Fragments, Sheets and Errors. Referenced fragments from the same origin are added automatically. Fix blocking errors, then click <strong>Confirm options</strong>.</p></div></div><div><div><p>Set the <strong>Environment</strong> (default prod).</p></div></div><div><div><p>Set conflict behaviour for <strong>On source sync</strong>, <strong>On translation return</strong>, <strong>On source copy</strong> and <strong>On rollout</strong>. Choose <strong>Merge</strong> for rollout to keep country edits. Non-HTML files are always overwritten, and identical content is not rewritten.</p></div></div><div><div><p>For each language choose <strong>Translate</strong>, <strong>Copy</strong>, <strong>Rollout</strong> or <strong>Skip</strong>. For a changed English page: German and French get <strong>Translate</strong>, English locales get <strong>Rollout</strong>. Tick or untick locales per language.</p></div></div><div><div><p>Click <strong>Start project</strong>. If some pages sit outside the source folder, a sync step appears first: sync them or skip.</p></div></div><div><div><p>Click <strong>Translate all</strong> and watch each language go through Sent, Translated, Saved. Click <strong>Get status</strong> to refresh. Languages that depend on English show as waiting until it is saved.</p></div></div><div><div><p>If a language has locales, the rollout step runs next, using your <strong>On rollout</strong> setting. Click <strong>Complete project</strong>.</p></div></div><div><div><p>Translated pages land in the language folders (/de, /fr) and then in their locales. Each save is stored as a version you can review or restore. Edit, send for review or publish from there.</p></div></div></div>
+<div class="figure"><div><div>/images/locales/image5.png</div><div>The Confirm options step with On rollout set to Merge and German and French set to Translate</div></div></div>
+<p><em>Figure 5. Confirm options: choose Merge for rollout and pick an action per language (illustrative mock-up).</em></p>
+<div class="figure"><div><div>/images/locales/image6.png</div><div>Project status showing Sent, Translated and Saved counts per language and the rollout targets</div></div></div>
+<p><em>Figure 6. Project status, then rollout to the locales (illustrative mock-up).</em></p>
+<h3>What happens to each kind of change</h3>
+<ul>
+<li><p><strong>You edit an English page.</strong> It does not move to other locales by itself. Start a project: Translate for other languages, Rollout for the English locales.</p></li>
+<li><p><strong>You edit a language page, such as /de.</strong> It does not move by itself. Start a project with Rollout only, which skips translation and copies to its locales.</p></li>
+<li><p><strong>You edit a country page, such as /de/ch.</strong> It does not flow back up, because rollout runs from language to locale. The edit stays local, and Merge protects it on the next rollout.</p></li>
+<li><p><strong>You add a new English page.</strong> It does not move by itself. Include its URL in a project.</p></li>
+</ul>
+<h3>Reuse and track projects</h3>
+<p>Use <strong>Copy</strong> on the dashboard to start a new project from a previous project's settings. Use <strong>Search projects</strong>, the date filters, <strong>My Projects</strong> and <strong>Archived</strong> to find old runs, and <strong>Archive</strong> to hide finished ones.</p>
+<h3>Handle merge conflicts</h3>
+<p>When a country page was edited locally and the source also changed, merge shows the differences. You accept or reject each one, and the tool remembers your decisions for later rollouts. Auto preview and publish are skipped for documents with unresolved conflicts, so resolve them before expecting a page to go live.</p>
+<h3>Rollout-only for non-translated updates</h3>
+<p>For a change that needs no translation, such as a price table in a shared English layout, set the language action to <strong>Rollout</strong> (or <strong>Copy</strong> for the source folder). The strategy page describes Copy as placing source content in a language folder without translating it.</p>
+<h2>4. Navigation, footer, metadata and SEO per locale</h2>
+<p>Rolling out body pages is not enough. A locale site also needs its own shared pieces, or visitors in Germany see an English menu.</p>
+<ul>
+<li><p><strong>Navigation</strong> lives in one nav page per folder, for example /de/nav. Add each nav URL to the same project so it is translated and rolled out like a page.</p></li>
+<li><p><strong>Footer</strong> lives in one footer page per folder, for example /de/footer. Handle it the same way as navigation.</p></li>
+<li><p><strong>Fragments</strong> that come from the same origin are added automatically by <strong>Validate sources</strong>.</p></li>
+<li><p><strong>Metadata</strong> is a metadata sheet per folder, with title, description and html-lang. Include the sheet in the project: sheets appear in the source counts.</p></li>
+<li><p><strong>Query index</strong> is one query-index.json per language folder. Create per-language indices, as the <a href="https://docs.da.live/about/faq">FAQ</a> advises.</p></li>
+</ul>
+<p>Two checks for each new locale:</p>
+<ul>
+<li><p><strong>Link prefixes.</strong> Internal links in rolled-out pages must point to the same locale folder, not back to /en. Your block or scripts.js code needs to rewrite or resolve the folder prefix. Test it on every locale.</p></li>
+<li><p><strong>Language attribute.</strong> Set html-lang in the folder's metadata, such as de-CH, so the page declares the right language.</p></li>
+</ul>
+<h3>hreflang for search engines</h3>
+<p>Edge Delivery supports hreflang through the sitemap, per the FAQ: "Yes, Edge Delivery Services supports HREFLang as part of sitemaps (sitemap.xml)." Generate it from the per-language indices so each URL lists its alternates, and confirm x-default points to your English or global page. I did not open the sitemap documentation for this guide, so follow it for the exact configuration.</p>
+<h3>Do-not-translate rules worth adding on day one</h3>
+<ul>
+<li><p>Brand and product names in dnt-content-rules.</p></li>
+<li><p>URL and path columns in a placeholders or redirects sheet in dnt.</p></li>
+<li><p>Metadata keys such as template or robots that must stay identical in every language.</p></li>
+</ul>
+<h2>5. Troubleshooting, limits and checklist</h2>
+<h3>What the docs do not confirm</h3>
+<p>These gaps in the official pages affect your goal, so test them on a staging site first:</p>
+<ul>
+<li><p><strong>Automatic propagation.</strong> The translation projects guide does not say whether later source edits sync automatically or need a new project. Treat it as manual until you prove otherwise.</p></li>
+<li><p><strong>Retry after failure.</strong> The guide does not cover retry or resume. A related community pull request notes that failed translations can leave an English rollout copy, so check every locale after a run.</p></li>
+<li><p><strong>Auto preview and publish.</strong> complete.aem.preview and complete.aem.publish exist in the config reference, but the projects guide does not describe their behaviour in the app.</p></li>
+<li><p><strong>Permissions.</strong> The setup page does not state which roles can create projects or edit .da/translate.</p></li>
+</ul>
+<p>If you need a true "edit English, everything updates" flow, the built-in app will not give it by itself. Teams build their own trigger on top of the DA APIs and apps, for example an app that selects changed pages and starts the project. That is custom work, and I did not find an Adobe-documented trigger for it.</p>
+<h3>Common problems</h3>
+<ul>
+<li><p><strong>Languages or locales are missing in the Translate app.</strong> The languages tab is missing, misnamed or not saved. Re-check .da/translate, save, and reopen <strong>Confirm options</strong>.</p></li>
+<li><p><strong>Validate sources blocks you.</strong> URLs span several source folders, or two URLs would save to the same language-folder path. Run one project per source folder and remove the clashing URL.</p></li>
+<li><p><strong>Country edits are lost after rollout.</strong> Rollout ran with Overwrite. Use Merge, and restore the earlier version from the page history.</p></li>
+<li><p><strong>A page stays in English in a locale.</strong> Translation failed and left the English rollout copy. Re-run Translate for that language, then check the locale.</p></li>
+<li><p><strong>Menu or footer is in the wrong language.</strong> Nav or footer was not in the project. Add the /&lt;lang&gt;/nav and /&lt;lang&gt;/footer URLs and re-run.</p></li>
+<li><p><strong>A new locale page is not live.</strong> Auto publish is off or merge conflicts are unresolved. Resolve conflicts, then preview and publish, or turn on complete.aem.publish.</p></li>
+</ul>
+<h3>Launch checklist</h3>
+<ul>
+<li><p>Strategy chosen: hybrid, one folder per language with country locales</p></li>
+<li><p>.da/translate saved with config and languages tabs</p></li>
+<li><p>Merge set as the default for rollout</p></li>
+<li><p>DNT rules added for brand names, paths and metadata keys</p></li>
+<li><p>A test project run on 2 pages, checked in every locale</p></li>
+<li><p>Nav, footer and metadata rolled out per language</p></li>
+<li><p>Link prefixes verified on every locale</p></li>
+<li><p>Per-language query-index.json and sitemap with hreflang checked</p></li>
+<li><p>Owner named for starting a rollout project after each English change</p></li>
+</ul>
+<h3>Sources</h3>
+<ul>
+<li><p><a href="https://www.aem.live/docs/ew/administering/translation-strategy">Strategies for translation, localization, and rollout</a></p></li>
+<li><p><a href="https://www.aem.live/docs/ew/administering/translation-config">Translation config options</a></p></li>
+<li><p><a href="https://www.aem.live/docs/ew/administering/translation-config-samples">Translation config samples</a></p></li>
+<li><p><a href="https://www.aem.live/docs/ew/administering/set-up-translation">Set up translation</a></p></li>
+<li><p><a href="https://www.aem.live/docs/ew/authoring/translation-projects">Translation projects</a></p></li>
+<li><p><a href="https://docs.da.live/about/faq">da.live FAQ</a></p></li>
+<li><p><a href="https://github.com/kprasad05/aig-eds-migration-poc/pull/38">Community pull request on interactive DA translation and rollout</a></p></li>
+</ul>
+</div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/rolling-out-pages-to-multiple-languages-and-locales-in-da-live-aem-edge-delivery-52566f6663b9">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Rolling Out Pages to Multiple Languages and Locales in da.live (AEM Edge Delivery)</div></div><div><div>description</div><div>Roll pages out to several languages and locales in da.live with the Translate and Rollout tools.</div></div><div><div>tags</div><div>eds, localization, locales, da.live</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Languages</div></div><div><div>order</div><div>13</div></div><div><div>image</div><div>/images/thumbs/locales.jpg</div></div></div></div></main><footer></footer></body>

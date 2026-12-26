@@ -366,12 +366,12 @@ IMPORTED = [
 ]
 def _ts_extra():
     return [
-        sec('<h2>Worked example: this site in English, German and Chinese</h2><p>This guide site is itself a working multilingual EDS site. Use it as a blueprint. English stays at the root so no existing URL changes. German lives in <code>/de/</code> and Simplified Chinese in <code>/zh/</code>. Use the globe button in the header to switch, or open <a href="/de/">/de/</a> and <a href="/zh/">/zh/</a> directly.</p>',
+        sec('<h2>Worked example: this site in English, German and Chinese</h2><p>This guide site is itself a working multilingual EDS site. Use it as a blueprint. Every language, English included, has its own folder: <code>/en/</code>, <code>/de/</code> and <code>/zh/</code>. The site root only redirects to <code>/en/</code>. Use the globe button in the header to switch, or open <a href="/en/">/en/</a>, <a href="/de/">/de/</a> and <a href="/zh/">/zh/</a> directly.</p>',
          dt([['Folder', 'Language', 'What is translated'],
-             ['<code>/</code>', 'English (default, x-default)', 'Everything'],
+             ['<code>/en/</code>', 'English (default, x-default)', 'Everything'],
              ['<code>/de/</code>', 'German (de)', '<code>nav</code>, <code>footer</code>, home, guides list, FAQ, glossary, official docs hub'],
              ['<code>/zh/</code>', 'Simplified Chinese (zh-Hans)', 'Same set of pages as German']])),
-        sec('<h3>1. One folder per language, with its own nav and footer</h3><p>A language-aware page loads <code>/de/nav</code> and <code>/de/footer</code> instead of the root ones. The header and footer blocks derive the path from the page URL, so the same code serves every language.</p>',
+        sec('<h3>1. One folder per language, with its own nav and footer</h3><p>A page in <code>/de/</code> loads <code>/de/nav</code> and <code>/de/footer</code>, a page in <code>/en/</code> loads <code>/en/nav</code> and <code>/en/footer</code>. The header and footer blocks derive the path from the page URL, so the same code serves every language.</p>',
          code("""// scripts/i18n.js (excerpt)
 export const LOCALES = {
   en: { label: 'English', short: 'EN', lang: 'en' },
@@ -380,10 +380,10 @@ export const LOCALES = {
 };
 export function getLocale(path = window.location.pathname) {
   const seg = path.split('/')[1];
-  return LOCALES[seg] && seg !== 'en' ? seg : 'en';
+  return LOCALES[seg] ? seg : 'en';
 }
 export function localePath(path, loc = getLocale()) {
-  return loc === 'en' ? path : `/${loc}${path}`;
+  return `/${loc}${stripLocale(path)}`;
 }"""),
          code("""// blocks/header/header.js (excerpt)
 const navPath = navMeta ? new URL(navMeta, window.location).pathname : localePath('/nav');
@@ -403,17 +403,15 @@ document.documentElement.lang = LOCALES[getLocale()].lang;"""),
 <link rel="alternate" hreflang="x-default" href="https://www.example.com/faq">"""),
          note('If a language is not listed in <code>translations</code>, the switcher sends the visitor to that language home page instead of a missing page.', 'tip')),
         sec('<h3>4. Fall back to English for pages you have not translated</h3><p>German and Chinese have only some pages. The guides list reads the English index and, per language, replaces an entry with its translation when one exists. Entries without a translation stay in English and show an "Only in English" badge, so the list is never empty and no link is dead. Add a translated page and the badge disappears on its own.</p>'),
-        sec('<h3>5. One query index per language</h3><p>Each language has its own index so search and lists never mix languages. Add the language folder to <code>helix-query.yaml</code>, and exclude it from the English index:</p>',
+        sec('<h3>5. One query index per language</h3><p>Each language has its own index so search and lists never mix languages. Add one index per language folder to <code>helix-query.yaml</code>:</p>',
          code("""indices:
-  site:
+  en:
     include:
-      - /**
+      - /en/**
     exclude:
-      - /nav
-      - /footer
-      - /de/**
-      - /zh/**
-    target: /query-index.json
+      - /en/nav
+      - /en/footer
+    target: /en/query-index.json
   de:
     include:
       - /de/**
@@ -434,10 +432,10 @@ document.documentElement.lang = LOCALES[getLocale()].lang;"""),
     default: en
     languages:
       en:
-        source: /query-index.json
+        source: /en/query-index.json
         destination: /sitemap-en.xml
         hreflang: en
-        alternate: /{path}
+        alternate: /en/{path}
       de:
         source: /de/query-index.json
         destination: /sitemap-de.xml
@@ -1056,4 +1054,5 @@ footer = ('<body><header></header><main>'
   '<div><p>Presented by <strong style="display:inline"><a href="/embitel">Embitel Technologies</a></strong> · <a href="/embitel">Build your Edge Delivery Services site with us</a>. Example guides for Edge Delivery Services authored in da.live. All names in the examples are placeholders.</p></div>'
   '</main><footer></footer></body>')
 open(os.path.join(OUT, 'footer.html'), 'w').write(footer)
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'restructure.py'), encoding='utf-8').read(), 'restructure.py', 'exec'))
 print(sorted(os.listdir(OUT)))

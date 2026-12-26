@@ -1,5 +1,5 @@
 import fetchGuides from '../../scripts/guides.js';
-import { t } from '../../scripts/i18n.js';
+import { t, localePath } from '../../scripts/i18n.js';
 
 let guidesPromise;
 
@@ -28,7 +28,7 @@ export default function addNavSearch(nav) {
   const wrap = document.createElement('form');
   wrap.className = 'nav-search';
   wrap.setAttribute('role', 'search');
-  wrap.action = '/guides';
+  wrap.action = localePath('/guides');
   wrap.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <input type="search" name="q" placeholder="${t('searchPlaceholder')}" autocomplete="off" aria-label="${t('searchLabel')}" aria-controls="nav-search-results" aria-expanded="false">
     <ul id="nav-search-results" class="nav-search-results" role="listbox" hidden></ul>`;

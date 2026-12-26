@@ -1,5 +1,6 @@
 /**
- * Locale helpers. English lives at the site root, every other language in its own folder.
+ * Locale helpers. Every language, English included, lives in its own folder: /en/, /de/, /zh/.
+ * The site root only redirects to /en/ (see the redirects sheet).
  * To add a language: add it to LOCALES, add a column to STRINGS, create the /<code>/ folder.
  */
 export const LOCALES = {
@@ -74,29 +75,28 @@ const STRINGS = {
  */
 export function getLocale(path = window.location.pathname) {
   const first = path.split('/')[1];
-  return first && first !== DEFAULT_LOCALE && LOCALES[first] ? first : DEFAULT_LOCALE;
+  return first && LOCALES[first] ? first : DEFAULT_LOCALE;
 }
 
 /**
  * Removes the locale folder from a path.
  * @param {string} path a pathname
- * @returns {string} the path as it is in the default language
+ * @returns {string} the path without a language folder, e.g. /setup
  */
 export function stripLocale(path) {
-  const loc = getLocale(path);
-  return loc === DEFAULT_LOCALE ? path : path.replace(new RegExp(`^/${loc}(?=/|$)`), '') || '/';
+  const first = path.split('/')[1];
+  return first && LOCALES[first] ? path.replace(`/${first}`, '') || '/' : path;
 }
 
 /**
  * Builds the path of a page in a language.
- * @param {string} path default-language path, e.g. /setup
+ * @param {string} path a path with or without a language folder, e.g. /setup
  * @param {string} loc locale code
  * @returns {string} e.g. /de/setup
  */
 export function localePath(path, loc = getLocale()) {
   const base = stripLocale(path);
-  if (loc === DEFAULT_LOCALE) return base;
-  return `/${loc}${base === '/' ? '/' : base}`;
+  return `/${loc}${base}`;
 }
 
 /**

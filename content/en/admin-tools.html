@@ -1,0 +1,206 @@
+<body><header></header><main><div>
+<p><em>Learn how to use tools.aem.live to manage an AEM Edge Delivery site: bulk publish and unpublish, page status, users, logs, config and more. Step by step.</em></p>
+<p>tools.aem.live is Adobe's Admin Tools site for AEM Edge Delivery Services. After an Edge Delivery site goes live, the work moves to administration: adding users and roles, setting headers and robots.txt, bulk publishing and unpublishing hundreds of pages at once, checking page status and reading who did what in the logs. Most of this lives on one site, tools.aem.live.</p>
+<p>This article walks through those tools one by one, using the screens as they appear today. Six of the form screens appear as real screenshots with placeholder names typed in. Where a step still has a "Screenshot to take" note, that screen shows live data, so add your own image after you hide names and emails. Names are placeholders: org example-org, site example-site.</p>
+<p>I opened every tool listed here in a signed-in browser and read its screen. I did not change any configuration, and I did not run any operation. Where a step depends on data that only appears after you submit a form, I say so, because I have not seen those results.</p>
+<h2>What is tools.aem.live? The tool map</h2>
+<p>The home page has a filter box ("Filter tools.."), a "Recently Used Tools" row, and a menu with three groups.</p>
+<p><strong>Setup &amp; Configure</strong></p>
+<ul>
+<li><p>Admin Edit: make calls to Admin API endpoints</p></li>
+<li><p>Site Admin: manage all the sites in an org</p></li>
+<li><p>User Admin: manage org and site users and roles</p></li>
+<li><p>CDN Setup: validate and set up your CDN and production host</p></li>
+<li><p>Index Admin: view and manage website indices</p></li>
+<li><p>Sitemap Admin: view and manage sitemap configurations</p></li>
+<li><p>Robots.txt Editor: edit robots.txt for your site</p></li>
+<li><p>HTTP Headers Editor: set custom headers for CORS, CSP and more</p></li>
+<li><p>Simple Config Editor: a simple key and value table for site configuration</p></li>
+</ul>
+<p><strong>Publish &amp; Manage</strong></p>
+<ul>
+<li><p>Bulk Operations: preview, publish, index, unpublish and unpreview in bulk</p></li>
+<li><p>Page Status: see the preview and publish status of pages</p></li>
+<li><p>Snapshot Admin: manage snapshots for a site</p></li>
+<li><p>Version Admin: view and manage versions of site, profile and org configurations</p></li>
+</ul>
+<p><strong>Dev &amp; Diagnostics</strong></p>
+<ul>
+<li><p>Log Viewer: read the audit logs for your projects</p></li>
+<li><p>Error Analyzer, Site Query, Deep PSI Compare, SVG Doctor, MP4 Doctor and JSON2HTML Simulator (several are marked experimental)</p></li>
+</ul>
+<p>Screenshot to take: the tools.aem.live home page with the menu open, so all three groups show. Crop out bookmarks and your avatar.</p>
+<h2>Step 1: Sign in</h2>
+<p>The tools use your Sidekick sign-in. Two of them say so on screen. Site Admin says to make sure you are logged into Sidekick on a project of the organization you select. Log Viewer says to log in to the AEM Sidekick for the relevant site in a separate tab, then return.</p>
+<div class="steps"><div><div><p>Open your site, for example https://main--example-site--example-org.aem.page, in Chrome with the AEM Sidekick installed.</p></div></div><div><div><p>Select the Sidekick icon, choose <strong>Sign in</strong>, and finish the Adobe sign-in.</p></div></div><div><div><p>In a new tab, open https://tools.aem.live.</p></div></div><div><div><p>At the top right of the page, find the round avatar button, labelled "Manage projects and sign in". Select it if you need to sign in or switch project.</p></div></div><div><div><p>Open the tool you want from the home page or the menu at the top left.</p></div></div></div>
+<p>Screenshot to take: the Sidekick on your site, with the signed-in state showing. Blur your name and email.</p>
+<p>Screenshot to take: the top bar of tools.aem.live, with the "Admin Tools" menu and the avatar button at the right.</p>
+<p>If you get an access error, the role is usually the cause, not the sign-in. Step 3 explains roles.</p>
+<h2>Step 2: List your sites in Site Admin</h2>
+<p>Site Admin is at https://tools.aem.live/tools/site-admin/index.html. Its description reads "Manage the sites of an org, or a single site you have access to."</p>
+<div class="steps"><div><div><p>Open Site Admin.</p></div></div><div><div><p>In <strong>Organization</strong>, type your org name, example-org. The field can arrive prefilled with another value, so check it.</p></div></div><div><div><p>Leave <strong>Site (optional)</strong> empty to see every site in the org. Type example-site to look at one site.</p></div></div><div><div><p>Select <strong>List</strong>. Select <strong>Reset</strong> to clear the form.</p></div></div></div>
+<p>If the list loads, your sign-in and role work. If it does not, go back to Step 1 and confirm you are signed in to Sidekick on a project of the same org.</p>
+<div class="figure"><div><div>/images/admin-tools/image1.png</div><div>Site Admin with example-org typed in the Organization field, before selecting List</div></div></div>
+<p><em>Site Admin: type the organization, leave Site empty to list all sites, then select List.</em></p>
+<p>Screenshot to take: the list after you select List. Blur or rename real site names.</p>
+<h2>Step 3: Add users and roles in User Admin</h2>
+<p>User Admin is at https://tools.aem.live/tools/user-admin/index.html. It says: "Manage users and their roles for your organization or site."</p>
+<div class="steps"><div><div><p>Open User Admin.</p></div></div><div><div><p>Enter the <strong>Organization</strong>.</p></div></div><div><div><p>For <strong>Site (optional)</strong>, leave it blank to manage org-level users, or enter example-site to manage access for that one site only.</p></div></div><div><div><p>Select <strong>Fetch Users</strong>. Select <strong>Reset</strong> to start over.</p></div></div></div>
+<p>I stopped at the form, so I have not seen the user list or the add and remove controls. Open them in your own session and note the button labels before you write them into your article.</p>
+<p>Which role should each person get? The Admin API documentation defines these:</p>
+<ul>
+<li><p>basic_author: preview, code and cache work, no live publish</p></li>
+<li><p>basic_publish: the same, plus live publish and delete</p></li>
+<li><p>author: adds editing, snapshots, logs and starting jobs</p></li>
+<li><p>publish: everything in author, plus publish and delete</p></li>
+<li><p>develop: everything in author, plus code write and delete</p></li>
+<li><p>config: reads the redacted configuration only</p></li>
+<li><p>config_admin: everything in publish, plus full configuration read and write</p></li>
+<li><p>admin: all permissions</p></li>
+</ul>
+<p>Give people the smallest role that does the job. Authors who only preview need author. People who publish need publish. Log access needs a role that includes log read. If a person gets a 403 when creating a site or opening the Log Viewer, Adobe's support article says to give them the Org Admin role for the org.</p>
+<div class="figure"><div><div>/images/admin-tools/image2.png</div><div>User Admin with the organization filled in and the Site field empty, before Fetch Users</div></div></div>
+<p><em>User Admin: with Site empty you manage org-level users. Fill Site to manage site-specific access.</em></p>
+<p>Screenshot to take: User Admin after Fetch Users, showing the list. Blur all email addresses.</p>
+<p>Screenshot to take: the add-user form or dialog, with a test email address and a role chosen.</p>
+<h2>Step 4: Edit configuration values in the Simple Config Editor</h2>
+<p>The Simple Config Editor is at https://tools.aem.live/tools/simple-config-editor/index.html. It shows site configuration properties in a simple table and, by its own description, only the properties that start with cdn, access or metadata.</p>
+<div class="steps"><div><div><p>Open the tool.</p></div></div><div><div><p>Enter <strong>Organization</strong> and <strong>Site</strong>.</p></div></div><div><div><p>Select <strong>Load Config</strong>.</p></div></div><div><div><p>Edit the values in the table. Use <strong>Show log</strong> to see what the tool did.</p></div></div><div><div><p>Select <strong>Reset</strong> to discard your changes in the form.</p></div></div></div>
+<p>I did not load a configuration, so I have not seen the table or the save control. Check how saving works before you document it.</p>
+<p>Screenshot to take: the Simple Config Editor with a loaded table, trimmed to a few metadata rows. Remove tokens and secrets.</p>
+<h2>Step 5: Set HTTP headers</h2>
+<p>The HTTP Headers Editor is at https://tools.aem.live/tools/headers-edit/index.html. Its home page description is "Set custom HTTP headers for CORS, CSP and more."</p>
+<div class="steps"><div><div><p>Open the tool and enter <strong>Organization</strong> and <strong>Site</strong>.</p></div></div><div><div><p>Select <strong>Fetch</strong> to load the current headers.</p></div></div><div><div><p>Add or change a header, keyed by a path pattern such as /**, with a header name and value.</p></div></div><div><div><p>Save, then test the header on the .aem.page URL.</p></div></div></div>
+<p>Steps 3 and 4 follow the configuration documentation, which stores headers by path pattern. I did not load a site, so confirm the layout of the editor on your screen.</p>
+<p>Screenshot to take: the editor after Fetch, with one /** entry visible.</p>
+<h2>Step 6: Edit robots.txt</h2>
+<p>The robots.txt Editor is at https://tools.aem.live/tools/robots-edit/index.html.</p>
+<div class="steps"><div><div><p>Enter <strong>Organization</strong> and <strong>Site</strong>, then select <strong>Fetch</strong>.</p></div></div><div><div><p>The <strong>robots.txt Content</strong> box fills with the current file. Edit it, for example to add Sitemap: https://main--example-site--example-org.aem.live/sitemap.xml.</p></div></div><div><div><p>Select <strong>Save</strong>.</p></div></div><div><div><p>Open /robots.txt on the site to check the result.</p></div></div></div>
+<p>Screenshot to take: the editor with the content box filled with a short example file.</p>
+<h2>Step 7: Check and set up your CDN</h2>
+<p>CDN Setup is at https://tools.aem.live/tools/cdn-setup/index.html. It configures your CDN to purge outdated content on your production domain whenever an author publishes. Per its description, you select your site, choose a CDN provider and validate your credentials before saving. It links to the BYO CDN documentation.</p>
+<div class="steps"><div><div><p>Enter <strong>Organization</strong> and <strong>Site</strong>, then select <strong>Fetch</strong>.</p></div></div><div><div><p>Choose your CDN provider.</p></div></div><div><div><p>Enter the credentials your provider asks for, and run the validation.</p></div></div><div><div><p>Save only after the validation passes.</p></div></div></div>
+<p>I only saw the first form, so provider names and field labels are not confirmed here. Never paste a real token into a screenshot.</p>
+<p>Screenshot to take: the form after Fetch, with the provider list open and every secret field empty.</p>
+<h2>Step 8: Manage indexes and sitemaps</h2>
+<p>Index Admin (/tools/index-admin/index.html) and Sitemap Admin (/tools/sitemap-admin/index.html) have the same layout: <strong>Organization</strong>, <strong>Site</strong>, <strong>Fetch</strong>, then a list headed <strong>Indices</strong> or <strong>Sitemaps</strong> with an <strong>Add Index</strong> or <strong>Add Sitemap</strong> button. Each links to its documentation.</p>
+<div class="steps"><div><div><p>Enter the org and site and select <strong>Fetch</strong>.</p></div></div><div><div><p>Review the existing entries.</p></div></div><div><div><p>To add one, select <strong>Add Index</strong> or <strong>Add Sitemap</strong> and fill the form. Each page links to its documentation for the exact fields.</p></div></div><div><div><p>Save, then check /query-index.json or /sitemap.xml on the .aem.page site.</p></div></div></div>
+<p>Screenshot to take: Index Admin after Fetch, with the Indices list.</p>
+<p>Screenshot to take: Sitemap Admin after Fetch, with the Sitemaps list.</p>
+<h2>Step 9: Make any other Admin API call in Admin Edit</h2>
+<p>Admin Edit (/tools/admin-edit/index.html) is the generic tool. It has an <strong>Admin URL</strong> field, a <strong>Fetch</strong> button, a <strong>Body</strong> editor, a <strong>Method</strong> selector and a <strong>Save</strong> button, and it points to aem.live/docs/admin for supported calls. Use it when no dedicated tool exists. Because it can send any call, treat it as a power tool and test on a copy of the site first.</p>
+<div class="figure"><div><div>/images/admin-tools/image3.png</div><div>Admin Edit with an Admin URL typed in, before selecting Fetch</div></div></div>
+<p><em>Admin Edit: paste an Admin API URL, select Fetch, then edit the Body and save.</em></p>
+<h2>Step 10: Run bulk operations</h2>
+<p>Bulk Operations is at https://tools.aem.live/tools/bulk/index.html. The page says it "provides an interface for preview, publish, index, unpublish, and unpreview operations, grouped by organization, site, and branch." It covers unpublish and unpreview as well, which the da.live Bulk app page I read does not mention.</p>
+<div class="steps"><div><div><p>Collect the page URLs, one per line. The form says "aem page &amp; live URLs supported", so you can paste .aem.page or .aem.live URLs, for example https://main--example-site--example-org.aem.page/en/products/overview.</p></div></div><div><div><p>Paste them into the <strong>URLs</strong> box.</p></div></div><div><div><p>Select the <strong>Operation</strong> field. A list opens with preview, publish, index, unpublish and more below it (unpreview).</p></div></div><div><div><p>Pick an operation. Run preview first, check a few pages, then run publish on the same list.</p></div></div><div><div><p>Look at the two checkboxes next to <strong>Run</strong>: <strong>Go Slow</strong> and <strong>Force Update</strong>. I did not test them, so check what they do in the AEM documentation or by trying them on two pages before you rely on them.</p></div></div><div><div><p>Select <strong>Run</strong>.</p></div></div></div>
+<p>I did not run an operation, so I have not seen the progress or result display. Run a batch of two or three test pages and describe what you see.</p>
+<p>Good habits:</p>
+<ul>
+<li><p>Publish nav, footer and shared fragments together with the pages that use them.</p></li>
+<li><p>Use the same list for preview and publish so nothing is left behind.</p></li>
+<li><p>Use unpublish to take pages off the live site and unpreview to remove them from the preview site. Test the order on one page first.</p></li>
+<li><p>Check the Log Viewer afterwards (Step 14).</p></li>
+</ul>
+<p>Screenshot to take: Bulk Operations with three example URLs pasted and the Operation list open.</p>
+<p>Screenshot to take: the page after you select Run on a small test batch, showing the results.</p>
+<p>On the da.live side there is also a Bulk app, which can collect URLs from selected documents with <strong>Share</strong>. Use it to build the list, then paste it here if you prefer this tool.</p>
+<h2>Step 11: Check page status in bulk</h2>
+<p>Page Status is at https://tools.aem.live/tools/page-status/index.html. It is called the Bulk Page Status Viewer, and it "displays the current preview/publish status of a site or subpath in a site."</p>
+<div class="steps"><div><div><p>Enter <strong>Organization</strong> and <strong>Site</strong>.</p></div></div><div><div><p>In <strong>Path</strong>, leave it blank for the whole site, or enter a subpath such as /en/ or /blog/.</p></div></div><div><div><p>Select <strong>Submit</strong>.</p></div></div><div><div><p>Use the <strong>Filter status by</strong> controls. The columns are Path, Redirect, Status, Source Modified, Last Preview and Last Publish.</p></div></div><div><div><p>Select <strong>Download CSV</strong> to save the table. A <strong>Content Diff</strong> button is also on the page.</p></div></div></div>
+<p>Use it before and after a bulk publish. Pages whose Last Publish date is older than Source Modified still need publishing.</p>
+<div class="figure"><div><div>/images/admin-tools/image4.png</div><div>Bulk Page Status with example-org, example-site and the path /en/ entered, before Submit</div></div></div>
+<p><em>Page Status: leave Path blank for the whole site, or enter a subpath such as /en/.</em></p>
+<p>Screenshot to take: the result table with a few rows. Blur real page paths if they reveal a project.</p>
+<h2>Step 12: Stage releases with Snapshot Admin</h2>
+<p>Snapshot Admin is at https://tools.aem.live/tools/snapshot-admin/index.html. The form has <strong>Organization</strong>, <strong>Site</strong>, <strong>Load Snapshots</strong> and <strong>Reset</strong>. A snapshot is a staged set of pages you can review before publishing them together. The author role can write and delete snapshots.</p>
+<div class="steps"><div><div><p>Enter the org and site.</p></div></div><div><div><p>Select <strong>Load Snapshots</strong> to see the existing ones.</p></div></div><div><div><p>Open a snapshot to review it before publishing.</p></div></div></div>
+<p>I did not load snapshots, so the controls for creating and publishing one are not described here. See the AEM snapshots documentation, then add the exact steps.</p>
+<p>Screenshot to take: Snapshot Admin after Load Snapshots, with one test snapshot.</p>
+<h2>Step 13: Roll back a configuration with Version Admin</h2>
+<p>Version Admin is at https://tools.aem.live/tools/version-admin/index.html. Its description is "View and Manage different versions of configurations for Sites, Profiles and Orgs."</p>
+<div class="steps"><div><div><p>Open <strong>Type</strong> and choose <strong>Site</strong>, <strong>Organization</strong> or <strong>Profile</strong>.</p></div></div><div><div><p>Fill in the org, and the site or profile name that the type asks for.</p></div></div><div><div><p>Select <strong>Fetch Versions</strong>. Select <strong>Reset</strong> to start again.</p></div></div><div><div><p>Compare versions and restore an older one if a change broke the site.</p></div></div></div>
+<p>Steps 3 and 4 describe what the tool is for. I did not fetch versions, so confirm the restore control on your screen.</p>
+<div class="figure"><div><div>/images/admin-tools/image5.png</div><div>Version Admin with Type set to Site and the organization and site filled in</div></div></div>
+<p><em>Version Admin: choose Site, Organization or Profile, fill the fields, then select Fetch Versions.</em></p>
+<p>Screenshot to take: the version list after Fetch Versions.</p>
+<h2>Step 14: Read the audit log in the Log Viewer</h2>
+<p>The Log Viewer is at https://tools.aem.live/tools/log-viewer/index.html. It says: "Access to audit logs is determined by user permissions." It also tells you to log in to the AEM Sidekick for the relevant site in a separate tab, then return to the tool.</p>
+<div class="steps"><div><div><p>Sign in to Sidekick on your site in another tab.</p></div></div><div><div><p>Open the Log Viewer.</p></div></div><div><div><p>Enter <strong>Organization</strong> and <strong>Site</strong>.</p></div></div><div><div><p>Choose a <strong>Timeframe</strong>.</p></div></div><div><div><p>Select <strong>Submit</strong>. Before you submit, the table says "Submit the form above to display logs."</p></div></div><div><div><p>Narrow the results with <strong>Filter logs by</strong>: Timestamp, Route, User, Source, Path(s) / Details, Method, Status, IP and Duration.</p></div></div><div><div><p>Select <strong>Download CSV</strong> to keep a copy.</p></div></div><div><div><p>Select <strong>Reset</strong> to start again.</p></div></div></div>
+<p>The audit log records successful Admin operations such as preview, live, index, cache, code, config, sitemap and job, and logs are kept indefinitely according to the AEM documentation. Use it to answer who published a page, when a bulk job ran and who changed the configuration. Reading logs needs a role that includes log read, such as author.</p>
+<p>I did not submit the form, so the exact timeframe choices and the layout of rows are not described here.</p>
+<div class="figure"><div><div>/images/admin-tools/image6.png</div><div>Log Viewer form with organization, site and the Last 24 hours timeframe, before Submit</div></div></div>
+<p><em>Log Viewer: you need to be signed in to the AEM Sidekick for the site in another tab first.</em></p>
+<p>Screenshot to take: the results table with a few preview and live rows. Blur user emails and IP addresses.</p>
+<h2>Step 15: Translate the site</h2>
+<p>Translation runs in da.live, not on tools.aem.live, so this step stays short. After you translate, run the bulk operations from Step 10 on the new language folder.</p>
+<div class="steps"><div><div><p>In da.live, open the Traverse app, enter /example-org/example-site/en, select <strong>Crawl</strong>, then <strong>Copy list</strong>.</p></div></div><div><div><p>Open the Translate app. Enter a project title such as example-site-fr and paste the URLs.</p></div></div><div><div><p>Select <strong>Next</strong>, check the validated URLs, then select <strong>Next</strong> again.</p></div></div><div><div><p>Choose the target language and select <strong>Create project</strong>.</p></div></div><div><div><p>On the project page, select <strong>Send all for translation</strong>, then review the fr folder.</p></div></div><div><div><p>Run Bulk Operations with preview, check a sample, then publish.</p></div></div></div>
+<p>Google Translate is the default and needs no credentials. Other services need keys in translate-keys.json. My multilingual guide covers link fixing, switchers and sitemaps for each language.</p>
+<p>Screenshot to take: the Traverse app after a crawl, with the Copy list button.</p>
+<p>Screenshot to take: the Translate app with the title, URLs and target language filled in.</p>
+<p>Screenshot to take: the translation project page after documents come back.</p>
+<h2>Step 16: The diagnostic tools</h2>
+<p>Three more tools sit under Dev &amp; Diagnostics. I read only their home page descriptions, so use them as pointers.</p>
+<ul>
+<li><p><strong>Site Query</strong> (experimental): "Search all of your site's content to find block usage, text, and more." Useful before you rename or remove a block.</p></li>
+<li><p><strong>Error Analyzer</strong>: analyzes JavaScript errors on your site from Operational Telemetry data.</p></li>
+<li><p><strong>JSON2HTML Simulator</strong>: build and test Mustache templates for your JSON endpoints.</p></li>
+</ul>
+<p>Deep PSI Compare, SVG Doctor and MP4 Doctor handle performance comparison and media optimization.</p>
+<h2>Checklist</h2>
+<ul>
+<li><p>Sidekick installed and signed in on a project of your org</p></li>
+<li><p>Site Admin lists your sites</p></li>
+<li><p>Users have the smallest role that works, and Org Admin is limited to site creators and log readers</p></li>
+<li><p>Headers and robots.txt are set in their editors, and the old repository files are removed</p></li>
+<li><p>Indexes and sitemaps show in Index Admin and Sitemap Admin</p></li>
+<li><p>CDN Setup validated before saving</p></li>
+<li><p>Bulk preview checked on .aem.page before bulk publish</p></li>
+<li><p>Page Status confirms nothing is left unpublished</p></li>
+<li><p>Version Admin shows the last known good configuration</p></li>
+<li><p>The Log Viewer confirms recent operations</p></li>
+</ul>
+<h2>Common problems</h2>
+<ul>
+<li><p><strong>A tool shows an access error or an empty result:</strong> you are not signed in to Sidekick on a project of that org, or your role lacks the permission. Sign in again and check your role in User Admin.</p></li>
+<li><p><strong>403 when creating a site or opening the Log Viewer:</strong> Adobe's support article says Site Admin alone is not enough. Give the user the Org Admin role for the org.</p></li>
+<li><p><strong>Org field shows the wrong value:</strong> some forms arrive prefilled. Retype your org before you submit.</p></li>
+<li><p><strong>Bulk run skips pages:</strong> check the URLs are full .aem.page or .aem.live URLs, one per line.</p></li>
+<li><p><strong>Published page looks old:</strong> check Last Publish against Source Modified in Page Status, then preview and publish again.</p></li>
+<li><p><strong>A configuration change broke the site:</strong> open Version Admin, fetch the versions and go back to the last good one.</p></li>
+</ul>
+<h2>Screenshot shot list</h2>
+<p>Six screenshots are already in the guide: Site Admin, User Admin, Admin Edit, Page Status, Version Admin and Log Viewer, all before you submit. Take the rest with test data. Use a 1600 px wide window, light theme, and crop to the relevant area. The tools show your real org, so retype it as example-org before capturing, or blur it afterwards.</p>
+<div class="steps"><div><div><p>Home page with the menu open, all three groups visible</p></div></div><div><div><p>Sidekick signed in on your site (blur name and email)</p></div></div><div><div><p>Top bar of tools.aem.live with the menu and avatar button</p></div></div><div><div><p>Site Admin with the org typed in</p></div></div><div><div><p>Site Admin list result (blur site names)</p></div></div><div><div><p>User Admin form before Fetch Users</p></div></div><div><div><p>User Admin list after Fetch Users (blur emails)</p></div></div><div><div><p>User Admin add-user form with a test email and a role</p></div></div><div><div><p>Simple Config Editor with a loaded table (no secrets)</p></div></div><div><div><p>HTTP Headers Editor after Fetch</p></div></div><div><div><p>robots.txt Editor with example content</p></div></div><div><div><p>CDN Setup form with the provider list open (no secrets)</p></div></div><div><div><p>Index Admin after Fetch</p></div></div><div><div><p>Sitemap Admin after Fetch</p></div></div><div><div><p>Admin Edit with a read-only URL typed in</p></div></div><div><div><p>Bulk Operations with three URLs and the Operation list open</p></div></div><div><div><p>Bulk Operations after Run on a small test batch</p></div></div><div><div><p>Page Status with a path entered</p></div></div><div><div><p>Page Status result table</p></div></div><div><div><p>Snapshot Admin after Load Snapshots</p></div></div><div><div><p>Version Admin with Type set to Site</p></div></div><div><div><p>Version Admin version list</p></div></div><div><div><p>Log Viewer form before Submit</p></div></div><div><div><p>Log Viewer results (blur emails and IPs)</p></div></div><div><div><p>Traverse app after a crawl</p></div></div><div><div><p>Translate app with the project filled in</p></div></div><div><div><p>Translation project page after documents return</p></div></div></div>
+<p>Before you publish, check that no image shows a token, a secret, a real email address or a real project name.</p>
+<h2>Frequently asked questions about tools.aem.live</h2>
+<p><strong>What is tools.aem.live?</strong></p>
+<p>It is the Admin Tools site for AEM Edge Delivery Services. It groups tools for setup and configuration, publishing and monitoring, and developer diagnostics.</p>
+<p><strong>Can I unpublish many pages at once?</strong></p>
+<p>Yes. Bulk Operations supports preview, publish, index, unpublish and unpreview, with Go Slow and Force Update options.</p>
+<p><strong>How do I see which pages are published?</strong></p>
+<p>Use Page Status. Enter the organization, the site and, if you want, a path such as /en/, then select Submit. You can download the result as CSV.</p>
+<p><strong>Where can I see who changed what?</strong></p>
+<p>In Log Viewer. Sign in to the AEM Sidekick for the site in another tab first, then enter the organization, site and a timeframe.</p>
+<p><strong>How do I add a user and give them a role?</strong></p>
+<p>Use User Admin. Leave Site empty to manage org-level users, or fill it to manage site-specific access.</p>
+<p><strong>Do I need to sign in?</strong></p>
+<p>Yes, for most tools. Step 1 explains how to sign in.</p>
+<h2>Related guides</h2>
+<ul>
+<li><p>[Add a link to your post on deleted pages that stay live]</p></li>
+<li><p>[Add a link to your post on translating an Edge Delivery site]</p></li>
+</ul>
+<h2>Sources</h2>
+<p>Pages opened for this guide:</p>
+<ul>
+<li><p>tools.aem.live: <a href="https://tools.aem.live/">home</a> and each tool page named above, opened and read in a signed-in browser</p></li>
+<li><p><a href="https://aem.live/docs/config-service-setup">Setting up the configuration service</a></p></li>
+<li><p><a href="https://www.aem.live/docs/auditlog">Audit log and log viewer</a></p></li>
+<li><p><a href="https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-42764">Resolve 403 errors when creating EDS sites or accessing Log Viewer</a></p></li>
+<li><p><a href="https://www.aem.live/docs/ew/authoring/bulk-operations">Bulk operations (da.live app)</a></p></li>
+<li><p><a href="https://www.aem.live/docs/authentication-setup-authoring">Configuring authentication for authors</a></p></li>
+<li><p><a href="https://www.aem.live/docs/ew/administering/permissions">Permissions and security</a></p></li>
+</ul>
+<p>What I did not see: results that appear after you submit a form, the add-user controls, the save controls of the editors, what Go Slow and Force Update do, and the Admin Edit method list. Try each on a test site and update the steps. The role list comes from the Admin API documentation, not from a screen.</p>
+</div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/aem-edge-delivery-admin-tools-a-step-by-step-guide-to-tools-aem-live-32c7f3626a54">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>AEM Edge Delivery Admin Tools: A Step-by-Step Guide to tools.aem.live</div></div><div><div>description</div><div>Operate a site from tools.aem.live: bulk preview and publish, index and cache tools, redirects and more.</div></div><div><div>tags</div><div>eds, admin tools, tools.aem.live</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Tools</div></div><div><div>order</div><div>17</div></div><div><div>image</div><div>/images/thumbs/admin-tools.jpg</div></div></div></div></main><footer></footer></body>

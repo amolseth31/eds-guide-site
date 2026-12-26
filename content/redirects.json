@@ -1,0 +1,104 @@
+{
+  "total": 24,
+  "limit": 24,
+  "offset": 0,
+  "data": [
+    {
+      "Source": "/",
+      "Destination": "/en/"
+    },
+    {
+      "Source": "/add-site-to-cloud-manager",
+      "Destination": "/en/add-site-to-cloud-manager"
+    },
+    {
+      "Source": "/admin-tools",
+      "Destination": "/en/admin-tools"
+    },
+    {
+      "Source": "/assets",
+      "Destination": "/en/assets"
+    },
+    {
+      "Source": "/build-your-site",
+      "Destination": "/en/build-your-site"
+    },
+    {
+      "Source": "/content-fragments",
+      "Destination": "/en/content-fragments"
+    },
+    {
+      "Source": "/create-a-block",
+      "Destination": "/en/create-a-block"
+    },
+    {
+      "Source": "/dalive-config",
+      "Destination": "/en/dalive-config"
+    },
+    {
+      "Source": "/embitel",
+      "Destination": "/en/embitel"
+    },
+    {
+      "Source": "/faq",
+      "Destination": "/en/faq"
+    },
+    {
+      "Source": "/glossary",
+      "Destination": "/en/glossary"
+    },
+    {
+      "Source": "/guides",
+      "Destination": "/en/guides"
+    },
+    {
+      "Source": "/locales",
+      "Destination": "/en/locales"
+    },
+    {
+      "Source": "/metadata",
+      "Destination": "/en/metadata"
+    },
+    {
+      "Source": "/migrate-to-eds",
+      "Destination": "/en/migrate-to-eds"
+    },
+    {
+      "Source": "/official-docs",
+      "Destination": "/en/official-docs"
+    },
+    {
+      "Source": "/search",
+      "Destination": "/en/search"
+    },
+    {
+      "Source": "/setup",
+      "Destination": "/en/setup"
+    },
+    {
+      "Source": "/stale-page-check-utility",
+      "Destination": "/en/stale-page-check-utility"
+    },
+    {
+      "Source": "/stale-pages",
+      "Destination": "/en/stale-pages"
+    },
+    {
+      "Source": "/starter-code",
+      "Destination": "/en/starter-code"
+    },
+    {
+      "Source": "/translate-site",
+      "Destination": "/en/translate-site"
+    },
+    {
+      "Source": "/create-carousel-block",
+      "Destination": "/en/create-a-block"
+    },
+    {
+      "Source": "/languages",
+      "Destination": "/en/translate-site"
+    }
+  ],
+  ":type": "sheet"
+}

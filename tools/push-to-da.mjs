@@ -50,10 +50,11 @@ if (!flags.includes('--no-assets')) {
 
 const dir = join(root, 'content');
 // includes locale folders such as content/de and content/zh
-for (const file of (await walk(dir)).filter((f) => f.endsWith('.html'))) {
-  const slug = file.split('\\').join('/').replace('.html', '').replace(/(^|\/)index$/, '$1').replace(/\/$/, '') || 'index';
+for (const file of (await walk(dir)).filter((f) => f.endsWith('.html') || f.endsWith('.json'))) {
+  const isJson = file.endsWith('.json');
+  const slug = isJson ? file.split('\\').join('/') : file.split('\\').join('/').replace('.html', '').replace(/(^|\/)index$/, '$1').replace(/\/$/, '') || 'index';
   const daPath = `${file.split('\\').join('/')}`;
-  const res = await upload(daPath, join(dir, file), 'text/html');
+  const res = await upload(daPath, join(dir, file), isJson ? 'application/json' : 'text/html');
   console.log(res.ok ? 'uploaded' : `FAILED ${res.status}`, daPath);
   if (res.ok && flags.includes('--preview')) {
     const p = await fetch(`https://admin.hlx.page/preview/${org}/${site}/main/${slug === 'index' ? '' : slug}`, {

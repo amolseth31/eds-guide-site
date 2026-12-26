@@ -1,17 +1,14 @@
 version: 1
 
 indices:
-  site:
+  en:
     include:
-      - /**
+      - /en/**
     exclude:
-      - /nav
-      - /footer
-      - /de/**
-      - /zh/**
-      - /fragments/**
-      - /library/**
-    target: /query-index.json
+      - /en/nav
+      - /en/footer
+      - /en/fragments/**
+    target: /en/query-index.json
     properties:
       title:
         select: head > meta[property="og:title"]
@@ -40,6 +37,7 @@ indices:
     exclude:
       - /de/nav
       - /de/footer
+      - /de/fragments/**
     target: /de/query-index.json
     properties:
       title:
@@ -69,6 +67,7 @@ indices:
     exclude:
       - /zh/nav
       - /zh/footer
+      - /zh/fragments/**
     target: /zh/query-index.json
     properties:
       title:

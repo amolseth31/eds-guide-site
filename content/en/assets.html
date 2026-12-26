@@ -1,0 +1,111 @@
+<body><header></header><main><div>
+<p>Dec 14, 2026</p>
+<h2>Overview</h2>
+<p>AEM Assets as a Cloud Service can be connected to da.live so authors insert images and other media from the DAM instead of uploading files into each page. The setup is one environment variable in Cloud Manager plus a few keys in the site configuration; it needs no custom code. This guide covers the setup and the authoring flow, and uses placeholder names throughout: org example-org, site example-site, program pXXXX, environment eYYYY.</p>
+<p>Adobe documents this in <a href="https://www.aem.live/docs/ew/administering/set-up-aem-assets">Set up AEM Assets</a> for Experience Workspace, the da.live authoring environment. The steps below follow that page.</p>
+<h2>Prerequisites</h2>
+<p>You need all of the following before you start:</p>
+<ul>
+<li><p><strong>An AEM as a Cloud Service environment</strong> with either a publish instance or Dynamic Media. An author-only setup is not supported.</p></li>
+<li><p><strong>Cloud Manager access</strong> with permission to change environment configuration.</p></li>
+<li><p><strong>Experience Workspace access</strong> with permission to change the site configuration.</p></li>
+<li><p><strong>The same organization on both sides.</strong> The org you are signed into in Experience Workspace must be the org allowed in AEM.</p></li>
+<li><p><strong>Published assets.</strong> An asset that is not published shows as a broken image in the editor.</p></li>
+<li><p><strong>Your environment hostnames</strong>, in the form author-pXXXX-eYYYY.adobeaemcloud.com (author) and delivery-pXXXX-eYYYY.adobeaemcloud.com (Dynamic Media delivery). Copy the program and environment numbers from Cloud Manager.</p></li>
+</ul>
+<h2>How it fits together</h2>
+<p>The hostname prefix you put in one config key decides how the asset picker behaves. Pick the mode before you configure anything.</p>
+<ul>
+<li><p><strong>Author mode.</strong> Set aem.repositoryId to a value that starts with author-. The picker browses the author tier, with folders, and inserts a delivery URL derived from the environment. Use it when you want folder browsing and standard image delivery.</p></li>
+<li><p><strong>Delivery (Dynamic Media) mode.</strong> Set aem.repositoryId to a value that starts with delivery-. The picker browses the Dynamic Media delivery tier and inserts a Dynamic Media URL. Use it when the assets already live in Dynamic Media.</p></li>
+<li><p><strong>Author plus Dynamic Media mode.</strong> Use an author- repository ID and also set aem.asset.dm.delivery to on. The picker browses the author tier, with folders, and builds a Dynamic Media URL on insert. Use it when you need folder browsing and Dynamic Media features.</p></li>
+</ul>
+<p>Two facts shape the choice. Dynamic Media instances do not support folders in the asset picker, so use the author hostname with aem.asset.dm.delivery if authors need to browse folders. And Adobe recommends Media Bus (the Edge Delivery image optimization service) for final image delivery, with Dynamic Media URLs only when you need features such as Smart Crop or URL transformations.</p>
+<p>In all modes the asset must be published on the AEM side before it renders in the editor and on the Edge Delivery site.</p>
+<h2>Step-by-step configuration</h2>
+<h3>Step 1: Add the environment variable in Cloud Manager</h3>
+<div class="steps"><div><div><p>Open Cloud Manager and select the AEM as a Cloud Service environment you will use for assets.</p></div></div><div><div><p>Open the environment's configuration and add a variable with these values:</p></div></div></div>
+<ul>
+<li><p><strong>Name:</strong> ADOBE_PROVIDED_CLIENT_ID</p></li>
+<li><p><strong>Value:</strong> darkalley (the value Adobe publishes on its setup page)</p></li>
+<li><p><strong>Step Applied:</strong> All</p></li>
+<li><p><strong>Type:</strong> Normal</p></li>
+</ul>
+<div class="steps"><div><div><p>Save. Saving triggers a full restart of the environment, which takes about 10 to 20 minutes.</p></div></div><div><div><p>If the assets pane shows an error afterwards, wait 5 to 10 minutes after Cloud Manager reports the variable as saved, then check again.</p></div></div></div>
+<p><strong>Check:</strong> Cloud Manager shows the variable saved and the environment healthy.</p>
+<div class="figure"><div><div>/images/assets/image1.png</div><div>Cloud Manager environment configuration showing the ADOBE_PROVIDED_CLIENT_ID variable</div></div></div>
+<p><em>Figure 1: The environment variable in Cloud Manager, under the environment's Configuration tab (Add / Update). Illustrative mock-up with placeholder names.</em></p>
+<h3>Step 2: Confirm the assets are published</h3>
+<p>Publish the folders authors will use from AEM Assets. Unpublished assets break in the editor, and an author-only environment is not supported.</p>
+<h3>Step 3: Open the site configuration in Experience Workspace</h3>
+<div class="steps"><div><div><p>Sign in to da.live with the org that is allowed in AEM.</p></div></div><div><div><p>Open the site root example-org/example-site in the content browser.</p></div></div><div><div><p>Select Site Settings in the toolbar, then Config Sheet. The configuration opens as a data sheet of key and value rows. Adobe's page describes a gears icon at the end of the breadcrumbs instead; use whichever entry your version of the interface shows.</p></div></div></div>
+<p>Site-level values override org-level values, so set the keys at the site level unless every site in the org should share them. Some older write-ups configure the same keys at the org level from https://da.live/config#/example-org/.</p>
+<div class="figure"><div><div>/images/assets/image2.png</div><div>da.live site view with the Site Settings menu open, showing Configuration, Permissions and Config Sheet</div></div></div>
+<p><em>Figure 2: The Site Settings menu on the site root. Choose Config Sheet to open the key and value sheet. Illustrative mock-up with placeholder names.</em></p>
+<h3>Step 4: Add the required key</h3>
+<p>Add one row to the data sheet and save:</p>
+<ul>
+<li><p>Key aem.repositoryId, value author-pXXXX-eYYYY.adobeaemcloud.com: turns on author mode.</p></li>
+<li><p>Key aem.repositoryId, value delivery-pXXXX-eYYYY.adobeaemcloud.com: turns on delivery (Dynamic Media) mode.</p></li>
+</ul>
+<p>Use one of the two rows, not both. The author- or delivery- prefix is what selects the mode.</p>
+<div class="figure"><div><div>/images/assets/image3.png</div><div>Site configuration data sheet with the aem.repositoryId key</div></div></div>
+<p><em>Figure 3: The site configuration with the required aem.repositoryId row. Illustrative mock-up with placeholder values.</em></p>
+<h3>Step 5: Add optional keys</h3>
+<ul>
+<li><p><strong>aem.asset.dm.delivery = on:</strong> browse through the author tier, but build Dynamic Media delivery URLs on insert.</p></li>
+<li><p><strong>aem.asset.smartcrop.select = on:</strong> show the Smart Crop dialog when an image is selected; this implies Dynamic Media delivery.</p></li>
+<li><p><strong>aem.assets.prod.origin = a hostname:</strong> override the automatically derived asset URL origin. A value starting with delivery- also activates Dynamic Media delivery.</p></li>
+<li><p><strong>aem.assets.prod.basepath = a path:</strong> override the default /adobe/assets.</p></li>
+<li><p><strong>aem.assets.image.type = link:</strong> insert images as links instead of image tags, for Dynamic Media URLs that must bypass Media Bus.</p></li>
+<li><p><strong>aem.asset.mime.renditions = comma-separated mimetype:renditiontype pairs:</strong> choose the rendition per type; wildcards work. Defaults: images use AVIF, videos use /play, other files use the original.</p></li>
+<li><p><strong>aem.assets.disableLocalUpload = true:</strong> block local image uploads so authors add images only from AEM Assets. Works only when aem.repositoryId is set.</p></li>
+</ul>
+<p>If you want folder browsing and Dynamic Media URLs together, use the author- repository ID with aem.asset.dm.delivery = on.</p>
+<div class="figure"><div><div>/images/assets/image4.png</div><div>Site configuration data sheet with the required and optional keys</div></div></div>
+<p><em>Figure 4: The same sheet with optional keys added. Illustrative mock-up with placeholder values.</em></p>
+<h3>Step 6: Optional, deliver assets on your site's own domain</h3>
+<p>Use this only if your site runs on the Adobe Managed CDN. It needs the Edge Delivery site onboarded in Cloud Manager and mapped to a custom domain with the Adobe Managed CDN option, an Edge Delivery configuration pipeline, and a custom domain on the assets delivery tier.</p>
+<div class="steps"><div><div><p>Set aem.assets.prod.origin to the site's custom domain, for example www.example.com. Do not use the assets delivery domain.</p></div></div><div><div><p>Set aem.assets.prod.basepath to a vanity path, for example example-site/assets.</p></div></div><div><div><p>Add a cdn.yaml to the repository with a request transformation that rewrites the vanity path to /adobe/assets, and an originSelectors rule that routes to the assets delivery domain. Copy the YAML from Adobe's page rather than writing it from memory.</p></div></div><div><div><p>Commit cdn.yaml and run the Edge Delivery configuration pipeline in Cloud Manager.</p></div></div></div>
+<h3>Step 7: Test the connection</h3>
+<div class="steps"><div><div><p>Open any page in da.live.</p></div></div><div><div><p>Select the image icon in the toolbar. The AEM Assets dialog opens and lists your assets.</p></div></div><div><div><p>Insert a published image and confirm it renders in the editor.</p></div></div><div><div><p>Preview and publish the page, then open it on https://main--example-site--example-org.aem.page and .aem.live.</p></div></div></div>
+<p><strong>Done when:</strong> the asset shows in the dialog, renders in the editor, and loads on the preview and live pages.</p>
+<div class="figure"><div><div>/images/assets/image5.png</div><div>da.live editor with the AEM Assets panel listing approved assets</div></div></div>
+<p><em>Figure 5: The AEM Assets panel in the editor, listing approved assets. Illustrative mock-up with placeholder assets.</em></p>
+<div class="figure"><div><div>/images/assets/image6.png</div><div>da.live editor with an asset inserted into the hero block</div></div></div>
+<p><em>Figure 6: The inserted asset shown in the hero block. Illustrative mock-up with placeholder content.</em></p>
+<h2>Authoring with AEM Assets in da.live</h2>
+<div class="steps"><div><div><p>Open the page in da.live and place the cursor where the image belongs, inside a block cell or in default content.</p></div></div><div><div><p>Select the image icon in the toolbar. The AEM Assets dialog opens.</p></div></div><div><div><p>Browse or search, choose a published asset and confirm. The image is inserted into the page.</p></div></div><div><div><p>If Smart Crop is enabled (aem.asset.smartcrop.select = on), pick the crop in the dialog that appears.</p></div></div><div><div><p>Preview the page, check it on the .aem.page URL, then publish.</p></div></div></div>
+<p>If aem.assets.disableLocalUpload is true, dropped or pasted image files are refused with a message that points to AEM Assets, and the Upload option disappears from the image toolbar. Tell authors this before you switch it on.</p>
+<p><strong>Author habits that avoid problems</strong></p>
+<ul>
+<li><p>Publish the asset in AEM Assets first, then insert it.</p></li>
+<li><p>Use alt text on every inserted image.</p></li>
+<li><p>Insert images from AEM Assets rather than uploading copies, so the DAM stays the single source.</p></li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li><p><strong>Error in the assets pane after saving the variable.</strong> The environment is still restarting. Wait 5 to 10 minutes after Cloud Manager reports the variable saved, then reopen the dialog.</p></li>
+<li><p><strong>Image shows as broken in the editor.</strong> The asset is not published. Publish the asset in AEM Assets.</p></li>
+<li><p><strong>The asset dialog does not open or shows no assets.</strong> The wrong org is signed in, or aem.repositoryId is missing or mistyped. Sign in with the org allowed in AEM, and check the key spelling and the author- or delivery- prefix.</p></li>
+<li><p><strong>No folders in the picker.</strong> A Dynamic Media (delivery-) repository ID does not support folders. Use the author- ID with aem.asset.dm.delivery = on.</p></li>
+<li><p><strong>Authors can still upload local images.</strong> aem.assets.disableLocalUpload is unset, or aem.repositoryId is unset. Set both keys; the upload block applies only when aem.repositoryId is set.</p></li>
+<li><p><strong>Settings seem ignored.</strong> A site-level value overrides the org-level value. Check both levels and keep one source of truth.</p></li>
+</ul>
+<p><strong>Common mistakes</strong></p>
+<ul>
+<li><p>Using an author-only environment. A publish instance or Dynamic Media is required.</p></li>
+<li><p>Forgetting the full restart after saving the Cloud Manager variable, then testing too early.</p></li>
+<li><p>Mixing both author- and delivery- repository IDs in one site.</p></li>
+</ul>
+
+
+<h2>Sources</h2>
+<ul>
+<li><p><a href="https://www.aem.live/docs/ew/administering/set-up-aem-assets">Set up AEM Assets (aem.live, Experience Workspace)</a></p></li>
+<li><p><a href="https://docs.da.live/administrators/guides/setup-aem-assets">Set up AEM Assets (docs.da.live, redirects to the page above)</a></p></li>
+<li><p><a href="https://referencedemo.adobe.com/document-authoring-with-da/setup-aem-assets">Setup AEM Assets (Adobe reference demo)</a></p></li>
+<li><p><a href="https://www.aem.live/docs/faq">Frequently Asked Questions (aem.live)</a></p></li>
+<li><p><a href="https://www.aem.live/docs/universal-editor-assets">Publishing pages with AEM Assets (aem.live)</a></p></li>
+</ul>
+</div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/configure-aem-assets-as-a-cloud-service-for-authoring-in-aem-edge-delivery-da-live-9df913e1eb0e">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Configure AEM Assets as a Cloud Service for Authoring in AEM Edge Delivery (da.live)</div></div><div><div>description</div><div>Connect AEM Assets as a Cloud Service so authors can pick assets in da.live.</div></div><div><div>tags</div><div>eds, aem assets, da.live, images</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Content</div></div><div><div>order</div><div>10</div></div><div><div>image</div><div>/images/thumbs/assets.jpg</div></div></div></div></main><footer></footer></body>

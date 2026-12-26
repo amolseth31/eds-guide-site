@@ -1,0 +1,145 @@
+<body><header></header><main><div>
+<h2>Overview</h2>
+<p>In an Edge Delivery Services (EDS) site, deleting a page in da.live does <strong>not</strong> remove it from the live site. A page exists in three places: the da.live source, the .aem.page preview and the .aem.live live copy. If only the source is deleted, the page stays public and keeps showing in search and indexes.</p>
+<p>This guide builds a small admin tool, <strong>Stale Page Check</strong>, that lives inside your own EDS repo at tools/stale-page-check/. It:</p>
+<ul>
+<li><p>reads the live site's full-index.json and lists every page the live site knows about;</p></li>
+<li><p>lists every document that exists in da.live (using the DA Admin API);</p></li>
+<li><p>shows the difference: pages that are live but have no source in da.live (stale pages);</p></li>
+<li><p>lets you tick the genuinely stale ones and unpublish them (preview and live) through the AEM Admin API;</p></li>
+<li><p>has a manual box for single paths, with an option to delete the da.live source too.</p></li>
+</ul>
+<p>All names in this guide are placeholders: org example-org, site/repo example-site, website https://www.example.com. Replace them with your own.</p>
+<p><strong>Get the code:</strong> the complete tool (HTML, CSS, JavaScript and a README) is on GitHub: <a href="https://github.com/amolseth09/stale-page-check">https://github.com/amolseth09/stale-page-check</a>. This guide only covers how to set it up and what the code does, so you do not have to copy any code from this page.</p>
+<div class="figure"><div><div>/images/stale-page-check-utility/image1.png</div><div>Stale Page Check, start screen</div></div></div>
+<h3>Prerequisites</h3>
+<ul>
+<li><p>An EDS project in GitHub with da.live as the authoring source, and permission to publish and unpublish.</p></li>
+<li><p>The live site publishes a query index at /full-index.json that lists every page (each row has a path). If yours uses another name, change the Live index URL field.</p></li>
+<li><p>Access to da.live, so the tool can read your session token through the DA App SDK.</p></li>
+</ul>
+<h3>How it decides what is stale</h3>
+<p>The tool compares two lists using a normalised path (leading slash, no trailing slash, no .html). A page in the live index with no matching document in da.live is reported as stale. Before showing results it runs sanity checks and warns if the live index is empty, da.live returned nothing, nothing matched, or more than half of the live pages look stale, because that usually means a wrong org, repo or index URL rather than real stale pages.</p>
+<h2>Step 1: Set up the folder and the HTML</h2>
+<p>Open the GitHub repository, <a href="https://github.com/amolseth09/stale-page-check">https://github.com/amolseth09/stale-page-check</a>, and download it (Code, then Download ZIP) or clone it. Copy the stale-page-check folder into the tools/ folder of your own EDS repository, so you end up with:</p>
+<pre><code>tools/
+  stale-page-check/
+    stale-page-check.html
+    stale-page-check.css
+    stale-page-check.js</code></pre>
+<p>Commit them to main and push; EDS serves them from /tools/stale-page-check/... on your code bus. Then change the names to your own, as described next.</p>
+<h3>Change the org, repo and website</h3>
+<p>The placeholders example-org, example-site and https://www.example.com exist in one file only: stale-page-check.html. Find the input fields near the top of the page and change their value attributes:</p>
+<ul>
+<li><p>cfg-org (Org): your org, for example acme.</p></li>
+<li><p>cfg-repo (Repo): your repo / site name, for example acme-website.</p></li>
+<li><p>cfg-branch (Branch): leave as main unless you publish from another branch.</p></li>
+<li><p>cfg-index (Live index URL): your site's index, for example https://www.acme.com/full-index.json. If your index has another name, use that name.</p></li>
+</ul>
+<p>No other file needs editing. stale-page-check.js and the CSS contain no org, repo or domain names. If you empty the cfg-index field, the script fills it with https://{branch}--{repo}--{org}.aem.live/full-index.json from the other fields, and it never overwrites a URL you typed. When you open the tool through da.live (Step 5), the SDK also fills in the org and repo for you and locks those two fields.</p>
+<h3>How the HTML is organised</h3>
+<ul>
+<li><p>The &lt;script src="https://da.live/nx/utils/sdk.js" type="module"&gt; line loads the DA App SDK, which hands your page an authenticated da.live token. It only works when the page is opened through the da.live app URL (see Step 5).</p></li>
+<li><p>The ids (cfg-org, cfg-repo, cfg-branch, cfg-index, cfg-da-token, cfg-hlx-token, scan-btn, results-body, delete-btn, manual-paths, log, and so on) are used by the JavaScript. Do not rename them without changing the JS.</p></li>
+<li><p>Defaults are placeholders. Set your own org, repo and live index URL.</p></li>
+<li><p>Page sections, top to bottom: the status banner (sdk-note), the config panel (org, repo, branch, index URL and the two token fields), the Scan button with its status and a red warning line, the results table with Select all and Unpublish selected, the manual unpublish box, and the log.</p></li>
+<li><p>The page links stale-page-check.css and loads stale-page-check.js as a module at the end of the body, after the elements it reads.</p></li>
+</ul>
+<h2>Step 2: The CSS</h2>
+<p>Plain, dependency-free styling: a centred 960px column, a grey config panel in a two-column grid, status banners (.sdk-note grey/green/amber, .scan-warning red), a red destructive button, per-row status colours and a dark log panel.</p>
+<h2>Step 3: The JavaScript, explained</h2>
+<p>The script is one ES module, stale-page-check.js, about 880 lines. It is in the GitHub repository, so there is nothing to type. Below is what each part does, so you can read it, trust it and change it. Function names are the real ones from the file.</p>
+<h3>Part 1: setup, DA App SDK, path helpers, token helpers</h3>
+<ul>
+<li><p><strong>Constants and state:</strong> DA_LIST_BASE and DA_SOURCE_BASE are the DA Admin API hosts, LIST_CONCURRENCY (6) is how many folders are listed in parallel, and SUSPICIOUS_STALE_RATIO (0.5) is the share of stale pages that triggers the red warning. A small state object remembers the last scan.</p></li>
+<li><p><strong>Helpers:</strong> $() is a short getElementById; log() appends a timestamped line to the on-page log; withCacheBuster() and NO_CACHE make sure scan data is never served from the browser cache.</p></li>
+<li><p><strong>`deriveIndexUrl()` and `updateDefaultIndexUrl()`:</strong> build https://{branch}--{repo}--{org}.aem.live/full-index.json when the index field is empty or still holds an auto-generated value.</p></li>
+<li><p><strong>`initDaSdk()`:</strong> imports the DA App SDK, waits up to 8 seconds for da.live to answer, fills the da.live token field, locks org and repo, and sets the green or amber banner. If the SDK is not available it falls back to manual token entry.</p></li>
+<li><p><strong>`normalizePath()`, `normalizeLivePath()`, `pathKey()`, `matchKey()`, `toRelativePath()`:</strong> bring live paths and da.live paths to one form (leading slash, no trailing slash, no .html, /index becomes the folder, lowercase for matching) so the two lists can be compared.</p></li>
+<li><p><strong>`extractDaToken()`:</strong> accepts a raw token, Bearer ..., or the JSON blob from da.live local storage and returns only the token.</p></li>
+</ul>
+<p><strong>What Part 1 does:</strong> defines the constants and shared state, a log() that writes to the on-page log, cache-busting helpers (scan data is never served from cache), initDaSdk() which waits up to 8 seconds for da.live to hand over the token, locks the org and repo fields to the opened repo, and sets the green or amber banner, and the path helpers that bring live paths and da.live paths to the same form so they can be compared.</p>
+<h3>Part 2: token expiry, live index, da.live listing, diff, unpublish call</h3>
+<ul>
+<li><p><strong>`getTokenExpiry()` and `onDaTokenInput()`:</strong> read the expiry from the da.live token and log whether it is still valid.</p></li>
+<li><p><strong>`readSheet()`, `addEntries()`, `fetchLiveIndex()`:</strong> request the live index with a large limit first and, if the server caps it, page through with offset and limit until all total rows are read. The result is a map of live paths.</p></li>
+<li><p><strong>`listDaFolder()`:</strong> lists one da.live folder with the Bearer token and follows the da-continuation-token header so large folders are not cut short. A 401 or 403 stops the scan with a clear message.</p></li>
+<li><p><strong>`getAllDaPaths()`:</strong> walks the whole tree with a queue and six workers. An entry without an extension is treated as a folder and queued; anything else is a source document and its path is stored. Any listing error aborts the scan, because a partial listing would make healthy pages look stale.</p></li>
+<li><p><strong>`diff()` and `sample()`:</strong> diff() returns live paths missing from da.live, sorted; sample() prints a few paths from each side into the log so a format mismatch is easy to spot.</p></li>
+<li><p><strong>`unpublishPath()`:</strong> the one function that changes anything on the live site. It sends DELETE to the Admin API preview and live URLs in parallel, with X-Auth-Token if you pasted a token and the session cookie otherwise. A 404 counts as success because the page is already gone.</p></li>
+</ul>
+<p><strong>What Part 2 does:</strong> reads the live index (one big request, then pagination if the server caps it), walks the whole da.live tree with six parallel workers and follows the continuation token, aborts if any folder listing fails (a partial listing would make healthy pages look stale), computes the difference, and defines unpublishPath(), the one function that actually changes anything: a DELETE on the preview and the live Admin API URLs, in parallel. A 404 counts as success because the page is already gone.</p>
+<h3>Part 3: scan, results table, bulk unpublish</h3>
+<ul>
+<li><p><strong>`renderResults()`:</strong> builds the results table, one row per stale path with a checkbox, the path, a link to the live URL and a status cell.</p></li>
+<li><p><strong>`handleScan()`:</strong> runs the live index fetch and the da.live walk at the same time, logs samples and counts, then applies the safety checks: empty live index, empty da.live listing, no matching paths, and more than 50% flagged. Only then does it show the table.</p></li>
+<li><p><strong>`unpublishAndDescribe()`:</strong> unpublishes one path and returns the status text: unpublished, live removed but preview failed, preview removed but live failed, or failed.</p></li>
+<li><p><strong>`handleDelete()`:</strong> collects the ticked rows, asks for a browser confirmation (with an extra warning if the scan looked suspicious), and unpublishes them one at a time.</p></li>
+</ul>
+<p><strong>What Part 3 does:</strong> handleScan() runs both listings at the same time, logs sample paths from each side so a format mismatch is obvious, then applies the safety checks (empty live index, empty da.live listing, zero matches, more than 50% flagged) before building the table. handleDelete() asks for a browser confirmation and unpublishes the ticked rows one by one, writing a status into each row.</p>
+<h3>Part 4: da.live source delete, manual mode, event wiring</h3>
+<ul>
+<li><p><strong>`toDaSourcePath()` and `deleteFromDa()`:</strong> map a page path to its .html source in da.live, check that it exists, then delete that single file. Only one file is ever targeted, never a folder.</p></li>
+<li><p><strong>`parseManualPaths()`:</strong> turns pasted paths or full URLs, separated by commas or new lines, into clean, de-duplicated paths. The homepage / and paths with spaces are rejected.</p></li>
+<li><p><strong>`handleManualUnpublish()`:</strong> validates the input, warns if a path still exists in da.live, shows a confirmation listing the paths, then for each path optionally deletes the da.live source and unpublishes preview and live, updating a status row as it goes.</p></li>
+<li><p><strong>`handleSelectAll()` and the event wiring:</strong> connect the buttons and fields to these functions, then initDaSdk() starts the sign-in handshake.</p></li>
+</ul>
+<p><strong>What Part 4 does:</strong> the manual box. It cleans pasted paths or URLs, rejects the homepage, warns if a path still exists in da.live, optionally deletes the single source .html document first (and skips the unpublish if that fails, so you can retry), then unpublishes. The last lines attach the button handlers and start the SDK handshake.</p>
+<p><strong>Note on order:</strong> in manual mode with "Also delete from da.live" ticked, the tool deletes the da.live source first and only then unpublishes, and it skips the unpublish if the source delete fails. The scan-and-select flow never touches da.live; it only unpublishes pages whose source is already gone.</p>
+<h2>Step 4: Find the admin auth token (to trigger unpublish)</h2>
+<p>Unpublish and unpreview are calls to the AEM Admin API at https://admin.hlx.page. It needs to know who you are. The tool supports two ways:</p>
+<div class="steps"><div><div><p><strong>Leave the "admin.hlx.page auth token" field blank.</strong> The tool then sends the request with credentials: "include", i.e. your logged-in browser session cookie. This only works if the browser sends that cookie cross-site, which depends on the browser's cookie rules (third-party cookie blocking, SameSite). If unpublish fails with 401 or 403, use method 2.</p></div></div><div><div><p><strong>Paste the token</strong> into the field. The tool sends it as the X-Auth-Token header and sends no cookies.</p></div></div></div>
+<h3>How to get the token</h3>
+<div class="steps"><div><div><p>Open a new tab and go to https://admin.hlx.page/login. Sign in with the account that has publish rights on your site (Adobe, Microsoft or Google, depending on how your org is set up).</p></div></div><div><div><p>After login, open https://admin.hlx.page/profile. A JSON response confirms you are signed in.</p></div></div><div><div><p>Open DevTools: F12, or right-click and Inspect.</p></div></div><div><div><p>Go to <strong>Application</strong> (Chrome/Edge) or <strong>Storage</strong> (Firefox), then <strong>Cookies</strong>, then https://admin.hlx.page.</p></div></div><div><div><p>Find the cookie named <strong>auth_token</strong> and copy its <strong>Value</strong>.</p></div></div><div><div><p>Paste it into the <strong>admin.hlx.page auth token</strong> field of the tool.</p></div></div></div>
+<div class="figure"><div><div>/images/stale-page-check-utility/image2.png</div><div>admin.hlx.page profile and the auth_token cookie in DevTools (illustrative; value redacted)</div></div></div>
+<p>If the auth_token cookie is marked HttpOnly you cannot read it with JavaScript, but you can still copy its value by hand from the DevTools cookie table.</p>
+<h3>Handle it like a password</h3>
+<ul>
+<li><p>The token acts as you. Anyone holding it can publish and unpublish on sites you can access. Never paste it into chat, tickets, screenshots, commits or shared docs.</p></li>
+<li><p>It expires; one community answer says about two hours, which I could not confirm in the official docs. If calls start returning 401, log in again and copy a fresh value.</p></li>
+<li><p>The field is a password input and is never stored by the tool; it lives only in the open tab.</p></li>
+</ul>
+<h3>Alternative for scripts: API keys</h3>
+<p>For automation (CI, scheduled scripts) use an Admin API key instead of a personal login token. Per the AEM docs, a key is created with POST https://admin.hlx.page/config/{org}/sites/{site}/apiKeys.json and sent in the X-Auth-Token or Authorization: token ... header; keys have an expiry and should be rotated. This browser tool does not need one.</p>
+<h2>Step 5: Use the tool</h2>
+<p><strong>1. Open it through da.live.</strong> After the files are on main, open:</p>
+<p>https://da.live/app/example-org/example-site/tools/stale-page-check</p>
+<p>The green banner "Authenticated via da.live for example-org/example-site" means the SDK handed over a token and the org and repo fields are locked. If you open the .aem.page URL directly you get the amber banner and must paste a da.live token by hand.</p>
+<p><strong>2. Check the fields.</strong> Org, repo and branch are filled. The Live index URL must point at the live site's full-index.json (for example https://www.example.com/full-index.json). Paste the admin token (Step 4) if the blank-field method does not work for you.</p>
+<p><strong>3. Scan.</strong> Click <strong>Scan for stale pages</strong>. The log shows the live count, the da.live document count, sample paths from both sides, and how many matched.</p>
+<p><strong>4. Review and select.</strong> Open each Live URL if unsure. Tick only pages you are sure are stale. Pages are listed only if they are in the live index and have no da.live source.</p>
+<div class="figure"><div><div>/images/stale-page-check-utility/image3.png</div><div>Scan result: four stale pages, two ticked</div></div></div>
+<p><strong>5. Unpublish selected.</strong> Confirm the browser prompt. Each row shows unpublishing…, then unpublished (preview + live) or a failure reason.</p>
+<div class="figure"><div><div>/images/stale-page-check-utility/image4.png</div><div>Two pages unpublished, log visible</div></div></div>
+<p><strong>6. Manual mode.</strong> For a page the scan missed, paste paths or full live URLs (comma or new line separated) into the manual box. Tick "Also delete from da.live" to remove the source document too. The homepage / is rejected.</p>
+<div class="figure"><div><div>/images/stale-page-check-utility/image5.png</div><div>Manual unpublish, 2 of 2 done</div></div></div>
+<p><strong>7. Verify.</strong> Open one removed URL on .aem.live and .aem.page; both should return 404. Allow for CDN caching and for the query index to refresh before the page disappears from full-index.json.</p>
+<p>The screenshots above were taken from this exact code running against mock data with placeholder names (example-org, example-site, www.example.com).</p>
+<h2>Safety and troubleshooting</h2>
+<h3>Safety built into the tool</h3>
+<ul>
+<li><p>Scan aborts if the live index or da.live listing is empty, or nothing matches.</p></li>
+<li><p>Scan aborts on any da.live listing error, so a partial listing never produces false stale pages.</p></li>
+<li><p>A red warning appears if more than 50% of live pages look stale.</p></li>
+<li><p>Browser confirmation before every unpublish; the homepage is blocked in manual mode.</p></li>
+<li><p>Unpublishing is not undoable from this tool. To restore a page you must publish it again from da.live.</p></li>
+<li><p>Run the first scans with nothing ticked, and unpublish a small batch first.</p></li>
+</ul>
+<h3>Troubleshooting</h3>
+<ul>
+<li><p><strong>Amber banner, no token:</strong> you did not open it via da.live/app/{org}/{repo}/tools/stale-page-check. Use that URL or paste a da.live token.</p></li>
+<li><p><strong>da.live rejected the request (401/403):</strong> the token is expired or for another repo. Reload through the da.live app URL.</p></li>
+<li><p><strong>Live index fetch fails (CORS or 404):</strong> check the Live index URL, and that the site serves full-index.json with permissive CORS headers.</p></li>
+<li><p><strong>Preview or live delete failed:</strong> the admin token is missing or expired, or you lack publish rights. Log in again and paste a fresh auth_token.</p></li>
+<li><p><strong>Everything looks stale:</strong> wrong org, repo or index URL; read the sample paths in the log.</p></li>
+</ul>
+
+
+<h3>Sources</h3>
+<ul>
+<li><p><a href="https://www.aem.live/docs/admin.html">AEM Admin API</a></p></li>
+<li><p><a href="https://www.aem.live/docs/admin-apikeys">Admin API keys</a></p></li>
+<li><p><a href="https://github.com/adobe/da-live/wiki/DA-App-SDK">DA App SDK (da-live wiki)</a></p></li>
+<li><p><a href="https://github.com/amolseth09/stale-page-check">stale-page-check on GitHub (full source and README)</a></p></li>
+</ul>
+</div><div><div class="callout tip"><div><div>Also published on <a href="https://medium.com/@seth.amol0992/build-a-stale-page-check-utility-for-aem-edge-delivery-in-da-live-b8a7669b195e">Medium</a>.</div></div></div></div><div><div class="metadata"><div><div>title</div><div>Build a Stale Page Check Utility for AEM Edge Delivery in da.live</div></div><div><div>description</div><div>Build a da.live app that compares the live index with da.live to find and unpublish stale pages.</div></div><div><div>tags</div><div>eds, da.live app, unpublish, utility</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Tools</div></div><div><div>order</div><div>16</div></div><div><div>image</div><div>/images/thumbs/stale-page-check-utility.jpg</div></div></div></div></main><footer></footer></body>
