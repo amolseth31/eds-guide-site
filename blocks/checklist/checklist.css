@@ -1,0 +1,82 @@
+.checklist {
+  margin: 24px 0;
+  border: 1px solid #dbe3f7;
+  border-radius: 16px;
+  padding: 18px 22px;
+  background: #f7f9ff;
+}
+
+.checklist .checklist-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.checklist .checklist-head strong {
+  min-width: 96px;
+  color: #1f3b99;
+  font-size: 15px;
+}
+
+.checklist .checklist-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: #dfe6fb;
+}
+
+.checklist .checklist-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #3b63fb, #22c1ee);
+  transition: width 0.3s;
+}
+
+.checklist.complete .checklist-bar span {
+  background: #1fa968;
+}
+
+.checklist .checklist-head button {
+  border: 1px solid #c9d3f0;
+  border-radius: 99px;
+  padding: 4px 12px;
+  background: #fff;
+  color: #1f3b99;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.checklist ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  margin: 0;
+  padding: 7px 0;
+  border-top: 1px solid #e4eaf9;
+}
+
+.checklist label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.checklist input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #3b63fb;
+}
+
+.checklist li.done .checklist-text {
+  color: #6b7aa6;
+  text-decoration: line-through;
+}

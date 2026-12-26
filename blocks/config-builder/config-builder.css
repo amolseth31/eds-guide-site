@@ -1,0 +1,152 @@
+.config-builder {
+  margin: 28px 0;
+  border: 1px solid #cdd8f6;
+  border-radius: 18px;
+  padding: 22px 24px;
+  background: linear-gradient(180deg, #f7f9ff, #fff);
+  box-shadow: 0 10px 30px rgb(40 70 180 / 8%);
+}
+
+.config-builder .cb-title {
+  margin: 0;
+  color: #14234f;
+  font-family: var(--heading-font-family);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.config-builder .cb-note {
+  margin: 4px 0 16px;
+  color: #5a6a9a;
+  font-size: 15px;
+}
+
+.config-builder .cb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.config-builder .cb-field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #33426f;
+}
+
+.config-builder .cb-field[hidden] {
+  display: none;
+}
+
+.config-builder input,
+.config-builder select,
+.config-builder textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1.5px solid #c9d3f0;
+  border-radius: 8px;
+  padding: 9px 11px;
+  background: #fff;
+  color: #14192b;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.config-builder textarea {
+  font-family: var(--fixed-font-family);
+  font-size: 14px;
+}
+
+.config-builder input:focus,
+.config-builder select:focus,
+.config-builder textarea:focus {
+  border-color: #3b63fb;
+  outline: 0;
+}
+
+.config-builder .cb-primary {
+  margin-top: 14px;
+  border: 0;
+  border-radius: 99px;
+  padding: 9px 20px;
+  background: #3b63fb;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.config-builder .cb-primary:hover {
+  background: #2b50d6;
+}
+
+.config-builder .cb-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #c0352b;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.config-builder .cb-out {
+  margin-top: 16px;
+}
+
+.config-builder .cb-out table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.config-builder .cb-out th,
+.config-builder .cb-out td {
+  border: 1px solid #d6def4;
+  padding: 8px 12px;
+  text-align: left;
+  font-family: var(--fixed-font-family);
+}
+
+.config-builder .cb-out th {
+  background: #eaf0ff;
+  color: #1f3b99;
+}
+
+.config-builder .cb-empty {
+  color: #6b7aa6;
+}
+
+.config-builder .cb-warn {
+  margin: 12px 0 0;
+  color: #9a5b00;
+  font-size: 14px;
+}
+
+.config-builder .cb-card {
+  margin-bottom: 14px;
+}
+
+.config-builder .cb-card p {
+  margin: 2px 0 8px;
+  color: #5a6a9a;
+  font-size: 14px;
+}
+
+.config-builder .cb-card pre {
+  margin: 0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: #0f1b3d;
+  color: #e6edff;
+  font-size: 13px;
+}
+
+.config-builder .cb-card pre code {
+  background: none;
+  color: inherit;
+  white-space: pre;
+}
