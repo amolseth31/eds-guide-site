@@ -29,6 +29,8 @@ const STRINGS = {
     enlarge: 'Enlarge image',
     docsSearch: 'Search the official docs...',
     linksCount: '{n} of {total} links',
+    reset: 'Reset',
+    checklistDone: '{n} of {total} done',
   },
   de: {
     searchPlaceholder: 'Anleitungen suchen',
@@ -47,6 +49,8 @@ const STRINGS = {
     enlarge: 'Bild vergrößern',
     docsSearch: 'Offizielle Dokumentation durchsuchen...',
     linksCount: '{n} von {total} Links',
+    reset: 'Zurücksetzen',
+    checklistDone: '{n} von {total} erledigt',
   },
   zh: {
     searchPlaceholder: '搜索指南',
@@ -65,6 +69,8 @@ const STRINGS = {
     enlarge: '放大图片',
     docsSearch: '搜索官方文档...',
     linksCount: '共 {total} 条，显示 {n} 条',
+    reset: '重置',
+    checklistDone: '已完成 {n} / {total}',
   },
 };
 

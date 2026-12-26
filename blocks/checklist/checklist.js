@@ -1,3 +1,5 @@
+import { t } from '../../scripts/i18n.js';
+
 const KEY = 'eds-guide-checklist:';
 
 function load(id) {
@@ -32,14 +34,14 @@ export default function decorate(block) {
   bar.append(fill);
   const reset = document.createElement('button');
   reset.type = 'button';
-  reset.textContent = 'Reset';
+  reset.textContent = t('reset');
   head.append(label, bar, reset);
 
   const ul = document.createElement('ul');
   const update = () => {
     const pct = Math.round((done.size / items.length) * 100);
     fill.style.width = `${pct}%`;
-    label.textContent = `${done.size} of ${items.length} done`;
+    label.textContent = t('checklistDone', { n: done.size, total: items.length });
     block.classList.toggle('complete', done.size === items.length);
     save(id, [...done]);
   };

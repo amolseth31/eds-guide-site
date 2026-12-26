@@ -1,6 +1,6 @@
 {
-  "total": 24,
-  "limit": 24,
+  "total": 25,
+  "limit": 25,
   "offset": 0,
   "data": [
     {
@@ -50,6 +50,10 @@
     {
       "Source": "/guides",
       "Destination": "/en/guides"
+    },
+    {
+      "Source": "/integrate-mcp-server",
+      "Destination": "/en/integrate-mcp-server"
     },
     {
       "Source": "/locales",

@@ -11,6 +11,7 @@ Source	Destination
 /faq	/en/faq
 /glossary	/en/glossary
 /guides	/en/guides
+/integrate-mcp-server	/en/integrate-mcp-server
 /locales	/en/locales
 /metadata	/en/metadata
 /migrate-to-eds	/en/migrate-to-eds

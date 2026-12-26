@@ -45,6 +45,7 @@ GUIDES = {
     'translate-site': ('Languages', 14, 'https://medium.com/@seth.amol0992/translating-an-aem-edge-delivery-site-into-multiple-languages-and-fixing-the-links-c828d0010286'),
     'stale-pages': ('Tools', 15, None),
     'stale-page-check-utility': ('Tools', 16, 'https://medium.com/@seth.amol0992/build-a-stale-page-check-utility-for-aem-edge-delivery-in-da-live-b8a7669b195e'),
+    'integrate-mcp-server': ('Tools', 18, None),
     'admin-tools': ('Tools', 17, 'https://medium.com/@seth.amol0992/aem-edge-delivery-admin-tools-a-step-by-step-guide-to-tools-aem-live-32c7f3626a54'),
 }
 TITLES = {
@@ -78,15 +79,15 @@ HOME_CAR = blk('carousel autoplay promo hero', [
 
 def page(slug, title, desc, tags, *sections):
     extra = None
-    if slug in ('index', 'guides', 'faq', 'glossary', 'official-docs'):
+    if slug in ('index', 'guides', 'faq', 'glossary', 'official-docs', 'embitel', 'integrate-mcp-server'):
         extra = {'translations': 'en, de, zh'}
     sections = list(sections)
     title = TITLES.get(slug, title)
     if slug in GUIDES:
         cat, order, medium = GUIDES[slug]
         extra = dict(extra or {}, template='guide', category=cat, order=str(order), image=f'/images/thumbs/{slug}.jpg')
-        if slug in ('create-a-block', 'dalive-config', 'official-docs'):
-            extra.update({'schema': {'create-a-block': 'howto, faq', 'dalive-config': 'faq'}.get(slug, ''), 'published-time': '2026-12-26'})
+        if slug in ('create-a-block', 'dalive-config', 'official-docs', 'integrate-mcp-server'):
+            extra.update({'schema': {'create-a-block': 'howto, faq', 'dalive-config': 'faq', 'integrate-mcp-server': 'howto, faq'}.get(slug, ''), 'published-time': '2026-12-26'})
         if medium:
             if slug in SUMMARY_ONLY:
                 msg = f'This page is a summary. Read the full step-by-step article, with all screenshots, on <a href="{medium}">Medium</a>.'
@@ -640,6 +641,21 @@ page('embitel', 'Build your Edge Delivery Services site with Embitel', 'How Embi
   sec('<h1>Your site on Edge Delivery Services, built with Embitel</h1><p>This guide site is itself an Edge Delivery Services project: authored in da.live, delivered from your own repository, and fast by default. Embitel Technologies can build the same for your brand.</p><p><strong><a href="#get-in-touch">Talk to us</a></strong></p><p><em><a href="/guides">See the guides behind it</a></em></p><ul><li><strong>100%</strong> authored as documents</li><li><strong>No</strong> build step</li><li><strong>Your</strong> code, your repository</li></ul>', style='hero'),
   sec('<h2>What you are looking at</h2><p>Every page here was written in da.live and published to Edge Delivery Services. The header, the guide template, the table of contents, the screenshot viewer, the search and the tabs are custom blocks that live in one code repository. Nothing is bolted on, and there is no build pipeline to maintain.</p>',
       blk('columns', [['<p><strong>Fast for visitors</strong></p><p>Pages are served from the edge with a lean, plain JavaScript front end. That is what makes strong page speed scores a default, not a project.</p>', '<p><strong>Easy for authors</strong></p><p>Authors write in a document editor and use ready-made blocks. New pages need no developer.</p>', '<p><strong>Simple for developers</strong></p><p>Blocks are small JavaScript and CSS files. A change is a commit, and it is live after a publish.</p>']])),
+  sec('<h2>Why work with Embitel</h2><p>Edge Delivery Services rewards teams that know both the platform and the people who use it. Here is what you can expect from Embitel Technologies.</p>',
+      blk('cards', [
+        card('Edge Delivery depth', 'We build on AEM Edge Delivery Services with da.live authoring, custom blocks and Cloud Manager, not a generic web stack.', '/setup'),
+        card('Custom blocks and integrations', 'Carousels, search, interactive components and data-driven blocks, written in plain JavaScript and CSS that your team can read and own.', '/create-a-block'),
+        card('Migration without the guesswork', 'A clear plan from content audit to go-live, with redirects, metadata and a stale page check so nothing is left behind.', '/migrate-to-eds'),
+        card('Multilingual from day one', 'Language folders, per-language navigation, hreflang and sitemaps, set up the way this very site is.', '/translate-site'),
+        card('Documented and handed over', 'Runbooks written step by step, so authors and developers can work without us the day after launch.', '/guides'),
+        card('AI-assisted workflows', 'MCP servers and agent skills set up safely for your authors and developers. See the guide for how it works.', '/integrate-mcp-server')])),
+  sec('<h2>Why teams choose this approach</h2>', ul([
+        '<strong>You own the code.</strong> Your repository, your blocks, no template to keep in sync.',
+        '<strong>Authors stay in control.</strong> Pages are written like documents in da.live, with blocks they can reuse.',
+        '<strong>Fast by design.</strong> Plain JavaScript and lean CSS keep the page weight low and Core Web Vitals healthy.',
+        '<strong>Search and SEO built in.</strong> Structured data, metadata, sitemaps and language tags are part of the template, not an add-on.',
+        '<strong>Clear next steps.</strong> You can try the pattern on this live site before you commit to anything.']),
+      note('<strong>For the Embitel team:</strong> before sharing with a client, add your real credentials here, for example certifications, partner status, project count and a short case study. Only add claims you can back up.', 'tip')),
   sec('<h2>How an engagement can run</h2>', steps([
     '<strong>Discover.</strong> Review your current site, content types, integrations and goals, and agree what moves to Edge Delivery Services.',
     '<strong>Design and model.</strong> Map each template and component to a block, and agree the content model authors will use.',
@@ -1043,7 +1059,7 @@ nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></d
        '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/add-site-to-cloud-manager">Add site to Cloud Manager</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/build-your-site">Build your site</a></li><li><a href="/create-a-block">Create a block</a></li><li><a href="/dalive-config">da.live config</a></li><li><a href="/official-docs">Official docs</a></li>'
        '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li>'
        '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li><li><a href="/stale-pages">Stale pages</a></li><li><a href="/stale-page-check-utility">Stale page check</a></li>'
-       '<li><a href="/admin-tools">Admin tools</a></li></ul></li>'
+       '<li><a href="/integrate-mcp-server">AI MCP integration</a></li><li><a href="/admin-tools">Admin tools</a></li></ul></li>'
        '<li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/embitel">Work with Embitel</a></li></ul></div>'
        '<div><p><strong><a href="/starter-code">Get the starter code</a></strong></p></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)

@@ -1,7 +1,7 @@
 # Localised pages: German (de) and Simplified Chinese (zh). Executed by gen_content.py.
 # English stays at the site root; each other language lives in its own folder.
 LOC_META = {'de': 'Deutsch', 'zh': '中文'}
-TRANSLATED = ['index', 'guides', 'faq', 'glossary', 'official-docs']
+TRANSLATED = ['index', 'guides', 'faq', 'glossary', 'official-docs', 'embitel', 'integrate-mcp-server']
 
 def lpage(loc, slug, title, desc, tags, *sections, guide=None):
     extra = {'translations': 'en, de, zh'} if slug in TRANSLATED else {}
@@ -115,7 +115,7 @@ DE_NAV = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p>
   '<li><a href="/create-a-block">Block erstellen</a></li><li><a href="/dalive-config">da.live-Konfiguration</a></li><li><a href="/de/official-docs">Offizielle Doku</a></li>'
   '<li><a href="/metadata">Metadaten</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Suche</a></li>'
   '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Übersetzen</a></li><li><a href="/stale-pages">Veraltete Seiten</a></li><li><a href="/stale-page-check-utility">Prüfung veralteter Seiten</a></li>'
-  '<li><a href="/admin-tools">Admin-Werkzeuge</a></li></ul></li>'
+  '<li><a href="/integrate-mcp-server">KI-MCP-Integration</a></li><li><a href="/admin-tools">Admin-Werkzeuge</a></li></ul></li>'
   '<li><a href="/de/faq">FAQ</a></li><li><a href="/de/glossary">Glossar</a></li><li><a href="/embitel">Mit Embitel arbeiten</a></li></ul></div>'
   '<div><p><strong><a href="/starter-code">Starter-Code holen</a></strong></p></div></main><footer></footer></body>')
 DE_FOOTER = ('<body><header></header><main>'
@@ -216,7 +216,7 @@ ZH_NAV = ('<body><header></header><main><div><p>Edge Delivery Services 指南</p
   '<li><a href="/create-a-block">创建区块</a></li><li><a href="/dalive-config">da.live 配置</a></li><li><a href="/zh/official-docs">官方文档</a></li>'
   '<li><a href="/metadata">元数据</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">内容片段</a></li><li><a href="/search">搜索</a></li>'
   '<li><a href="/locales">区域设置</a></li><li><a href="/translate-site">翻译</a></li><li><a href="/stale-pages">过期页面</a></li><li><a href="/stale-page-check-utility">过期页面检查</a></li>'
-  '<li><a href="/admin-tools">管理工具</a></li></ul></li>'
+  '<li><a href="/integrate-mcp-server">AI MCP 集成</a></li><li><a href="/admin-tools">管理工具</a></li></ul></li>'
   '<li><a href="/zh/faq">常见问题</a></li><li><a href="/zh/glossary">术语表</a></li><li><a href="/embitel">与 Embitel 合作</a></li></ul></div>'
   '<div><p><strong><a href="/starter-code">获取起始代码</a></strong></p></div></main><footer></footer></body>')
 ZH_FOOTER = ('<body><header></header><main>'
@@ -262,6 +262,56 @@ for loc in ('de', 'zh'):
           sec(f'<h2>{d["start"]}</h2>', blk('cards', [lcard(*c) for c in cta])),
           sec(note(d['note'], 'tip')),
           guide=({'de': 'Ressourcen', 'zh': '资源'}[loc], 8))
+
+
+# ---------------------------------------------------------------- Embitel page (de, zh)
+EMB = {
+ 'de': dict(
+  title='Ihre Edge-Delivery-Services-Website mit Embitel', desc='Wie Embitel Technologies Ihnen hilft, eine schnelle Edge-Delivery-Services-Website mit da.live zu entwerfen, zu bauen, zu migrieren und zu betreiben.', tags='embitel, eds, aem, services',
+  h1='Ihre Website auf Edge Delivery Services, gebaut mit Embitel',
+  intro='Diese Anleitungs-Website ist selbst ein Edge-Delivery-Services-Projekt: in da.live erstellt, aus Ihrem eigenen Repository ausgeliefert und von Haus aus schnell. Embitel Technologies kann dasselbe für Ihre Marke bauen.',
+  hwhy='Warum mit Embitel arbeiten', whyp='Edge Delivery Services belohnt Teams, die die Plattform und die Menschen kennen, die damit arbeiten. Das können Sie von Embitel Technologies erwarten.',
+  cards=[('Tiefe Edge-Delivery-Erfahrung', 'Wir bauen auf AEM Edge Delivery Services mit da.live-Authoring, eigenen Blöcken und Cloud Manager, nicht auf einem beliebigen Web-Stack.', '/setup'),
+         ('Eigene Blöcke und Integrationen', 'Karussells, Suche, interaktive Komponenten und datengetriebene Blöcke in einfachem JavaScript und CSS, das Ihr Team lesen und besitzen kann.', '/create-a-block'),
+         ('Migration ohne Rätselraten', 'Ein klarer Plan vom Content-Audit bis zum Livegang, mit Weiterleitungen, Metadaten und Prüfung veralteter Seiten.', '/migrate-to-eds'),
+         ('Mehrsprachig von Anfang an', 'Sprachordner, Navigation je Sprache, hreflang und Sitemaps, so wie bei genau dieser Website.', '/translate-site'),
+         ('Dokumentiert und übergeben', 'Schritt-für-Schritt-Runbooks, damit Autoren und Entwickler am Tag nach dem Livegang ohne uns arbeiten können.', '/guides'),
+         ('KI-gestützte Workflows', 'MCP-Server und Agent Skills, sicher für Autoren und Entwickler eingerichtet. Die Anleitung zeigt, wie es funktioniert.', '/integrate-mcp-server')],
+  cta='Zur Anleitung',
+  hchoose='Warum Teams diesen Ansatz wählen',
+  choose=['<strong>Sie besitzen den Code.</strong> Ihr Repository, Ihre Blöcke, keine Vorlage, die synchron gehalten werden muss.', '<strong>Autoren behalten die Kontrolle.</strong> Seiten werden in da.live wie Dokumente geschrieben, mit wiederverwendbaren Blöcken.', '<strong>Schnell durch Konstruktion.</strong> Einfaches JavaScript und schlankes CSS halten das Seitengewicht niedrig und die Core Web Vitals gesund.', '<strong>Suche und SEO eingebaut.</strong> Strukturierte Daten, Metadaten, Sitemaps und Sprach-Tags sind Teil der Vorlage.', '<strong>Klare nächste Schritte.</strong> Sie können das Muster auf dieser Live-Website ausprobieren, bevor Sie sich festlegen.'],
+  hrun='So kann ein Projekt ablaufen',
+  run=['<strong>Entdecken.</strong> Aktuelle Website, Inhaltstypen, Integrationen und Ziele prüfen und festlegen, was zu Edge Delivery Services wechselt.', '<strong>Entwerfen und modellieren.</strong> Jede Vorlage und Komponente einem Block zuordnen und das Content-Modell für Autoren festlegen.', '<strong>Bauen.</strong> Repository, da.live-Site und Cloud-Manager-Verbindung einrichten, dann Blöcke und Stile bauen. Siehe <a href="/setup">Einrichtung</a> und <a href="/starter-code">Starter-Code</a>.', '<strong>Migrieren.</strong> Inhalte mit dem Importer übernehmen und Seite für Seite prüfen. Siehe <a href="/migrate-to-eds">Migration von AEM</a>.', '<strong>Livegang.</strong> Vorschau, Tests, Veröffentlichung, Weiterleitungen, Metadaten, Suche und Sprachen. Siehe <a href="/build-your-site">Website aufbauen</a> und <a href="/locales">Locales</a>.', '<strong>Betreuung.</strong> Autoren schulen, Runbooks übergeben und die Website gesund halten.'],
+  htouch='Kontakt aufnehmen', touch='Erzählen Sie uns von Ihrer Website, und wir zeigen Ihnen, wie sie auf Edge Delivery Services aussieht.',
+  email='E-Mail', web='Web', tnote='<strong>Präsentiert von Embitel Technologies.</strong> Die Kontaktdaten sind Platzhalter. Ersetzen Sie sie vor der Weitergabe durch echte Vertriebskontakte. Ergänzen Sie außerdem nur Referenzen und Zertifizierungen, die Sie belegen können.'),
+ 'zh': dict(
+  title='与 Embitel 一起构建你的 Edge Delivery Services 网站', desc='Embitel Technologies 如何帮助你设计、构建、迁移和运行用 da.live 创作的快速 Edge Delivery Services 网站。', tags='embitel, eds, aem, 服务',
+  h1='在 Edge Delivery Services 上构建你的网站，与 Embitel 一起',
+  intro='这个指南网站本身就是一个 Edge Delivery Services 项目：在 da.live 中创作，从你自己的代码仓库交付，天生就很快。Embitel Technologies 可以为你的品牌构建同样的网站。',
+  hwhy='为什么选择 Embitel', whyp='Edge Delivery Services 更适合既了解平台、又了解使用者的团队。以下是你可以从 Embitel Technologies 期待的。',
+  cards=[('深入的 Edge Delivery 经验', '我们基于 AEM Edge Delivery Services，使用 da.live 创作、自定义区块和 Cloud Manager，而不是通用的网站技术栈。', '/setup'),
+         ('自定义区块与集成', '轮播、搜索、交互组件和数据驱动的区块，用你的团队能读懂并拥有的原生 JavaScript 和 CSS 编写。', '/create-a-block'),
+         ('不靠猜测的迁移', '从内容审计到上线的清晰计划，包含重定向、元数据和过期页面检查，不遗漏任何内容。', '/migrate-to-eds'),
+         ('从第一天起支持多语言', '语言文件夹、按语言区分的导航、hreflang 和站点地图，和本站的做法一致。', '/translate-site'),
+         ('有文档，可交接', '分步操作手册，让作者和开发者在上线后的第二天就能独立工作。', '/guides'),
+         ('AI 辅助工作流', '为作者和开发者安全配置 MCP 服务器和 Agent 技能。指南介绍了具体做法。', '/integrate-mcp-server')],
+  cta='阅读指南',
+  hchoose='为什么团队选择这种方式',
+  choose=['<strong>代码归你所有。</strong>你的仓库、你的区块，无需保持模板同步。', '<strong>作者掌控内容。</strong>在 da.live 中像写文档一样创建页面，并复用区块。', '<strong>天生就快。</strong>原生 JavaScript 和精简 CSS 让页面体积小，核心网页指标保持健康。', '<strong>内置搜索和 SEO。</strong>结构化数据、元数据、站点地图和语言标签都是模板的一部分。', '<strong>下一步很清楚。</strong>在做出承诺之前，你可以先在这个线上站点上体验这种模式。'],
+  hrun='项目可以这样进行',
+  run=['<strong>了解。</strong>梳理现有网站、内容类型、集成和目标，确定哪些内容迁移到 Edge Delivery Services。', '<strong>设计与建模。</strong>把每个模板和组件对应到区块，并确定作者使用的内容模型。', '<strong>构建。</strong>设置仓库、da.live 站点和 Cloud Manager 连接，然后构建区块和样式。参见<a href="/setup">设置指南</a>和<a href="/starter-code">起始代码</a>。', '<strong>迁移。</strong>用导入工具迁移内容，并逐页检查。参见<a href="/migrate-to-eds">从 AEM 迁移</a>。', '<strong>上线。</strong>预览、测试、发布，设置重定向、元数据、搜索和多语言。参见<a href="/build-your-site">构建你的网站</a>和<a href="/locales">区域设置</a>。', '<strong>支持。</strong>培训作者，交接操作手册，并保持网站健康。'],
+  htouch='联系我们', touch='告诉我们你的网站，我们会向你展示它在 Edge Delivery Services 上的样子。',
+  email='邮箱', web='网站', tnote='<strong>由 Embitel Technologies 呈现。</strong>联系方式为占位符，分享给客户之前请替换为真实的销售联系方式。另外，只添加你能提供证明的案例和认证。'),
+}
+for loc, d in EMB.items():
+    lpage(loc, 'embitel', d['title'], d['desc'], d['tags'],
+      sec(f'<h1>{d["h1"]}</h1><p>{d["intro"]}</p>'),
+      sec(f'<h2>{d["hwhy"]}</h2><p>{d["whyp"]}</p>', blk('cards', [lcard(*c[:3], d['cta']) for c in d['cards']])),
+      sec(f'<h2>{d["hchoose"]}</h2>', ul(d['choose'])),
+      sec(f'<h2>{d["hrun"]}</h2>', steps(d['run'])),
+      sec(f'<h2 id="get-in-touch">{d["htouch"]}</h2><p>{d["touch"]}</p><ul><li>{d["email"]}: <a href="mailto:contact@example.com">contact@example.com</a></li><li>{d["web"]}: <a href="https://www.example.com">www.example.com</a></li></ul>', note(d['tnote'], 'tip')))
+
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_mcp.py'), encoding='utf-8').read(), 'gen_mcp.py', 'exec'))
 
 for loc, nav_html, foot in (('de', DE_NAV, DE_FOOTER), ('zh', ZH_NAV, ZH_FOOTER)):
     os.makedirs(os.path.join(OUT, loc), exist_ok=True)

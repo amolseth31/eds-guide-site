@@ -76,7 +76,12 @@ function buildSlide(row, index, total) {
     v.muted = true;
     v.loop = true;
     v.playsInline = true;
-    v.controls = true;
+    // decorative looping video: no pause, seek, volume, fullscreen or download controls
+    v.controls = false;
+    v.removeAttribute(&#x27;controls&#x27;);
+    v.disablePictureInPicture = true;
+    v.setAttribute(&#x27;controlsList&#x27;, &#x27;nodownload nofullscreen noplaybackrate noremoteplayback&#x27;);
+    v.addEventListener(&#x27;contextmenu&#x27;, (e) =&gt; e.preventDefault());
     v.preload = &#x27;none&#x27;;
     v.setAttribute(&#x27;aria-label&#x27;, alt || &#x27;Video&#x27;);
     if (image) v.poster = image.currentSrc || image.src || image.querySelector(&#x27;img&#x27;).src;
@@ -325,6 +330,7 @@ export default function decorate(block) {
 }
 
 .carousel .carousel-video .carousel-caption {
+  z-index: 2;
   inset: 0 0 auto;
   padding: 20px 28px 48px;
   background: linear-gradient(to bottom, rgb(5 10 35 / 70%), transparent);
@@ -450,6 +456,29 @@ export default function decorate(block) {
   .carousel .carousel-track {
     scroll-behavior: auto;
   }
+}
+
+.carousel .carousel-slide video {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* never show the browser&#x27;s own video controls, not even on hover */
+.carousel .carousel-slide video::-webkit-media-controls,
+.carousel .carousel-slide video::-webkit-media-controls-enclosure,
+.carousel .carousel-slide video::-webkit-media-controls-panel,
+.carousel .carousel-slide video::-webkit-media-controls-overlay-play-button,
+.carousel .carousel-slide video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* transparent shield over the video, so browser hover toolbars never see the video element */
+.carousel .carousel-video::before {
+  content: &#x27;&#x27;;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }</code></pre></div></div></div><p>What the important parts do:</p><ul><li><code>readRow</code> reads the authored cells. An image can be a real picture from da.live or a plain path such as <code>/images/carousel/aurora.jpg</code>.</li><li><code>buildSlide</code> creates an <code>li</code>. Videos get <code>muted</code>, <code>loop</code>, <code>playsinline</code> and <code>preload="none"</code> so they cost nothing until needed.</li><li>An <code>IntersectionObserver</code> on the scroll track marks the visible slide, updates the dots and pauses videos that scroll away.</li><li>Autoplay starts only when the block is on screen, stops on hover and focus, waits for a playing video, and is disabled for <code>prefers-reduced-motion</code>.</li><li>Layout is a flex track with CSS scroll snapping, so touch swiping needs no code.</li></ul></div><div><h2>Prepare HD images and videos</h2><p>Heavy media is the usual reason a carousel feels slow. Use these targets.</p><div class="data-table"><div><div>Asset</div><div>Recommended</div><div>Why</div></div><div><div>Image</div><div>1920 x 1080 px, JPEG quality 80 to 85, under 400 KB</div><div>Sharp on full-HD screens and light enough for mobile</div></div><div><div>Video</div><div>1280 x 720 (or 1920 x 1080), H.264 MP4, 8 to 15 seconds, under 5 MB, no audio</div><div>Plays in every browser and autoplays silently</div></div><div><div>Poster</div><div>Same size as the video, JPEG</div><div>Shown instantly before the video loads</div></div></div><pre><code>ffmpeg -i source.mov -vf &quot;scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720&quot; \
   -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -an -movflags +faststart \
   videos/my-video.mp4
