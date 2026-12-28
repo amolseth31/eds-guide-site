@@ -632,6 +632,7 @@ page('index', 'Edge Delivery Services with da.live: The Practical Guides', 'Step
   sec('<h2>Why these guides</h2><p>Edge Delivery Services changes how AEM sites are built. Pages are written as documents, code lives in your own repository, and pages are fast by default. The official documentation is complete but spread across many places. These guides put the whole journey in order, from an empty repository to a live, multilingual, searchable site.</p>',
       blk('columns', [['<p><strong>Step by step</strong></p><p>Every guide is a numbered walkthrough. Each step says what to click, what to type and what you should see.</p>', '<p><strong>Real screenshots</strong></p><p>About 90 screenshots show the screens you will meet in da.live, Cloud Manager and the admin tools.</p>', '<p><strong>Copy and run</strong></p><p>Code and commands have a copy button. Examples use placeholder names, so nothing is tied to one company.</p>']])),
   sec('<h2>A learning path</h2>', steps(['<strong>Own your code.</strong> Start from the <a href="/starter-code">ready-made code base</a> in your own repository.', '<strong>Connect and set up.</strong> Link the repository, Cloud Manager and da.live in the <a href="/setup">setup guide</a>.', '<strong>Build the site.</strong> Pages, blocks, templates and navigation in <a href="/build-your-site">build your site</a>. Coming from classic AEM? Read <a href="/migrate-to-eds">migrating to EDS</a>.', '<strong>Add features.</strong> <a href="/metadata">Metadata</a>, <a href="/search">search</a>, <a href="/assets">AEM Assets</a>, <a href="/content-fragments">Content Fragments</a> and <a href="/translate-site">languages</a>.', '<strong>Keep it clean.</strong> Use the <a href="/admin-tools">admin tools</a> and the <a href="/stale-page-check-utility">stale page check</a>.']), style='highlight'),
+  sec(blk('blog-slider', [['Latest from the blog']])),
   sec('<h2>Latest guides</h2>', blk('blog-list', [['limit', '6'], ['filters', 'no']]), '<p><a href="/guides">See all guides</a></p>'),
   sec('<h2>Who this is for</h2>', blk('columns', [['<p><strong>Developers</strong></p><p>Set up the repository, write blocks, connect Cloud Manager and manage code.</p><p><a href="/starter-code">Starter code</a> · <a href="/setup">Setup</a></p>', '<p><strong>Authors</strong></p><p>Write pages, use blocks and metadata, and publish with confidence.</p><p><a href="/build-your-site">Build your site</a> · <a href="/metadata">Metadata</a></p>', '<p><strong>Site owners</strong></p><p>Plan a migration, roll out languages and keep the site free of stale pages.</p><p><a href="/migrate-to-eds">Migrate</a> · <a href="/locales">Locales</a></p>']])),
   sec('<h2>How the pieces fit</h2>', ul(['<strong>Authors</strong> write pages in da.live. The page path is the URL.', '<strong>Developers</strong> own the code in a Git repository. There is no build step.', '<strong>Cloud Manager</strong> links the repository to the site, so a push to <code>main</code> puts code live.', '<strong>Preview</strong> is on <code>.aem.page</code> and live is on <code>.aem.live</code>. Check on preview first.'])),
@@ -1052,6 +1053,26 @@ page('official-docs', 'Official AEM Edge Delivery Docs: A Searchable Link Hub',
 # ---- locales (de, zh) ----
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_locales.py'), encoding='utf-8').read(), 'gen_locales.py', 'exec'))
 
+# ---------------- BLOGS ----------------
+def _post(title, text, media, author):
+    """One Blog block. Rows: title | text or idea | image or video | author (image, name, date)."""
+    return sec(blk('blog', [[title], [text], [media], [f'<p>/images/blog/{author[0]}</p><p>{author[1]}</p><p>{author[2]}</p>']]))
+
+page('blogs', 'Blog', 'Ideas, notes and walkthroughs about building sites with Edge Delivery Services and da.live.', 'blog, eds, da.live',
+     sec('<h1>Blog</h1><p>Ideas, notes and walkthroughs from people building with Edge Delivery Services and da.live.</p>'),
+     _post('Why pages as documents changes how teams work',
+           '<p>When a page is a document, writing and publishing stop being a developer ticket. Authors edit in da.live, preview in seconds and publish when they are ready.</p><p>The idea worth trying: let authors own content end to end, and keep developers focused on blocks and performance.</p>',
+           '<p>/images/carousel/aurora.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Dec 20, 2026 · Developer')),
+     _post('Build a block in an afternoon',
+           '<p>A block is a small piece of JavaScript and CSS that turns a table in a document into a component. Start with the markup an author would type, then write the code that decorates it.</p><p>Watch the short walkthrough, then try it on a block of your own.</p>',
+           '<p><a href="/videos/aurora-loop.mp4">/videos/aurora-loop.mp4</a></p>', ('author-2.jpg', 'Sam Rivera', 'Dec 22, 2026 · Front-end engineer')),
+     _post('Authoring tips for da.live',
+           '<p>Keep one idea per section, use real headings, and put the call to action in its own paragraph. Authors who follow a few small habits get cleaner pages and fewer fixes later.</p><p>Copy a finished page as a starting point instead of building each one from nothing.</p>',
+           '<p>/images/carousel/city-night.jpg</p>', ('author-3.jpg', 'Priya Nair', 'Dec 24, 2026 · Content lead')),
+     _post('Preview, publish and caching: what really happens',
+           '<p>Preview and publish are two separate steps. Preview updates the working copy on the <code>.aem.page</code> domain. Publish promotes it to the live domain. Knowing which one you need saves a lot of confusion.</p>',
+           '<p>/images/carousel/mountain-dusk.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Dec 26, 2026 · Developer')))
+
 # ---- nav + footer ----
 os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None
 nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></div><div><ul>'
@@ -1060,13 +1081,13 @@ nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></d
        '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li>'
        '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li><li><a href="/stale-pages">Stale pages</a></li><li><a href="/stale-page-check-utility">Stale page check</a></li>'
        '<li><a href="/integrate-mcp-server">AI MCP integration</a></li><li><a href="/admin-tools">Admin tools</a></li></ul></li>'
-       '<li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/embitel">Work with Embitel</a></li></ul></div>'
+       '<li><a href="/blogs">Blog</a></li><li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/embitel">Work with Embitel</a></li></ul></div>'
        '<div><p><strong><a href="/starter-code">Get the starter code</a></strong></p></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)
 footer = ('<body><header></header><main>'
   '<div><p><strong>Edge Delivery Services Guide</strong></p><p>Clear, step-by-step guides for building, localising and maintaining a fast AEM Edge Delivery Services site authored in da.live.</p></div>'
   '<div><p><strong>Guides</strong></p><ul><li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/build-your-site">Build your site</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/search">Search</a></li></ul></div>'
-  '<div><p><strong>Resources</strong></p><ul><li><a href="/guides">All guides</a></li><li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/admin-tools">Admin tools</a></li><li><a href="https://www.aem.live/docs/">Official docs (aem.live)</a></li></ul></div>'
+  '<div><p><strong>Resources</strong></p><ul><li><a href="/guides">All guides</a></li><li><a href="/blogs">Blog</a></li><li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/admin-tools">Admin tools</a></li><li><a href="https://www.aem.live/docs/">Official docs (aem.live)</a></li></ul></div>'
   '<div><p>Presented by <strong style="display:inline"><a href="/embitel">Embitel Technologies</a></strong> · <a href="/embitel">Build your Edge Delivery Services site with us</a>. Example guides for Edge Delivery Services authored in da.live. All names in the examples are placeholders.</p></div>'
   '</main><footer></footer></body>')
 open(os.path.join(OUT, 'footer.html'), 'w').write(footer)

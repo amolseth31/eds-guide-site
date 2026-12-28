@@ -31,6 +31,9 @@ const STRINGS = {
     linksCount: '{n} of {total} links',
     reset: 'Reset',
     checklistDone: '{n} of {total} done',
+    allBlogs: 'All blogs',
+    sliderPrev: 'Previous posts',
+    sliderNext: 'Next posts',
   },
   de: {
     searchPlaceholder: 'Anleitungen suchen',
@@ -51,6 +54,9 @@ const STRINGS = {
     linksCount: '{n} von {total} Links',
     reset: 'Zurücksetzen',
     checklistDone: '{n} von {total} erledigt',
+    allBlogs: 'Alle Blogbeiträge',
+    sliderPrev: 'Vorherige Beiträge',
+    sliderNext: 'Nächste Beiträge',
   },
   zh: {
     searchPlaceholder: '搜索指南',
@@ -71,6 +77,9 @@ const STRINGS = {
     linksCount: '共 {total} 条，显示 {n} 条',
     reset: '重置',
     checklistDone: '已完成 {n} / {total}',
+    allBlogs: '全部博客',
+    sliderPrev: '上一组文章',
+    sliderNext: '下一组文章',
   },
 };
 

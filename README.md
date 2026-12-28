@@ -45,3 +45,10 @@ a reading-progress bar, copy buttons on code blocks and a "More guides" footer (
 Guide metadata: `title`, `description`, `image`, `template=guide`, `category`, `order`.
 Content lives in `content/` (generated from `content-src/` bodies imported from the Word guides). Regenerate with `python3 tools/gen_content.py`; import a Word guide with `python3 tools/import_docx.py <file.docx> <slug>`; push with `node tools/push-to-da.mjs <org> <site> --preview`.
 Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.
+
+## Blog
+
+- Page: `/en/blogs`. Each post is one **Blog** block with four rows: title, text or idea, image or video (`.mp4` link or YouTube link), author (picture, name, then a line such as date and role).
+- To add a post, copy a Blog block on the page in da.live, then edit the four rows. Post order is page order.
+- The home page **Blog Slider** block shows the posts as a slider. Each card opens `/en/blogs#<post-title-slug>`, which scrolls to and highlights that post.
+- German and Chinese pages link to the English blog page until a translated `/de/blogs` or `/zh/blogs` exists.

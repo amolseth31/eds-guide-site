@@ -1,6 +1,6 @@
 {
-  "total": 25,
-  "limit": 25,
+  "total": 26,
+  "limit": 26,
   "offset": 0,
   "data": [
     {
@@ -18,6 +18,10 @@
     {
       "Source": "/assets",
       "Destination": "/en/assets"
+    },
+    {
+      "Source": "/blogs",
+      "Destination": "/en/blogs"
     },
     {
       "Source": "/build-your-site",
