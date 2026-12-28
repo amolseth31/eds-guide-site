@@ -32,16 +32,16 @@ function buildMedia(media, title) {
 
 function buildAuthor(author) {
   if (!author.name && !author.image) return null;
-  const foot = document.createElement('div');
-  foot.className = 'blog-author';
+  const card = document.createElement('aside');
+  card.className = 'blog-author';
   if (author.image) {
     const img = document.createElement('img');
     img.src = author.image.src;
-    img.alt = '';
-    img.width = 44;
-    img.height = 44;
+    img.alt = author.name || '';
+    img.width = 200;
+    img.height = 200;
     img.loading = 'lazy';
-    foot.append(img);
+    card.append(img);
   }
   const who = document.createElement('p');
   if (author.name) {
@@ -54,8 +54,8 @@ function buildAuthor(author) {
     meta.textContent = author.meta;
     who.append(meta);
   }
-  foot.append(who);
-  return foot;
+  card.append(who);
+  return card;
 }
 
 function highlightHash() {
@@ -83,15 +83,18 @@ export default function decorate(block) {
   if (post.media) block.append(buildMedia(post.media, post.title));
   const body = document.createElement('div');
   body.className = 'blog-body';
+  const main = document.createElement('div');
+  main.className = 'blog-main';
   const h2 = document.createElement('h2');
   h2.textContent = post.title;
-  body.append(h2);
+  main.append(h2);
   if (post.textCell) {
     const text = document.createElement('div');
     text.className = 'blog-text';
     [...post.textCell.childNodes].forEach((n) => text.append(n.cloneNode(true)));
-    body.append(text);
+    main.append(text);
   }
+  body.append(main);
   const author = buildAuthor(post.author);
   if (author) body.append(author);
   block.append(body);

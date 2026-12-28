@@ -1060,6 +1060,14 @@ def _post(title, text, media, author):
 
 page('blogs', 'Blog', 'Ideas, notes and walkthroughs about building sites with Edge Delivery Services and da.live.', 'blog, eds, da.live',
      sec('<h1>Blog</h1><p>Ideas, notes and walkthroughs from people building with Edge Delivery Services and da.live.</p>'),
+     _post('Choosing the right Adobe stack: an architect\'s checklist',
+           '<p>I am Amol Seth, an Associate Architect working with the Adobe Experience Manager stack. Most projects start with the same question: which flavour of AEM fits this site?</p><p>My rule of thumb is to start from the content and the team, not from the technology.</p>'
+           '<ul><li><strong>Fast pages, easy authoring, small team?</strong> Edge Delivery Services with da.live. Pages are documents, code lives in Git and there is no build step.</li>'
+           '<li><strong>Deep integrations, personalisation and strict governance?</strong> AEM as a Cloud Service, with Cloud Manager pipelines and the Java back end.</li>'
+           '<li><strong>A bit of both?</strong> Use Edge Delivery Services for the front end and AEM for structured content such as Content Fragments.</li></ul>'
+           '<p>Before I draw any diagram I ask three questions. Who writes and publishes the content? What has to be integrated? How quickly must we ship, and who will maintain it afterwards?</p>'
+           '<p>The best architecture is the simplest one the team can run well. Whatever the stack, measure performance early, keep blocks small and write the decisions down. These are my own views, and products change with every release, so check the official documentation before you decide.</p>',
+           '<p>/images/carousel/network-pulse-poster.jpg</p>', ('amol-seth.jpg', 'Amol Seth', 'Dec 28, 2026 · Associate Architect, AEM &amp; Adobe stack')),
      _post('Why pages as documents changes how teams work',
            '<p>When a page is a document, writing and publishing stop being a developer ticket. Authors edit in da.live, preview in seconds and publish when they are ready.</p><p>The idea worth trying: let authors own content end to end, and keep developers focused on blocks and performance.</p>',
            '<p>/images/carousel/aurora.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Dec 20, 2026 · Developer')),
