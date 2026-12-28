@@ -1,0 +1,94 @@
+import { t } from './i18n.js';
+
+const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Current theme: the value set by the early script in head.html, or light. */
+export function getTheme() {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+/** Applies and remembers a theme choice. */
+export function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('theme', theme); } catch (e) { /* storage blocked: ignore */ }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0f1f' : '#1d3580');
+  document.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
+}
+
+/** Tags the first title section (not a hero or article header) so it gets the animated banner. */
+function tagPageHero(main) {
+  const sections = [...main.querySelectorAll(':scope > .section')].slice(0, 3);
+  const target = sections.find((s) => s.querySelector('h1')
+    && !s.matches('.hero, .article-header-container'));
+  if (target) target.classList.add('page-hero');
+}
+
+/** Fades content in as it scrolls into view. Skipped for reduced motion. */
+function initReveal(main) {
+  if (calmMotion() || !('IntersectionObserver' in window)) return;
+  const sections = [...main.querySelectorAll(':scope > .section')].slice(1);
+  const items = [];
+  sections.forEach((section) => {
+    [...section.querySelectorAll(':scope > div > *')].forEach((el, i) => {
+      el.classList.add('reveal');
+      el.style.setProperty('--i', Math.min(i, 4));
+      items.push(el);
+    });
+  });
+  if (!items.length) return;
+  document.documentElement.classList.add('reveal-ready');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  items.forEach((el) => io.observe(el));
+}
+
+function initBackToTop() {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'back-to-top';
+  btn.setAttribute('aria-label', t('backToTop'));
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: calmMotion() ? 'auto' : 'smooth' }));
+  document.body.append(btn);
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(() => {
+      btn.classList.toggle('show', window.scrollY > 700);
+      ticking = false;
+    });
+  }, { passive: true });
+}
+
+/** Progress bar for long pages. Guide pages already get one from scripts.js. */
+function initProgress() {
+  if (document.querySelector('.reading-progress')) return;
+  const bar = document.createElement('div');
+  bar.className = 'reading-progress';
+  document.body.append(bar);
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : '0';
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
+/**
+ * Starts the visual extras. Call once the sections exist.
+ * @param {Element} main the main element
+ */
+export default function initUI(main) {
+  tagPageHero(main);
+  initReveal(main);
+  initBackToTop();
+  initProgress();
+}

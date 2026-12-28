@@ -15,6 +15,7 @@ import {
 import {
   LOCALES, DEFAULT_LOCALE, getLocale, localePath, stripLocale, t,
 } from './i18n.js';
+import initUI from './ui.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -379,6 +380,7 @@ async function loadEager(doc) {
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
+    initUI(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }

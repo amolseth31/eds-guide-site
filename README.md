@@ -54,3 +54,7 @@ Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.
 - To add a post, copy a Blog block on the page in da.live, then edit its rows. On the blog page, posts appear in page order.
 - Each slider card opens `/en/blogs#<post-title-slug>`, which scrolls to and highlights that post.
 - German and Chinese pages link to the English blog page until a translated `/de/blogs` or `/zh/blogs` exists.
+
+## UI layer and dark mode
+
+`styles/ui.css` adds design tokens, gradient hero banners, card and callout polish, scroll reveal and a full dark theme (`html[data-theme='dark']`). `scripts/ui.js` handles the theme, reveal-on-scroll, back-to-top button and reading progress bar. The header toggle (`blocks/header/theme-toggle.js`) remembers the choice and follows the system setting on first visit. Reduced-motion users get no animation.

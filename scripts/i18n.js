@@ -34,6 +34,9 @@ const STRINGS = {
     allBlogs: 'All blogs',
     sliderPrev: 'Previous posts',
     sliderNext: 'Next posts',
+    backToTop: 'Back to top',
+    themeToDark: 'Switch to dark mode',
+    themeToLight: 'Switch to light mode',
   },
   de: {
     searchPlaceholder: 'Anleitungen suchen',
@@ -57,6 +60,9 @@ const STRINGS = {
     allBlogs: 'Alle Blogbeiträge',
     sliderPrev: 'Vorherige Beiträge',
     sliderNext: 'Nächste Beiträge',
+    backToTop: 'Nach oben',
+    themeToDark: 'Dunkelmodus einschalten',
+    themeToLight: 'Hellmodus einschalten',
   },
   zh: {
     searchPlaceholder: '搜索指南',
@@ -80,6 +86,9 @@ const STRINGS = {
     allBlogs: '全部博客',
     sliderPrev: '上一组文章',
     sliderNext: '下一组文章',
+    backToTop: '返回顶部',
+    themeToDark: '切换到深色模式',
+    themeToLight: '切换到浅色模式',
   },
 };
 

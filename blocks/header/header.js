@@ -2,6 +2,7 @@ import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 import addNavSearch from './nav-search.js';
 import addLangSwitch from './lang-switch.js';
+import addThemeToggle from './theme-toggle.js';
 import { localePath } from '../../scripts/i18n.js';
 
 // Path of the Embitel logo file once added to the repo, e.g. '/icons/embitel-logo.svg'.
@@ -161,6 +162,7 @@ export default async function decorate(block) {
   }
 
   addNavSearch(nav);
+  addThemeToggle(nav);
   addLangSwitch(nav);
 
   // hamburger for mobile
