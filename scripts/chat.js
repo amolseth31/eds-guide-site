@@ -48,9 +48,25 @@ const sourceLink = (title, path) => {
   return a;
 };
 
-function renderAnswer({ items, pages }) {
+function renderOfficial(box, official) {
+  if (!official || !official.items.length) return;
+  box.append(el('p', 'ai-lead', t('aiOfficial')));
+  official.items.forEach((it) => {
+    const card = el('div', 'ai-card');
+    card.append(el('strong', '', it.heading), el('p', '', it.text.length > 340 ? `${it.text.slice(0, 339)}…` : it.text));
+    const a = el('a', 'ai-src', `${t('aiFrom')} ${it.title} ↗`);
+    a.href = it.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    card.append(a);
+    box.append(card);
+  });
+}
+
+function renderAnswer({ items, pages, official }) {
   const box = el('div', 'ai-bubble');
-  if (!items.length) {
+  const hasOfficial = official && official.items.length;
+  if (!items.length && !hasOfficial) {
     box.append(el('p', '', t('aiNoResult')));
   } else {
     box.append(el('p', 'ai-lead', t('aiFound')));
@@ -68,6 +84,7 @@ function renderAnswer({ items, pages }) {
       box.append(card);
     });
   }
+  renderOfficial(box, official);
   if (pages.length) {
     box.append(el('p', 'ai-related', t('aiRelated')));
     const ul = el('ul', 'ai-links');
@@ -75,6 +92,20 @@ function renderAnswer({ items, pages }) {
       const li = el('li');
       const a = el('a', '', p.title);
       a.href = p.path;
+      li.append(a);
+      ul.append(li);
+    });
+    box.append(ul);
+  }
+  if (official && official.pages.length) {
+    box.append(el('p', 'ai-related', t('aiOfficialRelated')));
+    const ul = el('ul', 'ai-links');
+    official.pages.forEach((p) => {
+      const li = el('li');
+      const a = el('a', '', `${p.title} ↗`);
+      a.href = p.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
       li.append(a);
       ul.append(li);
     });

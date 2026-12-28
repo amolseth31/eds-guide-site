@@ -62,3 +62,7 @@ Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.
 ## AI assistant (no API key)
 
 `scripts/assistant.js` is a free in-browser guide bot. It ranks pages from the query index, fetches the best matches as `.plain.html`, and returns the most relevant passages with a link to the source. It never invents text. `scripts/chat.js` is the chat panel (opened from the "Ask AI" button), with suggested questions and a page summary. Guide pages get "Summarize this page" and "Ask AI about this page" buttons, and the home page has the `ai-finder` block. To use a real LLM later, replace `answer()` in `assistant.js` with a call to your own proxy; the UI stays the same.
+
+## Official AEM docs in the assistant
+
+Run `node tools/fetch-aem-docs.mjs` on a machine with internet access. It crawls https://www.aem.live/docs/ and the `/developer/` pages it links to, and writes short excerpts to `data/aem-docs.json`. Commit and push that file. The assistant (`scripts/docsearch.js`) then adds "From the official AEM docs" passages and links to its answers. No pages are created. Re-run the script when you want fresh content.

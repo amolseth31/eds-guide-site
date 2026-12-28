@@ -1,33 +1,9 @@
 import fetchGuides from './guides.js';
 import { getLocale, localePath, t } from './i18n.js';
+import tokens from './assistant-text.js';
+import searchOfficial from './docsearch.js';
 
-const STOP = new Set(('a an the and or of to in on for with is are was be do does how what why when where which who can '
-  + 'i my me we you your it this that these those from by at as if not no any about into use using get make need want '
-  + 'should would could there their its please tell show give add create new another second guide').split(' '));
-
-const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w);
-
-/**
- * Splits text into search words. Latin words are lower-cased and lightly stemmed.
- * Chinese text is split into single characters and pairs.
- * @param {string} text text to split
- * @returns {string[]} words
- */
-export function tokens(text) {
-  const out = [];
-  const words = (text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-    .match(/[\p{L}\p{N}]+/gu) || [];
-  words.forEach((w) => {
-    if (/\p{Script=Han}/u.test(w)) {
-      const chars = [...w];
-      out.push(...chars);
-      for (let i = 0; i < chars.length - 1; i += 1) out.push(chars[i] + chars[i + 1]);
-    } else if (w.length > 1 && !STOP.has(w)) {
-      out.push(stem(w));
-    }
-  });
-  return out;
-}
+export { tokens };
 
 const clean = (s) => s.replace(/\s+/g, ' ').trim();
 
@@ -156,7 +132,11 @@ export async function answer(question) {
   const all = (await Promise.all([...pick.values()].map(chunksFor))).flat();
   const q = [...new Set(tokens(question))];
   if (!q.length || !all.length) {
-    return { items: [], pages: ranked.filter((d) => d.score).slice(0, 3) };
+    return {
+      items: [],
+      pages: ranked.filter((d) => d.score).slice(0, 3),
+      official: await searchOfficial(question),
+    };
   }
 
   const df = new Map();
@@ -187,7 +167,7 @@ export async function answer(question) {
     items.push({ ...c, text: c.code ? c.text : bestSentences(c.text, q) });
   });
   const pages = ranked.filter((d) => d.score && !items.some((i) => i.path === d.key)).slice(0, 3);
-  return { items, pages };
+  return { items, pages, official: await searchOfficial(question) };
 }
 
 /** A short summary of the open page, built from its own headings and first sentences. */
