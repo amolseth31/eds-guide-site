@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { playSound, isMuted, setMuted } from './sound.js';
 import { getTheme, setTheme } from './theme.js';
 import { answer, summarizePage, starterQuestions } from './assistant.js';
 
@@ -155,6 +156,7 @@ async function reply(question) {
     wait.replaceChildren(el('div', 'ai-bubble', t('aiNoResult')));
   }
   busy = false;
+  playSound('reply');
   log.scrollTop = Math.max(0, wait.offsetTop - 10);
 }
 
@@ -163,6 +165,7 @@ function summarize() {
   say('user', el('div', 'ai-bubble', t('aiSummarize')));
   const row = say('bot', s ? renderSummary(s) : el('div', 'ai-bubble', t('aiNoResult')));
   log.scrollTop = Math.max(0, row.offsetTop - 10);
+  playSound('reply');
   chips.hidden = true;
 }
 
@@ -186,7 +189,24 @@ function build() {
   close.type = 'button';
   close.setAttribute('aria-label', t('aiClose'));
   close.addEventListener('click', () => closeChat());
-  head.append(titles, close);
+  const tools = el('div', 'ai-tools');
+  const snd = el('button', 'ai-sound');
+  snd.type = 'button';
+  const syncSound = () => {
+    const off = isMuted();
+    snd.textContent = off ? '🔇' : '🔊';
+    snd.setAttribute('aria-pressed', String(!off));
+    snd.setAttribute('aria-label', t(off ? 'aiSoundOn' : 'aiSoundOff'));
+    snd.title = snd.getAttribute('aria-label');
+  };
+  snd.addEventListener('click', () => {
+    setMuted(!isMuted());
+    syncSound();
+    playSound('open');
+  });
+  syncSound();
+  tools.append(snd, close);
+  head.append(titles, tools);
 
   log = el('div', 'ai-log');
   log.setAttribute('aria-live', 'polite');
@@ -236,7 +256,10 @@ function build() {
 export default function openChat(opts = {}) {
   if (!panel) build();
   panel.hidden = false;
+  playSound('open');
   document.querySelector('.ai-fab')?.setAttribute('aria-expanded', 'true');
+  document.querySelector('.ai-fab')?.classList.remove('has-badge');
+  document.querySelector('.ai-teaser')?.remove();
   if (opts.summarize) summarize();
   else if (opts.question) reply(opts.question);
   input.focus();

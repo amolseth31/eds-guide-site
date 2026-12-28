@@ -1074,6 +1074,27 @@ page('blogs', 'Blog', 'Ideas, notes and walkthroughs about building sites with E
            '<p>Before I draw any diagram I ask three questions. Who writes and publishes the content? What has to be integrated? How quickly must we ship, and who will maintain it afterwards?</p>'
            '<p>The best architecture is the simplest one the team can run well. Whatever the stack, measure performance early, keep blocks small and write the decisions down. These are my own views, and products change with every release, so check the official documentation before you decide.</p>',
            '<p>/images/carousel/network-pulse-poster.jpg</p>', ('amol-seth.jpg', 'Amol Seth', 'Associate Architect, AEM &amp; Adobe stack', 'Dec 28, 2026'), 1),
+     _post('Why Edge Delivery Services is now part of every Adobe conversation',
+           '<p>A few years ago, Edge Delivery Services was something the Adobe community talked about at the edges. Today it comes up in almost every architecture discussion about Adobe Experience Manager. I want to explain why, and what I think leaders should do about it.</p>'
+           '<p>There is no public number that tells us how many sites run on it, so I will not invent one. What we can see are signals. Adobe Summit 2026 showed a hybrid model in which Edge Delivery Services and AEM Sites pages share the same domain and the same CDN, so teams can move step by step instead of all at once. Authoring now has several modes, from the Universal Editor to document-based authoring. And AI is arriving in the workflow, with a Document Authoring MCP server for conversational authoring and hands-on labs on vibe coding for Edge Delivery Services.</p>'
+           '<ul><li><strong>Speed is a business case.</strong> The platform is built so that high Lighthouse scores come from the architecture, not from late tuning.</li>'
+           '<li><strong>Migration stopped being all or nothing.</strong> A hybrid setup lets a team start with one section or one campaign.</li>'
+           '<li><strong>Authors and developers stop waiting on each other.</strong> Authors work in documents, developers work in Git.</li>'
+           '<li><strong>AI tooling lowers the entry cost.</strong> Content migration and block development are both getting assistants.</li></ul>'
+           '<p>My advice is simple. Do not treat it as a replacement project. Pick one high-traffic, low-risk journey, run it on Edge Delivery Services, measure the result and let the numbers decide the next step. Demand follows proof.</p>'
+           '<p>These are personal views based on public announcements. Check the official Adobe documentation before you plan.</p>',
+           '<p>/images/carousel/city-night.jpg</p>', ('manish-narayan.jpg', 'Manish Narayan', 'Vice President', 'Dec 29, 2026')),
+     _post('From pilot to platform: how teams deliver on Edge Delivery Services',
+           '<p>Demand for Edge Delivery Services is one thing. Delivering it well is another. After the first excited conversation, the questions that decide a project are about people, process and scope.</p>'
+           '<p>Here is the checklist I would walk through with any team before the first sprint.</p>'
+           '<ul><li><strong>Start with the authoring model.</strong> Decide early between document-based authoring and the Universal Editor, or a mix. It shapes block design, training and governance.</li>'
+           '<li><strong>Plan for hybrid.</strong> Many organisations will run Edge Delivery Services pages next to existing AEM Sites pages. Agree on the domain, CDN, navigation and redirects before launch day.</li>'
+           '<li><strong>Keep blocks small and reusable.</strong> A block should do one job, with clean markup an author can type in a table.</li>'
+           '<li><strong>Use AI as an assistant, not an autopilot.</strong> Conversational authoring and coding agents save time, but a person still reviews the output, the accessibility and the performance.</li>'
+           '<li><strong>Measure from day one.</strong> Track Core Web Vitals, publish times and author feedback, and share them with stakeholders.</li></ul>'
+           '<p>The teams that succeed treat the first project as a pilot with a clear exit: either it earns the right to become the platform, or it teaches the team what to change. Both outcomes are wins.</p>'
+           '<p>These are my own views from public information. Always confirm current capabilities in the official Adobe documentation.</p>',
+           '<p>/images/carousel/mountain-dusk.jpg</p>', ('chiran-kumar.jpg', 'Chiran Kumar', 'Senior Director', 'Dec 29, 2026')),
      _post('Why pages as documents changes how teams work',
            '<p>When a page is a document, writing and publishing stop being a developer ticket. Authors edit in da.live, preview in seconds and publish when they are ready.</p><p>The idea worth trying: let authors own content end to end, and keep developers focused on blocks and performance.</p>',
            '<p>/images/carousel/aurora.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Developer', 'Dec 20, 2026'), 2),

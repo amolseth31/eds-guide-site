@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { playSound } from './sound.js';
 
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -92,6 +93,39 @@ function openAssistant(opts) {
 }
 export { openAssistant };
 
+/** A one-time speech bubble that tells visitors the site has an AI assistant. */
+function showTeaser(fab) {
+  let seen = false;
+  try { seen = sessionStorage.getItem('ai-teaser') === '1'; } catch (e) { /* ignore */ }
+  if (seen) return;
+  setTimeout(() => {
+    const panel = document.querySelector('.ai-chat');
+    if (panel && !panel.hidden) return;
+    try { sessionStorage.setItem('ai-teaser', '1'); } catch (e) { /* ignore */ }
+    fab.classList.add('has-badge');
+    const box = document.createElement('div');
+    box.className = 'ai-teaser';
+    box.setAttribute('role', 'status');
+    const text = document.createElement('button');
+    text.type = 'button';
+    text.className = 'ai-teaser-text';
+    const strong = document.createElement('strong');
+    strong.textContent = t('aiTeaserTitle');
+    text.append(strong, document.createTextNode(` ${t('aiTeaser')}`));
+    text.addEventListener('click', () => { box.remove(); openAssistant(); });
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'ai-teaser-close';
+    close.textContent = '×';
+    close.setAttribute('aria-label', t('aiClose'));
+    close.addEventListener('click', () => box.remove());
+    box.append(text, close);
+    document.body.append(box);
+    playSound('hello');
+    setTimeout(() => box.remove(), 14000);
+  }, 6000);
+}
+
 const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor"/></svg>';
 
 /**
@@ -112,6 +146,7 @@ export function initAssistant() {
     else openAssistant();
   });
   document.body.append(fab);
+  showTeaser(fab);
 
   const anchor = document.querySelector('main .article-header');
   if (anchor) {
