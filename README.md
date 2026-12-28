@@ -66,3 +66,7 @@ Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.
 ## Official AEM docs in the assistant
 
 Run `node tools/fetch-aem-docs.mjs` on a machine with internet access. It crawls https://www.aem.live/docs/ and the `/developer/` pages it links to, and writes short excerpts to `data/aem-docs.json`. Commit and push that file. The assistant (`scripts/docsearch.js`) then adds "From the official AEM docs" passages and links to its answers. No pages are created. Re-run the script when you want fresh content.
+
+## Batch 2 guides (launch and build)
+
+Eight guides: go-live checklist, CDN setup, push invalidation, staging, placeholders, spreadsheets as JSON, custom headers and the Sidekick. They are written in `tools/gen_batch2.py` (run by `gen_content.py`). Screenshots are mock-ups with dummy data, rendered by `python3 tools/figs_batch2.py` into `images/batch2/`.

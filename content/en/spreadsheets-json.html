@@ -1,0 +1,40 @@
+<body><header></header><main><div><h1>Spreadsheets as JSON</h1><p>Edge Delivery turns a published spreadsheet into a JSON file. Your blocks can read it with <code>fetch</code>, which makes a sheet a simple, author-friendly database for job lists, product tables, redirects, settings and more.</p><div class="callout"><div><div><strong>What you will do:</strong> create a sheet with two named tabs, publish it, read it from a URL, choose a tab, page through large sheets and use the data in code. About 20 minutes.</div></div></div><div class="figure"><div><div><p>/images/batch2/sp-sheets.png</p></div><div>A workbook with shared and private sheets</div></div></div></div><div><h2>How it works</h2><ul><li>You <strong>preview</strong> a spreadsheet. Edge Delivery converts it to JSON and serves it at the same path with <code>.json</code>. A sheet <code>/redirects</code> becomes <code>/redirects.json</code>.</li><li>With one sheet, that sheet is used.</li><li>With several sheets, <strong>only sheets whose names start with <code>shared-</code></strong> are delivered. All other sheets stay private.</li><li>A sheet named <code>shared-default</code> is delivered as the single default sheet.</li></ul><p>Official reference: <a href="https://www.aem.live/developer/spreadsheets">Spreadsheets</a>.</p></div><div><h2>Step 1. Create the sheet</h2><div class="steps"><div><div>In da.live click <strong>New → Sheet</strong> and name it <code>jobs</code>.</div></div><div><div>Rename the first tab to <code>shared-jobs</code> and add a header row, then data rows.</div></div><div><div>Optional: add a tab <code>shared-articles</code> for a second list, and a tab <code>notes</code> for private notes.</div></div></div><div class="data-table"><div><div>title</div><div>location</div><div>tags</div></div><div><div>Front-end developer</div><div>Remote</div><div>["web","eds"]</div></div><div><div>Content author</div><div>Berlin</div><div>["da.live"]</div></div></div></div><div><h2>Step 2. Preview and publish</h2><div class="steps"><div><div>Click <strong>Preview</strong> in da.live. This creates the JSON on <code>.aem.page</code>.</div></div><div><div>Click <strong>Publish</strong> to make it available on <code>.aem.live</code>.</div></div></div><pre><code>curl -s &quot;https://main--example-site--example-org.aem.page/jobs.json?sheet=jobs&quot;</code></pre><div class="figure"><div><div><p>/images/batch2/sp-json.png</p></div><div>A single sheet as JSON</div></div></div><div class="data-table"><div><div>Field</div><div>Meaning</div></div><div><div><code>total</code></div><div>Number of rows available</div></div><div><div><code>offset</code>, <code>limit</code></div><div>Which rows were returned</div></div><div><div><code>columns</code></div><div>The header names</div></div><div><div><code>data</code></div><div>One object per row</div></div><div><div><code>:type</code></div><div><code>sheet</code> for one sheet, <code>multi-sheet</code> for several</div></div></div></div><div><h2>Step 3. Choose one or several sheets</h2><div class="data-table"><div><div>URL</div><div>Result</div></div><div><div><code>/jobs.json</code></div><div>The default sheet, or all shared sheets if there is no <code>shared-default</code></div></div><div><div><code>/jobs.json?sheet=jobs</code></div><div>Sheet <code>shared-jobs</code> as a single sheet</div></div><div><div><code>/jobs.json?sheet=jobs&amp;sheet=articles</code></div><div>Both sheets in multi-sheet format</div></div></div><div class="figure"><div><div><p>/images/batch2/sp-multi.png</p></div><div>Multi-sheet format with :names</div></div></div></div><div><h2>Step 4. Page through big sheets</h2><p>Use <code>limit</code> and <code>offset</code>. If you give no <code>limit</code>, Edge Delivery returns at most <strong>1000 rows</strong>. In a multi-sheet response both apply to every sheet. Very large JSON can be slow or impossible to deliver in one response, so page it or split the sheet.</p><pre><code>curl -s &quot;https://main--example-site--example-org.aem.page/jobs.json?sheet=jobs&amp;limit=2&amp;offset=2&quot;</code></pre></div><div><h2>Step 5. Use the data in code</h2><p>Create <code>scripts/sheets.js</code> with this helper. It pages automatically and converts list cells.</p><pre><code>/**
+ * Fetches every row of a published sheet, 500 rows at a time.
+ * @param {string} path for example &#x27;/jobs.json&#x27;
+ * @param {string} sheet optional sheet name without the shared- prefix
+ */
+export async function fetchAllRows(path, sheet = &#x27;&#x27;) {
+  const rows = [];
+  const limit = 500;
+  let offset = 0;
+  let total = Infinity;
+  while (offset &lt; total) {
+    const params = new URLSearchParams({ limit, offset });
+    if (sheet) params.set(&#x27;sheet&#x27;, sheet);
+    // eslint-disable-next-line no-await-in-loop
+    const resp = await fetch(`${path}?${params}`);
+    if (!resp.ok) break;
+    // eslint-disable-next-line no-await-in-loop
+    const json = await resp.json();
+    rows.push(...json.data);
+    total = json.total;
+    offset += limit;
+  }
+  return rows;
+}
+
+// A cell that holds a list arrives as a string. Turn it back into an array:
+export const toArray = (value) =&gt; {
+  try { return JSON.parse(value); } catch (e) { return []; }
+};</code></pre><div class="callout"><div><div>Cells cannot hold real arrays. A cell with a list arrives as the string <code>["web","eds"]</code>. Use <code>toArray()</code> (or <code>JSON.parse</code>) to get the array back.</div></div></div><pre><code>import { fetchAllRows, toArray } from &#x27;../../scripts/sheets.js&#x27;;
+
+export default async function decorate(block) {
+  const rows = await fetchAllRows(&#x27;/jobs.json&#x27;, &#x27;jobs&#x27;);
+  const ul = document.createElement(&#x27;ul&#x27;);
+  rows.forEach((row) =&gt; {
+    const li = document.createElement(&#x27;li&#x27;);
+    li.textContent = `${row.title} (${row.location}) ${toArray(row.tags).join(&#x27;, &#x27;)}`;
+    ul.append(li);
+  });
+  block.replaceChildren(ul);
+}</code></pre><div class="data-table"><div><div>Problem</div><div>Cause</div><div>Fix</div></div><div><div>Sheet missing from the JSON</div><div>Tab name does not start with shared- (in a multi-sheet workbook)</div><div>Rename the tab</div></div><div><div>404 on the .json URL</div><div>The sheet is not previewed or published</div><div>Preview and publish it</div></div><div><div>Only 1000 rows arrive</div><div>Default limit</div><div>Use limit and offset</div></div></div><div class="accordion"><div><div>Is a sheet a secure place for private data?</div><div><p>No. Anything you publish is public. Put private data elsewhere.</p></div></div><div><div>Do the same rules apply to Excel and Google Sheets?</div><div><p>Yes. Preview the sheet, then read its <code>.json</code> URL.</p></div></div></div></div><div><div class="metadata"><div><div>title</div><div>Serve Data from Spreadsheets as JSON in AEM Edge Delivery Services</div></div><div><div>description</div><div>Turn a da.live, Excel or Google sheet into a JSON endpoint. Sheet names, the sheet parameter, paging, arrays and a tested fetch helper.</div></div><div><div>tags</div><div>spreadsheet json, eds json, shared sheet, limit offset, da.live sheet, data in eds</div></div><div><div>template</div><div>guide</div></div><div><div>category</div><div>Build</div></div><div><div>order</div><div>24</div></div><div><div>image</div><div>/images/thumbs/spreadsheets-json.jpg</div></div><div><div>schema</div><div>howto, faq</div></div><div><div>published-time</div><div>2026-12-28</div></div></div></div></main><footer></footer></body>

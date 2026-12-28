@@ -229,10 +229,10 @@ export function t(key, vars = {}) {
 
 const CATEGORIES = {
   de: {
-    Setup: 'Einrichtung', Authoring: 'Authoring', Content: 'Inhalte', Search: 'Suche', Languages: 'Sprachen', Tools: 'Werkzeuge', Blocks: 'Blöcke', Configuration: 'Konfiguration', Resources: 'Ressourcen',
+    Setup: 'Einrichtung', Launch: 'Go-live', Build: 'Entwicklung', Authoring: 'Authoring', Content: 'Inhalte', Search: 'Suche', Languages: 'Sprachen', Tools: 'Werkzeuge', Blocks: 'Blöcke', Configuration: 'Konfiguration', Resources: 'Ressourcen',
   },
   zh: {
-    Setup: '设置', Authoring: '内容创作', Content: '内容', Search: '搜索', Languages: '多语言', Tools: '工具', Blocks: '区块', Configuration: '配置', Resources: '资源',
+    Setup: '设置', Launch: '上线', Build: '开发', Authoring: '内容创作', Content: '内容', Search: '搜索', Languages: '多语言', Tools: '工具', Blocks: '区块', Configuration: '配置', Resources: '资源',
   },
 };
 

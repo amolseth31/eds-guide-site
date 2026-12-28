@@ -63,6 +63,7 @@ TITLES = {
     'setup': 'How to Set Up an AEM Edge Delivery Services (EDS) Site with Cloud Manager, GitHub Enterprise and da.live',
 }
 SUMMARY_ONLY = set()
+NEW_GUIDES = set()  # filled by gen_batch2.py: howto + faq structured data
 
 def _hv(video, poster, title, text, link, cta):
     return [f'<a href="{video}">{video}</a>', poster, title, text, f'<a href="{link}">{cta}</a>']
@@ -86,8 +87,8 @@ def page(slug, title, desc, tags, *sections):
     if slug in GUIDES:
         cat, order, medium = GUIDES[slug]
         extra = dict(extra or {}, template='guide', category=cat, order=str(order), image=f'/images/thumbs/{slug}.jpg')
-        if slug in ('create-a-block', 'dalive-config', 'official-docs', 'integrate-mcp-server'):
-            extra.update({'schema': {'create-a-block': 'howto, faq', 'dalive-config': 'faq', 'integrate-mcp-server': 'howto, faq'}.get(slug, ''), 'published-time': '2026-12-26'})
+        if slug in ('create-a-block', 'dalive-config', 'official-docs', 'integrate-mcp-server') or slug in NEW_GUIDES:
+            extra.update({'schema': {'create-a-block': 'howto, faq', 'dalive-config': 'faq', 'integrate-mcp-server': 'howto, faq'}.get(slug, 'howto, faq' if slug in NEW_GUIDES else ''), 'published-time': '2026-12-28' if slug in NEW_GUIDES else '2026-12-26'})
         if medium:
             if slug in SUMMARY_ONLY:
                 msg = f'This page is a summary. Read the full step-by-step article, with all screenshots, on <a href="{medium}">Medium</a>.'
@@ -1053,6 +1054,7 @@ page('official-docs', 'Official AEM Edge Delivery Docs: A Searchable Link Hub',
      sec(note('The full documentation index is at <a href="https://www.aem.live/docs/">aem.live/docs</a>. Pages can move, so use that index if a link above stops working.', 'tip')))
 
 # ---- locales (de, zh) ----
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_batch2.py'), encoding='utf-8').read(), 'gen_batch2.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_locales.py'), encoding='utf-8').read(), 'gen_locales.py', 'exec'))
 
 # ---------------- BLOGS ----------------
@@ -1092,7 +1094,9 @@ nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></d
        '<li><a href="/setup">Set up</a></li><li><a href="/starter-code">Starter code</a></li><li><a href="/add-site-to-cloud-manager">Add site to Cloud Manager</a></li><li><a href="/migrate-to-eds">Migrate from AEM</a></li><li><a href="/build-your-site">Build your site</a></li><li><a href="/create-a-block">Create a block</a></li><li><a href="/dalive-config">da.live config</a></li><li><a href="/official-docs">Official docs</a></li>'
        '<li><a href="/metadata">Metadata</a></li><li><a href="/assets">AEM Assets</a></li><li><a href="/content-fragments">Content Fragments</a></li><li><a href="/search">Search</a></li>'
        '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li><li><a href="/stale-pages">Stale pages</a></li><li><a href="/stale-page-check-utility">Stale page check</a></li>'
-       '<li><a href="/integrate-mcp-server">AI MCP integration</a></li><li><a href="/admin-tools">Admin tools</a></li></ul></li>'
+       '<li><a href="/integrate-mcp-server">AI MCP integration</a></li><li><a href="/admin-tools">Admin tools</a></li>'
+       '<li><a href="/go-live-checklist">Go-live checklist</a></li><li><a href="/cdn-setup">CDN setup</a></li><li><a href="/push-invalidation">Push invalidation</a></li><li><a href="/staging-environments">Staging</a></li>'
+       '<li><a href="/placeholders">Placeholders</a></li><li><a href="/spreadsheets-json">Spreadsheets as JSON</a></li><li><a href="/custom-headers">Custom headers</a></li><li><a href="/sidekick">Sidekick</a></li></ul></li>'
        '<li><a href="/blogs">Blog</a></li><li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/embitel">Work with Embitel</a></li></ul></div>'
        '<div><p><strong><a href="/starter-code">Get the starter code</a></strong></p></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)
