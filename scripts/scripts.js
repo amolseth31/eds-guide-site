@@ -15,7 +15,7 @@ import {
 import {
   LOCALES, DEFAULT_LOCALE, getLocale, localePath, stripLocale, t,
 } from './i18n.js';
-import initUI from './ui.js';
+import initUI, { initAssistant } from './ui.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -410,6 +410,7 @@ async function loadLazy(doc) {
   if (hash && element) element.scrollIntoView();
 
   loadFooter(doc.querySelector('body > footer'));
+  initAssistant();
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();

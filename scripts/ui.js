@@ -92,3 +92,52 @@ export default function initUI(main) {
   initBackToTop();
   initProgress();
 }
+
+let chatModule;
+function openAssistant(opts) {
+  if (!chatModule) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `${window.hlx.codeBasePath}/styles/assistant.css`;
+    document.head.append(link);
+    chatModule = import('./chat.js');
+  }
+  chatModule.then((m) => m.default(opts));
+}
+export { openAssistant };
+
+const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" fill="currentColor"/></svg>';
+
+/**
+ * Adds the floating assistant button and, on guides, the "Ask / Summarize" buttons.
+ * Call after the sections have loaded.
+ */
+export function initAssistant() {
+  if (document.querySelector('.ai-fab')) return;
+  const fab = document.createElement('button');
+  fab.type = 'button';
+  fab.className = 'ai-fab';
+  fab.setAttribute('aria-label', t('aiOpen'));
+  fab.setAttribute('aria-expanded', 'false');
+  fab.innerHTML = `${SPARK}<span>${t('aiOpenShort')}</span>`;
+  fab.addEventListener('click', () => {
+    const panel = document.querySelector('.ai-chat');
+    if (panel && !panel.hidden) chatModule.then((m) => m.closeChat());
+    else openAssistant();
+  });
+  document.body.append(fab);
+
+  const anchor = document.querySelector('main .article-header');
+  if (anchor) {
+    const box = document.createElement('div');
+    box.className = 'ai-actions';
+    [['aiSummarize', { summarize: true }], ['aiAskPage', { question: '' }]].forEach(([key, opts]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = `${SPARK}<span>${t(key)}</span>`;
+      b.addEventListener('click', () => openAssistant(opts));
+      box.append(b);
+    });
+    (anchor.closest('.article-header-wrapper') || anchor).after(box);
+  }
+}

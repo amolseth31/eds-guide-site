@@ -1,0 +1,108 @@
+.ai-finder {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.ai-finder .ai-finder-form {
+  display: flex;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(40 60 140 / 10%);
+}
+
+.ai-finder .ai-finder-form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 17px;
+}
+
+.ai-finder .ai-finder-form input:focus {
+  outline: none;
+}
+
+.ai-finder .ai-finder-form button {
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-finder .ai-finder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.ai-finder .ai-finder-chips button {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: var(--surface-2);
+  color: var(--text-color);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ai-finder .ai-finder-chips button:hover {
+  border-color: var(--brand-1);
+  color: var(--brand-1);
+}
+
+.ai-finder .ai-finder-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-finder .ai-finder-list a {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  background: var(--surface);
+  color: var(--text-color);
+  text-decoration: none;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.ai-finder .ai-finder-list a:hover {
+  border-color: var(--brand-1);
+  transform: translateY(-2px);
+}
+
+.ai-finder .ai-finder-list strong {
+  color: var(--brand-1);
+  font-size: 18px;
+}
+
+.ai-finder .ai-finder-list em {
+  color: var(--text-color);
+  opacity: 0.7;
+  font-size: 13px;
+}
+
+.ai-finder .ai-finder-ask {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-1);
+  font-weight: 700;
+  cursor: pointer;
+}

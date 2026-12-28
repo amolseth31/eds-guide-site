@@ -58,3 +58,7 @@ Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.
 ## UI layer and dark mode
 
 `styles/ui.css` adds design tokens, gradient hero banners, card and callout polish, scroll reveal and a full dark theme (`html[data-theme='dark']`). `scripts/ui.js` handles the theme, reveal-on-scroll, back-to-top button and reading progress bar. The header toggle (`blocks/header/theme-toggle.js`) remembers the choice and follows the system setting on first visit. Reduced-motion users get no animation.
+
+## AI assistant (no API key)
+
+`scripts/assistant.js` is a free in-browser guide bot. It ranks pages from the query index, fetches the best matches as `.plain.html`, and returns the most relevant passages with a link to the source. It never invents text. `scripts/chat.js` is the chat panel (opened from the "Ask AI" button), with suggested questions and a page summary. Guide pages get "Summarize this page" and "Ask AI about this page" buttons, and the home page has the `ai-finder` block. To use a real LLM later, replace `answer()` in `assistant.js` with a call to your own proxy; the UI stays the same.
