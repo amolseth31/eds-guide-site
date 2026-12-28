@@ -1,7 +1,22 @@
 import { t } from './i18n.js';
+import { getTheme, setTheme } from './theme.js';
 import { answer, summarizePage, starterQuestions } from './assistant.js';
 
 const GREETING = /^(hi|hello|hey|hallo|你好|moin|thanks|thank you|danke|谢谢)\b/i;
+const THEME_WORDS = /(theme|mode|dark|light|dunkel|hell|modus|深色|浅色|暗|亮|主题|模式)/i;
+const WANT_DARK = /(dark|dunkel|night|深色|暗)/i;
+const WANT_LIGHT = /(light|bright|hell|day|浅色|亮|白)/i;
+
+/** Returns 'dark', 'light', 'toggle' or null when the text is not a theme command. */
+function themeCommand(text) {
+  if (!THEME_WORDS.test(text) || text.length > 60 || /\?$/.test(text.trim())) return null;
+  if (/(toggle|switch|change|wechsel|切换|换)/i.test(text) && !WANT_DARK.test(text)
+    && !WANT_LIGHT.test(text)) return 'toggle';
+  if (WANT_DARK.test(text)) return 'dark';
+  if (WANT_LIGHT.test(text)) return 'light';
+  return /(theme|主题|modus)/i.test(text) ? 'toggle' : null;
+}
+
 let panel;
 let log;
 let input;
@@ -93,7 +108,13 @@ async function reply(question) {
   say('user', el('div', 'ai-bubble', question));
   const wait = say('bot', el('div', 'ai-bubble ai-typing', '…'));
   try {
-    if (GREETING.test(question.trim())) {
+    const cmd = themeCommand(question);
+    if (cmd) {
+      const flipped = getTheme() === 'dark' ? 'light' : 'dark';
+      const next = cmd === 'toggle' ? flipped : cmd;
+      setTheme(next);
+      wait.replaceChildren(el('div', 'ai-bubble', t(next === 'dark' ? 'aiThemeDark' : 'aiThemeLight')));
+    } else if (GREETING.test(question.trim())) {
       wait.replaceChildren(el('div', 'ai-bubble', t('aiHello')));
     } else {
       const res = await answer(question);
