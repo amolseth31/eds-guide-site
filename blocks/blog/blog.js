@@ -70,6 +70,27 @@ function highlightHash() {
   el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
 }
 
+/** When every post is built, order by priority (1 first); the rest keep page order. */
+function sortByPriority() {
+  const posts = [...document.querySelectorAll('main .blog')];
+  if (!posts.length || posts.some((b) => !b.classList.contains('blog-post'))) return;
+  const rank = (b) => Number(b.dataset.priority) || 99;
+  const slots = posts.map((b) => b.closest('.section') || b);
+  if (slots.some((el, i) => slots.indexOf(el) !== i)) return; // shared section: keep order
+  const sorted = posts
+    .map((b, i) => ({ el: b.closest('.section') || b, r: rank(b), i }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map((x) => x.el);
+  if (sorted.every((el, i) => el === slots[i])) return;
+  const marks = slots.map((el) => {
+    const m = document.createComment('');
+    el.before(m);
+    return m;
+  });
+  sorted.forEach((el, i) => marks[i].after(el));
+  marks.forEach((m) => m.remove());
+}
+
 export default function decorate(block) {
   const all = [...document.querySelectorAll('main .blog')];
   all.forEach((b) => {
@@ -81,6 +102,7 @@ export default function decorate(block) {
   block.id = ids[all.indexOf(block)];
   block.textContent = '';
   block.classList.add('blog-post');
+  if (post.priority) block.dataset.priority = post.priority;
 
   if (post.media) block.append(buildMedia(post.media, post.title));
   const body = document.createElement('div');
@@ -107,5 +129,6 @@ export default function decorate(block) {
     window.addEventListener('hashchange', highlightHash);
     window.addEventListener('load', () => setTimeout(highlightHash, 200));
   }
+  sortByPriority();
   if (window.location.hash.slice(1) === block.id) setTimeout(highlightHash, 150);
 }

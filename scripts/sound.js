@@ -2,6 +2,7 @@
 let ctx;
 
 const KEY = 'ai-sound';
+const EVENTS = ['pointerdown', 'keydown', 'touchstart'];
 
 export function isMuted() {
   try { return localStorage.getItem(KEY) === 'off'; } catch (e) { return false; }
@@ -44,4 +45,22 @@ export function playSound(kind) {
       osc.stop(start + delay + 0.3);
     });
   } catch (e) { /* audio not available */ }
+}
+
+/**
+ * Plays a chime now if allowed, otherwise at the visitor's first click, tap or key press.
+ * @param {'open'|'reply'|'hello'} kind which chime
+ */
+export function playWhenAllowed(kind) {
+  if (isMuted()) return;
+  if (!navigator.userActivation || navigator.userActivation.hasBeenActive) {
+    playSound(kind);
+    return;
+  }
+  const go = () => {
+    EVENTS.forEach((ev) => window.removeEventListener(ev, go, true));
+    setTimeout(() => playSound(kind), 0);
+  };
+  const opts = { capture: true, passive: true };
+  EVENTS.forEach((ev) => window.addEventListener(ev, go, opts));
 }
