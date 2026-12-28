@@ -1054,9 +1054,11 @@ page('official-docs', 'Official AEM Edge Delivery Docs: A Searchable Link Hub',
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_locales.py'), encoding='utf-8').read(), 'gen_locales.py', 'exec'))
 
 # ---------------- BLOGS ----------------
-def _post(title, text, media, author):
-    """One Blog block. Rows: title | text or idea | image or video | author (image, name, date)."""
-    return sec(blk('blog', [[title], [text], [media], [f'<p>/images/blog/{author[0]}</p><p>{author[1]}</p><p>{author[2]}</p>']]))
+def _post(title, text, media, author, priority=None):
+    """One Blog block. Rows: title | text or idea | image or video | author (image, name, designation, date) | priority 1-5."""
+    rows = [[title], [text], [media], [f'<p>/images/blog/{author[0]}</p><p>{author[1]}</p><p>{author[2]}</p><p>{author[3]}</p>']]
+    if priority: rows.append([str(priority)])
+    return sec(blk('blog', rows))
 
 page('blogs', 'Blog', 'Ideas, notes and walkthroughs about building sites with Edge Delivery Services and da.live.', 'blog, eds, da.live',
      sec('<h1>Blog</h1><p>Ideas, notes and walkthroughs from people building with Edge Delivery Services and da.live.</p>'),
@@ -1067,19 +1069,19 @@ page('blogs', 'Blog', 'Ideas, notes and walkthroughs about building sites with E
            '<li><strong>A bit of both?</strong> Use Edge Delivery Services for the front end and AEM for structured content such as Content Fragments.</li></ul>'
            '<p>Before I draw any diagram I ask three questions. Who writes and publishes the content? What has to be integrated? How quickly must we ship, and who will maintain it afterwards?</p>'
            '<p>The best architecture is the simplest one the team can run well. Whatever the stack, measure performance early, keep blocks small and write the decisions down. These are my own views, and products change with every release, so check the official documentation before you decide.</p>',
-           '<p>/images/carousel/network-pulse-poster.jpg</p>', ('amol-seth.jpg', 'Amol Seth', 'Dec 28, 2026 · Associate Architect, AEM &amp; Adobe stack')),
+           '<p>/images/carousel/network-pulse-poster.jpg</p>', ('amol-seth.jpg', 'Amol Seth', 'Associate Architect, AEM &amp; Adobe stack', 'Dec 28, 2026'), 1),
      _post('Why pages as documents changes how teams work',
            '<p>When a page is a document, writing and publishing stop being a developer ticket. Authors edit in da.live, preview in seconds and publish when they are ready.</p><p>The idea worth trying: let authors own content end to end, and keep developers focused on blocks and performance.</p>',
-           '<p>/images/carousel/aurora.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Dec 20, 2026 · Developer')),
+           '<p>/images/carousel/aurora.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Developer', 'Dec 20, 2026'), 2),
      _post('Build a block in an afternoon',
            '<p>A block is a small piece of JavaScript and CSS that turns a table in a document into a component. Start with the markup an author would type, then write the code that decorates it.</p><p>Watch the short walkthrough, then try it on a block of your own.</p>',
-           '<p><a href="/videos/aurora-loop.mp4">/videos/aurora-loop.mp4</a></p>', ('author-2.jpg', 'Sam Rivera', 'Dec 22, 2026 · Front-end engineer')),
+           '<p><a href="/videos/aurora-loop.mp4">/videos/aurora-loop.mp4</a></p>', ('author-2.jpg', 'Sam Rivera', 'Front-end engineer', 'Dec 22, 2026'), 3),
      _post('Authoring tips for da.live',
            '<p>Keep one idea per section, use real headings, and put the call to action in its own paragraph. Authors who follow a few small habits get cleaner pages and fewer fixes later.</p><p>Copy a finished page as a starting point instead of building each one from nothing.</p>',
-           '<p>/images/carousel/city-night.jpg</p>', ('author-3.jpg', 'Priya Nair', 'Dec 24, 2026 · Content lead')),
+           '<p>/images/carousel/city-night.jpg</p>', ('author-3.jpg', 'Priya Nair', 'Content lead', 'Dec 24, 2026'), 4),
      _post('Preview, publish and caching: what really happens',
            '<p>Preview and publish are two separate steps. Preview updates the working copy on the <code>.aem.page</code> domain. Publish promotes it to the live domain. Knowing which one you need saves a lot of confusion.</p>',
-           '<p>/images/carousel/mountain-dusk.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Dec 26, 2026 · Developer')))
+           '<p>/images/carousel/mountain-dusk.jpg</p>', ('author-1.jpg', 'Alex Morgan', 'Developer', 'Dec 26, 2026')))
 
 # ---- nav + footer ----
 os.remove(os.path.join(OUT, 'languages.html')) if os.path.exists(os.path.join(OUT, 'languages.html')) else None

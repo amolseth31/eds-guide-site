@@ -100,18 +100,32 @@
 
 .blog-slider .blog-slider-author {
   display: flex;
-  margin-top: auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.blog-slider .blog-slider-author > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.blog-slider .blog-slider-author strong {
+  font-size: 0.9em;
+}
+
+.blog-slider .blog-slider-author em {
   color: var(--dark-color);
-  font-size: 0.85em;
-  font-weight: 600;
+  font-size: 0.8em;
+  font-style: normal;
 }
 
 .blog-slider .blog-slider-author img {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   object-fit: cover;
 }
 

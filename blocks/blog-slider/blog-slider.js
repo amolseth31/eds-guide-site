@@ -47,12 +47,21 @@ function card(post, pagePath) {
       const img = document.createElement('img');
       img.src = post.author.image.src;
       img.alt = '';
-      img.width = 28;
-      img.height = 28;
+      img.width = 36;
+      img.height = 36;
       img.loading = 'lazy';
       by.append(img);
     }
-    by.append(post.author.name);
+    const who = document.createElement('span');
+    const name = document.createElement('strong');
+    name.textContent = post.author.name;
+    who.append(name);
+    if (post.author.designation) {
+      const role = document.createElement('em');
+      role.textContent = post.author.designation;
+      who.append(role);
+    }
+    by.append(who);
     body.append(by);
   }
   a.append(body);
@@ -73,7 +82,12 @@ export default async function decorate(block) {
   const heading = block.textContent.trim();
   const limit = Number(block.dataset.limit) || 8;
   block.textContent = '';
-  const { path, posts } = await fetchPosts();
+  const { path, posts: fetched } = await fetchPosts();
+  // only posts with a priority from 1 to 5, lowest number first (ties keep page order)
+  const posts = fetched
+    .map((p, n) => ({ ...p, n }))
+    .filter((p) => p.priority)
+    .sort((a, b) => a.priority - b.priority || a.n - b.n);
   if (!posts.length) {
     block.closest('.blog-slider-wrapper')?.remove();
     return;

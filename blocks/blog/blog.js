@@ -49,11 +49,13 @@ function buildAuthor(author) {
     name.textContent = author.name;
     who.append(name);
   }
-  if (author.meta) {
-    const meta = document.createElement('span');
-    meta.textContent = author.meta;
-    who.append(meta);
-  }
+  ['designation', 'date'].forEach((key) => {
+    if (!author[key]) return;
+    const line = document.createElement('span');
+    line.className = `blog-author-${key}`;
+    line.textContent = author[key];
+    who.append(line);
+  });
   card.append(who);
   return card;
 }

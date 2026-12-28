@@ -58,7 +58,27 @@ function mediaIn(cell, base) {
 }
 
 /**
- * Reads one authored Blog block (rows: title, text, image or video, author).
+ * Splits the author lines into name, designation and date.
+ * New layout: name, designation, date. A single "date · designation" line is still understood.
+ */
+function parseAuthor(lines) {
+  const [name = '', second = '', third = ''] = lines;
+  if (second.includes('·')) {
+    const [date, ...rest] = second.split('·');
+    return { name, date: date.trim(), designation: rest.join('·').trim() };
+  }
+  return { name, designation: second, date: third };
+}
+
+/** Priority is a whole number from 1 (shown first) to 5. Anything else means "not featured". */
+function parsePriority(cell) {
+  const n = Number((cell ? cell.textContent : '').trim());
+  return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+}
+
+/**
+ * Reads one authored Blog block.
+ * Rows: title, text, image or video, author (picture, name, designation, date), priority 1-5.
  * Works on the raw block, before it is decorated.
  */
 export function readPost(block, base = window.location.href) {
@@ -67,7 +87,7 @@ export function readPost(block, base = window.location.href) {
   const authorRow = rows[3] ? [...rows[3].children] : [];
   let authorImage = null;
   authorRow.forEach((c) => { authorImage = authorImage || imageIn(c, base); });
-  const authorLines = authorRow.flatMap((c) => linesOf(c));
+  const author = parseAuthor(authorRow.flatMap((c) => linesOf(c)));
   const title = (block.dataset.title || (cell(0) ? cell(0).textContent : '')).trim();
   const textCell = cell(1);
   return {
@@ -75,11 +95,8 @@ export function readPost(block, base = window.location.href) {
     textCell,
     excerpt: textCell ? textCell.textContent.trim().replace(/\s+/g, ' ') : '',
     media: mediaIn(cell(2), base),
-    author: {
-      name: authorLines[0] || '',
-      meta: authorLines[1] || '',
-      image: authorImage,
-    },
+    author: { ...author, image: authorImage },
+    priority: parsePriority(cell(4)),
   };
 }
 

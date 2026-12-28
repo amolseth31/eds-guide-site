@@ -85,6 +85,10 @@
   font-size: 0.85em;
 }
 
+.blog .blog-author .blog-author-designation {
+  font-weight: 600;
+}
+
 @media (width < 700px) {
   .blog .blog-body {
     grid-template-columns: 1fr;

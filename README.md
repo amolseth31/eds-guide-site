@@ -48,7 +48,9 @@ Screenshots are in `images/<guide>/` and thumbnails in `images/thumbs/`.
 
 ## Blog
 
-- Page: `/en/blogs`. Each post is one **Blog** block with four rows: title, text or idea, image or video (`.mp4` link or YouTube link), author (picture, name, then a line such as date and role).
-- To add a post, copy a Blog block on the page in da.live, then edit the four rows. Post order is page order.
-- The home page **Blog Slider** block shows the posts as a slider. Each card opens `/en/blogs#<post-title-slug>`, which scrolls to and highlights that post.
+- Page: `/en/blogs`. Each post is one **Blog** block with these rows: title, text or idea, image or video (`.mp4` link or YouTube link), author, priority.
+- **Author row:** picture, then name, designation and date, each on its own line. The designation also shows on the home page slider.
+- **Priority row (optional):** a whole number from 1 to 5. The home page **Blog Slider** shows only posts that have a priority, lowest number first. Posts without a priority stay on the blog page but are not in the slider.
+- To add a post, copy a Blog block on the page in da.live, then edit its rows. On the blog page, posts appear in page order.
+- Each slider card opens `/en/blogs#<post-title-slug>`, which scrolls to and highlights that post.
 - German and Chinese pages link to the English blog page until a translated `/de/blogs` or `/zh/blogs` exists.
