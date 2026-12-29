@@ -1,0 +1,176 @@
+{
+ "verified": "2026-12-29",
+ "source": "https://www.aem.live/docs/",
+ "pages": [
+  {
+   "title": "Developer Tutorial",
+   "path": "/developer/tutorial",
+   "kw": "tutorial getting started first project code start learn"
+  },
+  {
+   "title": "Anatomy of a Project",
+   "path": "/developer/anatomy-of-a-helix-project",
+   "kw": "project structure folders files scripts styles blocks head fstab template boilerplate"
+  },
+  {
+   "title": "Block Collection",
+   "path": "/developer/block-collection",
+   "kw": "block blocks component components collection example cards columns hero create build"
+  },
+  {
+   "title": "Widgets",
+   "path": "/docs/widgets",
+   "kw": "widget widgets"
+  },
+  {
+   "title": "Spreadsheets",
+   "path": "/developer/spreadsheets",
+   "kw": "spreadsheet spreadsheets json sheet data excel table"
+  },
+  {
+   "title": "Indexing",
+   "path": "/developer/indexing",
+   "kw": "index indexing query search sitemap"
+  },
+  {
+   "title": "Keeping it 100",
+   "path": "/developer/keeping-it-100",
+   "kw": "performance lighthouse speed vitals score fast"
+  },
+  {
+   "title": "Markup: Sections and Blocks",
+   "path": "/developer/markup-sections-blocks",
+   "kw": "markup section sections block blocks html structure template decoration layout page"
+  },
+  {
+   "title": "Favicon",
+   "path": "/developer/favicon",
+   "kw": "favicon icon"
+  },
+  {
+   "title": "Custom Headers",
+   "path": "/docs/custom-headers",
+   "kw": "header headers http configuration config cache security"
+  },
+  {
+   "title": "Development Collaboration and Good Practices",
+   "path": "/docs/dev-collab-and-good-practices",
+   "kw": "git branch pull request collaboration practices team review"
+  },
+  {
+   "title": "Authoring",
+   "path": "/docs/authoring",
+   "kw": "author authoring document word google docs content page create template table"
+  },
+  {
+   "title": "Authoring with AEM",
+   "path": "/docs/aem-authoring",
+   "kw": "aem authoring universal editor author"
+  },
+  {
+   "title": "Bulk Metadata",
+   "path": "/docs/bulk-metadata",
+   "kw": "metadata bulk seo title description tags template"
+  },
+  {
+   "title": "Slack Bot",
+   "path": "/docs/slack",
+   "kw": "slack bot chat"
+  },
+  {
+   "title": "Placeholders",
+   "path": "/docs/placeholders",
+   "kw": "placeholder placeholders text translation labels"
+  },
+  {
+   "title": "Sitemap",
+   "path": "/developer/sitemap",
+   "kw": "sitemap seo index xml"
+  },
+  {
+   "title": "Go Live Checklist",
+   "path": "/docs/go-live-checklist",
+   "kw": "launch go live checklist production domain"
+  },
+  {
+   "title": "Push Invalidation",
+   "path": "/docs/setup-byo-cdn-push-invalidation",
+   "kw": "push invalidation purge cache cdn"
+  },
+  {
+   "title": "Cloudflare Worker Setup",
+   "path": "/docs/byo-cdn-cloudflare-worker-setup",
+   "kw": "cloudflare worker cdn byo configuration"
+  },
+  {
+   "title": "Akamai Setup",
+   "path": "/docs/byo-cdn-akamai-setup",
+   "kw": "akamai cdn byo configuration"
+  },
+  {
+   "title": "Fastly Setup",
+   "path": "/docs/byo-cdn-fastly-setup",
+   "kw": "fastly cdn byo vcl configuration"
+  },
+  {
+   "title": "CloudFront Setup",
+   "path": "/docs/byo-cdn-cloudfront-setup",
+   "kw": "cloudfront aws cdn byo configuration"
+  },
+  {
+   "title": "Adobe-managed CDN",
+   "path": "/docs/byo-cdn-adobe-managed",
+   "kw": "adobe managed cdn fastly byo configuration"
+  },
+  {
+   "title": "Redirects",
+   "path": "/docs/redirects",
+   "kw": "redirect redirects url move"
+  },
+  {
+   "title": "Sidekick",
+   "path": "/docs/sidekick",
+   "kw": "sidekick preview publish extension"
+  },
+  {
+   "title": "FAQ",
+   "path": "/docs/faq",
+   "kw": "faq questions"
+  },
+  {
+   "title": "Admin API",
+   "path": "https://www.hlx.live/docs/admin.html",
+   "kw": "admin api configuration config code sync status preview publish token"
+  },
+  {
+   "title": "Architecture Overview",
+   "path": "/docs/architecture",
+   "kw": "architecture overview how it works"
+  },
+  {
+   "title": "Staging and Environments",
+   "path": "/docs/staging",
+   "kw": "staging environment environments configuration config branch"
+  },
+  {
+   "title": "Security Overview",
+   "path": "/docs/security",
+   "kw": "security secure authentication"
+  },
+  {
+   "title": "Global Availability",
+   "path": "/docs/global",
+   "kw": "global availability regions"
+  },
+  {
+   "title": "Integration Anti-Patterns",
+   "path": "/docs/unsupported",
+   "kw": "integration anti patterns unsupported limits"
+  },
+  {
+   "title": "AEM as a Content Source",
+   "path": "/docs/publishing-from-authoring",
+   "kw": "aem content source assets asset fragments publish authoring configuration"
+  }
+ ]
+}

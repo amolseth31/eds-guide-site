@@ -1,6 +1,7 @@
 const STOP = new Set(('a an the and or of to in on for with is are was be do does how what why when where which who can '
   + 'i my me we you your it this that these those from by at as if not no any about into use using get make need want '
-  + 'should would could there their its please tell show give add create new another second guide').split(' '));
+  + 'should would could there their its please tell show give add create new another second guide set up '
+  + 'build building creating configure configuring configuration install implement enable step steps setup').split(' '));
 
 const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w);
 

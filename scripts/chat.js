@@ -23,6 +23,15 @@ let log;
 let input;
 let chips;
 let busy = false;
+let lastQuestion = '';
+
+const FOLLOW = /^(and|also|what about|how about|und|und was|wie ist es mit|那|还有)\b/i;
+
+/** A short follow-up such as "and for staging?" is joined to the previous question. */
+function withContext(q) {
+  const short = q.trim().split(/\s+/).length <= 5;
+  return lastQuestion && short && FOLLOW.test(q.trim()) ? `${lastQuestion} ${q}` : q;
+}
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -64,53 +73,104 @@ function renderOfficial(box, official) {
   });
 }
 
-function renderAnswer({ items, pages, official }) {
+function copyButton(text, label = t('aiCopy')) {
+  const copy = el('button', 'ai-copy', label);
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = t('aiCopied'); } catch (e) { copy.textContent = '✕'; }
+    setTimeout(() => { copy.textContent = label; }, 1600);
+  });
+  return copy;
+}
+
+function guideCard(it) {
+  const card = el('div', 'ai-card');
+  card.append(el('strong', '', it.heading));
+  if (it.steps) {
+    const shown = it.steps.slice(0, 6);
+    const ol = el('ol', 'ai-steps');
+    shown.forEach((x) => ol.append(el('li', '', x.length > 240 ? `${x.slice(0, 239)}…` : x)));
+    card.append(ol);
+    if (it.steps.length > shown.length) card.append(el('p', 'ai-meta', t('aiMoreSteps', { n: it.steps.length - shown.length })));
+    (it.codes || []).forEach((code) => {
+      const pre = el('pre');
+      pre.append(el('code', '', code));
+      card.append(copyButton(code), pre);
+    });
+  } else if (it.code) {
+    const pre = el('pre');
+    pre.append(el('code', '', it.text));
+    card.append(copyButton(it.text), pre);
+  } else {
+    card.append(el('p', '', it.text));
+  }
+  card.append(sourceLink(it.title, it.path));
+  return card;
+}
+
+function linkList(heading, links) {
+  const wrap = el('div', 'ai-refgroup');
+  wrap.append(el('p', 'ai-meta', heading));
+  const ul = el('ul', 'ai-links');
+  links.forEach((l) => {
+    const li = el('li');
+    const a = el('a', '', l.ext ? `${l.title} ↗` : l.title);
+    a.href = l.url;
+    if (l.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+    li.append(a);
+    ul.append(li);
+  });
+  wrap.append(ul);
+  return wrap;
+}
+
+/** The links at the end of an answer: our guides first, then Adobe's docs, each page once. */
+function references(items, pages, official) {
+  const guides = [];
+  const add = (list, title, url, ext) => {
+    if (!list.some((x) => x.url === url)) list.push({ title, url, ext });
+  };
+  items.forEach((i) => add(guides, i.title, i.path, false));
+  pages.forEach((p) => add(guides, p.title, p.path, false));
+  const docs = [];
+  if (official) {
+    official.items.forEach((i) => add(docs, i.title, i.url, true));
+    official.pages.forEach((p) => add(docs, p.title, p.url, true));
+  }
+  if (!guides.length && !docs.length) return null;
+  const box = el('div', 'ai-refs');
+  box.append(el('p', 'ai-lead', t('aiReferences')));
+  if (guides.length) box.append(linkList(t('aiRefGuides'), guides.slice(0, 4)));
+  if (docs.length) box.append(linkList(t('aiRefDocs'), docs.slice(0, 4)));
+  const all = [...guides.slice(0, 4), ...docs.slice(0, 4)]
+    .map((l) => `${l.title}: ${new URL(l.url, window.location.origin).href}`).join('\n');
+  box.append(copyButton(all, t('aiCopyLinks')));
+  return box;
+}
+
+function renderAnswer({
+  items, pages, official, corrected, task,
+}) {
   const box = el('div', 'ai-bubble');
+  if (corrected) box.append(el('p', 'ai-meta', t('aiShowingFor', { q: corrected })));
   const hasOfficial = official && official.items.length;
   if (!items.length && !hasOfficial) {
     box.append(el('p', '', t('aiNoResult')));
   } else {
-    box.append(el('p', 'ai-lead', t('aiFound')));
-    items.forEach((it) => {
-      const card = el('div', 'ai-card');
-      card.append(el('strong', '', it.heading));
-      if (it.code) {
-        const pre = el('pre');
-        pre.append(el('code', '', it.text));
-        card.append(pre);
-      } else {
-        card.append(el('p', '', it.text));
-      }
-      card.append(sourceLink(it.title, it.path));
-      box.append(card);
-    });
+    if (items.length) {
+      box.append(el('p', 'ai-lead', t(task ? 'aiHowLead' : 'aiFound')));
+      items.forEach((it) => box.append(guideCard(it)));
+    }
+    renderOfficial(box, official);
   }
-  renderOfficial(box, official);
-  if (pages.length) {
-    box.append(el('p', 'ai-related', t('aiRelated')));
-    const ul = el('ul', 'ai-links');
-    pages.forEach((p) => {
-      const li = el('li');
-      const a = el('a', '', p.title);
-      a.href = p.path;
-      li.append(a);
-      ul.append(li);
-    });
-    box.append(ul);
-  }
-  if (official && official.pages.length) {
-    box.append(el('p', 'ai-related', t('aiOfficialRelated')));
-    const ul = el('ul', 'ai-links');
-    official.pages.forEach((p) => {
-      const li = el('li');
-      const a = el('a', '', `${p.title} ↗`);
-      a.href = p.url;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      li.append(a);
-      ul.append(li);
-    });
-    box.append(ul);
+  const refs = references(items, pages, official);
+  if (refs) box.append(refs);
+  else {
+    const more = el('a', 'ai-src', t('aiOpenDocs'));
+    more.href = 'https://www.aem.live/docs/';
+    more.target = '_blank';
+    more.rel = 'noopener';
+    box.append(more);
   }
   return box;
 }
@@ -149,7 +209,8 @@ async function reply(question) {
     } else if (GREETING.test(question.trim())) {
       wait.replaceChildren(el('div', 'ai-bubble', t('aiHello')));
     } else {
-      const res = await answer(question);
+      const res = await answer(withContext(question));
+      lastQuestion = question;
       wait.replaceChildren(renderAnswer(res));
     }
   } catch (e) {

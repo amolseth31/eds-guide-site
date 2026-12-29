@@ -70,3 +70,7 @@ Run `node tools/fetch-aem-docs.mjs` on a machine with internet access. It crawls
 ## Batch 2 guides (launch and build)
 
 Eight guides: go-live checklist, CDN setup, push invalidation, staging, placeholders, spreadsheets as JSON, custom headers and the Sidekick. They are written in `tools/gen_batch2.py` (run by `gen_content.py`). Screenshots are mock-ups with dummy data, rendered by `python3 tools/figs_batch2.py` into `images/batch2/`.
+
+## Assistant: guides first, then Adobe's docs
+
+Questions that ask how to do something get step-by-step sections from our guides, then passages from Adobe's docs, then a list of links (our guides first, Adobe second). Adobe's site does not allow other sites to read it from the browser, so its docs are saved with the site: `data/aem-docs-map.json` (official pages and keywords, always used) and `data/aem-docs.json` (page text). Fill the second file with `node tools/fetch-aem-docs.mjs`, or let `.github/workflows/refresh-aem-docs.yml` do it every Monday (run it once by hand from the Actions tab).

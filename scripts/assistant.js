@@ -62,9 +62,20 @@ const chunkCache = new Map();
 function chunkify(doc, d) {
   const chunks = [];
   let heading = d.title;
-  const skip = (el) => el.closest('pre, tr, li') && !el.matches('pre, tr, li');
-  doc.body.querySelectorAll('h1, h2, h3, h4, p, li, pre, tr, div').forEach((el) => {
+  const skip = (el) => (el.closest('pre, tr, li') && !el.matches('pre, tr, li'))
+    || (el.closest('ol, .steps') && !el.matches('ol, .steps'));
+  doc.body.querySelectorAll('h1, h2, h3, h4, p, li, pre, tr, div, ol').forEach((el) => {
     if (skip(el)) return;
+    if (el.matches('ol, div.steps')) {
+      const rows = el.matches('ol') ? [...el.children] : [...el.querySelectorAll(':scope > div')];
+      const list = rows.map((r) => clean(r.textContent)).filter(Boolean);
+      if (list.length > 1) {
+        chunks.push({
+          heading, steps: list, text: list.join(' '), path: d.key, title: d.title,
+        });
+      }
+      return;
+    }
     if (el.matches('div') && el.querySelector('div, p, ul, ol, pre, table, h1, h2, h3, h4')) return;
     if (el.matches('li') && el.querySelector('ul, ol')) return;
     const text = clean(el.matches('tr')
@@ -113,6 +124,39 @@ function bestSentences(text, q, max = 340) {
   return out.length > max ? `${out.slice(0, max - 1)}…` : out;
 }
 
+/** True when two words differ by one letter added, dropped, changed or swapped. */
+function near(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i += 1;
+  if (a.length === b.length) {
+    const swapped = a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+    return swapped || a.slice(i + 1) === b.slice(i + 1);
+  }
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  return long.slice(i + 1) === short.slice(i);
+}
+
+/** Fixes small typos in the question using words that appear in the guides. */
+export function fixTypos(question, docs) {
+  const vocab = new Set();
+  docs.forEach((d) => [d.tTitle, d.tTags, d.tPath, d.tDesc]
+    .forEach((set) => set.forEach((w) => vocab.add(w))));
+  let changed = false;
+  const fixed = question.replace(/[A-Za-z]{5,}/g, (word) => {
+    const w = tokens(word)[0];
+    if (!w || vocab.has(w)) return word;
+    const hit = [...vocab].find((v) => v.length >= 4 && /^[a-z]+$/.test(v) && near(w, v));
+    if (!hit) return word;
+    changed = true;
+    return hit;
+  });
+  return { text: fixed, changed };
+}
+
+/** Questions that ask how to make or set something up get step-by-step answers first. */
+const TASK = /\b(how|create|creating|build|building|make|add|set ?up|setup|configure|configuring|configuration|install|implement|write|steps?|template|enable)\b|如何|怎么|创建|配置|wie |erstellen|einrichten/i;
+
 const currentKey = () => window.location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
 
 /**
@@ -121,8 +165,10 @@ const currentKey = () => window.location.pathname.replace(/\/$/, '').replace(/\.
  * @param {string} question the question
  * @returns {Promise<{items: Object[], pages: Object[]}>} excerpts and related pages
  */
-export async function answer(question) {
+export async function answer(original) {
   const docs = await loadDocs();
+  const fix = fixTypos(original, docs);
+  const question = fix.text;
   const ranked = rankDocs(question, docs);
   const here = docs.find((d) => d.key === currentKey());
   const pick = new Map();
@@ -131,11 +177,14 @@ export async function answer(question) {
   docs.filter((d) => d.extra && d.key.endsWith('/faq')).forEach((d) => pick.set(d.key, d));
   const all = (await Promise.all([...pick.values()].map(chunksFor))).flat();
   const q = [...new Set(tokens(question))];
+  const task = TASK.test(question);
   if (!q.length || !all.length) {
     return {
       items: [],
+      task,
       pages: ranked.filter((d) => d.score).slice(0, 3),
       official: await searchOfficial(question),
+      corrected: fix.changed ? question : '',
     };
   }
 
@@ -155,8 +204,52 @@ export async function answer(question) {
       if (head.has(w)) s += wt(w) * 1.5;
     });
     if (here && c.path === here.key) s *= 1.15;
+    if (task && c.steps) s *= 1.35;
+    if (task && c.code) s *= 1.1;
     return { ...c, score: s / total };
   }).filter((c) => c.score >= 0.3).sort((a, b) => b.score - a.score);
+
+  if (task && scored.length) {
+    const sections = new Map();
+    all.forEach((c) => {
+      const k = `${c.path}|${c.heading}`;
+      if (!sections.has(k)) sections.set(k, []);
+      sections.get(k).push(c);
+    });
+    const best = new Map();
+    scored.forEach((c) => {
+      const k = `${c.path}|${c.heading}`;
+      if (!best.has(k)) best.set(k, c.score);
+    });
+    const paths = new Set();
+    const top = [...best.entries()].filter(([k, sc]) => {
+      const path = k.split('|')[0];
+      if (sc < scored[0].score * 0.45 || paths.has(path)) return false;
+      paths.add(path);
+      return true;
+    }).slice(0, 3);
+    const items = top.map(([k]) => {
+      const group = sections.get(k);
+      const steps = [];
+      const codes = [];
+      group.forEach((c) => {
+        if (c.steps) steps.push(...c.steps);
+        else if (c.code) codes.push(c.text);
+        else steps.push(c.text);
+      });
+      return {
+        heading: group[0].heading,
+        steps: steps.slice(0, 40),
+        codes: codes.slice(0, 2),
+        path: group[0].path,
+        title: group[0].title,
+      };
+    });
+    const pages = ranked.filter((d) => d.score && !items.some((i) => i.path === d.key)).slice(0, 3);
+    return {
+      items, pages, task, official: await searchOfficial(question), corrected: fix.changed ? question : '',
+    };
+  }
 
   const items = [];
   const seen = new Set();
@@ -164,10 +257,12 @@ export async function answer(question) {
     const id = `${c.path}|${c.heading}`;
     if (items.length >= 3 || seen.has(id) || c.score < scored[0].score * 0.55) return;
     seen.add(id);
-    items.push({ ...c, text: c.code ? c.text : bestSentences(c.text, q) });
+    items.push({ ...c, text: c.code || c.steps ? c.text : bestSentences(c.text, q) });
   });
   const pages = ranked.filter((d) => d.score && !items.some((i) => i.path === d.key)).slice(0, 3);
-  return { items, pages, official: await searchOfficial(question) };
+  return {
+    items, pages, task, official: await searchOfficial(question), corrected: fix.changed ? question : '',
+  };
 }
 
 /** A short summary of the open page, built from its own headings and first sentences. */
