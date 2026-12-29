@@ -73,6 +73,11 @@
   max-width: 94%;
 }
 
+.ai-multi {
+  flex-direction: column;
+  gap: 8px;
+}
+
 .ai-user {
   align-self: flex-end;
 }

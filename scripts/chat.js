@@ -3,19 +3,50 @@ import { playSound, isMuted, setMuted } from './sound.js';
 import { getTheme, setTheme } from './theme.js';
 import { answer, summarizePage, starterQuestions } from './assistant.js';
 
-const GREETING = /^(hi|hello|hey|hallo|你好|moin|thanks|thank you|danke|谢谢)\b/i;
-const THEME_WORDS = /(theme|mode|dark|light|dunkel|hell|modus|深色|浅色|暗|亮|主题|模式)/i;
-const WANT_DARK = /(dark|dunkel|night|深色|暗)/i;
-const WANT_LIGHT = /(light|bright|hell|day|浅色|亮|白)/i;
+const SMALL = [
+  ['aiHowAre', /^(how are you|how r u|how('?s| is) it going|how do you do|what'?s up|wie geht'?s( dir)?|wie geht es dir|你好吗|最近怎么样)\b/i],
+  ['aiWho', /^(who are you|what are you|what is your name|wer bist du|你是谁)\b/i],
+  ['aiCan', /^(what can you do|how can you help|help me|help|was kannst du|你能做什么)\b/i],
+  ['aiThanks', /^(thanks|thank you|thx|ty|danke|谢谢)\b/i],
+  ['aiBye', /^(bye|goodbye|see you|tschüss|tschuss|再见)\b/i],
+  ['aiHello', /^(hi+|hello|hey+|hallo|moin|你好|good (morning|afternoon|evening)|guten (morgen|tag|abend)|namaste|greetings)\b/i],
+];
+
+function tokensLeft(rest) {
+  return rest.replace(/\b(there|assistant|bot|friend|buddy|pal|please|and|und)\b/gi, '').replace(/[^\p{L}\p{N}]/gu, '').length > 1;
+}
+
+/**
+ * Splits leading small talk off a message.
+ * @param {string} text the message
+ * @returns {{keys: string[], rest: string}} replies to give and the remaining question
+ */
+function smallTalk(text) {
+  let rest = text.trim();
+  const keys = [];
+  for (let i = 0; i < 4; i += 1) {
+    const cur = rest;
+    const hit = SMALL.find(([, re]) => re.test(cur));
+    if (!hit) break;
+    if (!keys.includes(hit[0])) keys.push(hit[0]);
+    rest = cur.replace(hit[1], '').replace(/^[\s,.!?;:，。！？-]+/, '').trim();
+  }
+  const only = keys.length && !tokensLeft(rest);
+  return { keys, rest: only ? '' : rest };
+}
+
+const THEME_WORDS = /(\b(theme|mode|dark|light|dunkel|hell|modus)\b|深色|浅色|暗|亮|主题|模式)/i;
+const WANT_DARK = /(\b(dark|dunkel|night)\b|深色|暗)/i;
+const WANT_LIGHT = /(\b(light|bright|hell|day)\b|浅色|亮|白)/i;
 
 /** Returns 'dark', 'light', 'toggle' or null when the text is not a theme command. */
 function themeCommand(text) {
   if (!THEME_WORDS.test(text) || text.length > 60 || /\?$/.test(text.trim())) return null;
-  if (/(toggle|switch|change|wechsel|切换|换)/i.test(text) && !WANT_DARK.test(text)
+  if (/(\b(toggle|switch|change|wechsel)\b|切换|换)/i.test(text) && !WANT_DARK.test(text)
     && !WANT_LIGHT.test(text)) return 'toggle';
   if (WANT_DARK.test(text)) return 'dark';
   if (WANT_LIGHT.test(text)) return 'light';
-  return /(theme|主题|modus)/i.test(text) ? 'toggle' : null;
+  return /(\btheme\b|主题|\bmodus\b)/i.test(text) ? 'toggle' : null;
 }
 
 let panel;
@@ -206,12 +237,23 @@ async function reply(question) {
       const next = cmd === 'toggle' ? flipped : cmd;
       setTheme(next);
       wait.replaceChildren(el('div', 'ai-bubble', t(next === 'dark' ? 'aiThemeDark' : 'aiThemeLight')));
-    } else if (GREETING.test(question.trim())) {
-      wait.replaceChildren(el('div', 'ai-bubble', t('aiHello')));
     } else {
-      const res = await answer(withContext(question));
-      lastQuestion = question;
-      wait.replaceChildren(renderAnswer(res));
+      const talk = smallTalk(question);
+      const hello = talk.keys.length ? el('div', 'ai-bubble', talk.keys.map((k) => t(k)).join(' ')) : null;
+      if (hello && !talk.rest) {
+        wait.replaceChildren(hello);
+      } else {
+        const asked = talk.rest || question;
+        const res = await answer(withContext(asked));
+        lastQuestion = asked;
+        const out = renderAnswer(res);
+        if (hello) {
+          wait.classList.add('ai-multi');
+          wait.replaceChildren(hello, out);
+        } else {
+          wait.replaceChildren(out);
+        }
+      }
     }
   } catch (e) {
     wait.replaceChildren(el('div', 'ai-bubble', t('aiNoResult')));

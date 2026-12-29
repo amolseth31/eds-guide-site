@@ -1055,6 +1055,7 @@ page('official-docs', 'Official AEM Edge Delivery Docs: A Searchable Link Hub',
 
 # ---- locales (de, zh) ----
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_batch2.py'), encoding='utf-8').read(), 'gen_batch2.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_snapshots.py'), encoding='utf-8').read(), 'gen_snapshots.py', 'exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_locales.py'), encoding='utf-8').read(), 'gen_locales.py', 'exec'))
 
 # ---------------- BLOGS ----------------
@@ -1074,42 +1075,6 @@ page('blogs', 'Blog', 'Ideas, notes and walkthroughs about building sites with E
            '<p>Before I draw any diagram I ask three questions. Who writes and publishes the content? What has to be integrated? How quickly must we ship, and who will maintain it afterwards?</p>'
            '<p>The best architecture is the simplest one the team can run well. Whatever the stack, measure performance early, keep blocks small and write the decisions down. These are my own views, and products change with every release, so check the official documentation before you decide.</p>',
            '<p>/images/carousel/network-pulse-poster.jpg</p>', ('amol-seth.jpg', 'Amol Seth', 'Associate Architect, AEM &amp; Adobe stack', 'Dec 28, 2026'), 1),
-     _post('Publish a set of pages together at a scheduled time in da.live',
-           '<p><em>Group your launch pages into a snapshot, review them as one set, and let da.live publish them at the time you choose.</em></p>'
-           '<p>A launch rarely touches one page. A campaign has a landing page, a few supporting pages and a banner or two, and they all have to go live together. Publishing them one by one at midnight is slow and easy to get wrong.</p>'
-           '<p>da.live has two small apps for this. <strong>Snapshots</strong> captures a set of pages so you can review and publish them together. <strong>Schedule Publish</strong> lists what is queued to go live and when. This post creates a snapshot, sets a publish time, looks at the review pages and checks the schedule.</p>'
-           '<p>Every name below is a placeholder: org <code>example-org</code>, site <code>example-site</code> and snapshot <code>example-snapshot</code>. Swap in your own.</p>'
-           '<h3>What you need</h3>'
-           '<ul><li>A site on AEM Edge Delivery Services with content authored in da.live</li><li>Your org and site name, written as <code>/example-org/example-site</code></li><li>The live or preview URL of each page you want to launch together</li><li>Permission to publish for the site. Registering a site for scheduling is a one-time step for an administrator in the Scheduler app.</li></ul>'
-           '<h3>Step 1: Open the Snapshots app</h3>'
-           '<p>Go to <code>https://da.live/apps/snapshots</code> and enter your site in the <strong>Site</strong> field, written as <code>/example-org/example-site</code>. Click <strong>Get Snapshots</strong>.</p>'
-           '<p>A site with no snapshots shows "0 snapshots" and the hint "No snapshots yet. Select Add new to capture a set of pages." Click <strong>Add new</strong>.</p>'
-           '<h3>Step 2: Create the snapshot</h3>'
-           '<p>A new snapshot opens as a form.</p>'
-           '<ol><li>Type a name in the name field at the top, for example <code>example-snapshot</code>. This is the name reviewers will see.</li><li>Under <strong>URLs</strong>, paste the address of each page you want to launch, such as <code>https://main--example-site--example-org.aem.live/en/sidekick</code>.</li><li>Fill in <strong>Title</strong> and <strong>Description</strong> if you want to explain the launch. They are not required to save.</li><li>Leave <strong>Password</strong> empty unless you have a reason to use it.</li></ol>'
-           '<p>At the bottom of the form you will see <strong>Request review</strong>, <strong>Reject &amp; unlock</strong> and <strong>Approve &amp; publish</strong>, plus <strong>Delete</strong>, a lock toggle that reads <strong>Unlocked</strong>, and <strong>Save</strong>. Reject and Approve are greyed out until a review has been requested.</p>'
-           '<p><img src="/images/blog/snapshots/snapshot-new.png" alt="The new snapshot form in the da.live Snapshots app, with the name field, URLs box, Title, Description, Password and Schedule publish fields and the action buttons" width="960" height="835" loading="lazy"></p>'
-           '<h3>Step 3: Set the publish time</h3>'
-           '<p>Use the <strong>Schedule publish</strong> field on the right. It is a date and time picker in the format <code>dd-mm-yyyy hh:mm</code>. In this test the time was 29-12-2026 13:57. Then click <strong>Save</strong>.</p>'
-           '<p>The snapshot card now shows how many pages it holds and a blue badge with the schedule. In the test it read "1 page" and "Scheduled · Dec 29, 1:57 PM".</p>'
-           '<p><img src="/images/blog/snapshots/snapshot-scheduled.png" alt="A saved snapshot card showing 1 page, a Scheduled badge, the page row with its three buttons and the Share URLs, Share Review URLs and Find Fragments actions" width="1230" height="770" loading="lazy"></p>'
-           '<h3>Step 4: Look at what reviewers will see</h3>'
-           '<p>Open the card and you get a row for each page, with three buttons:</p>'
-           '<ul><li><strong>Open on aem.reviews</strong> opens the page inside the snapshot, in a separate review site</li><li><strong>Open on aem.live</strong> opens the current live page</li><li><strong>Edit in Experience Workspace</strong> takes you back to the page to edit it</li></ul>'
-           '<p>Above the list are four more actions: <strong>Edit</strong>, <strong>Share URLs</strong>, <strong>Share Review URLs</strong> and <strong>Find Fragments</strong>. Use <strong>Share Review URLs</strong> to send reviewers the list of review pages. <strong>Find Fragments</strong> searches the snapshot for Content Fragments, so a banner that lives in a fragment is not forgotten.</p>'
-           '<p>A review URL puts the snapshot name in front of the usual address, for example <code>example-snapshot--main--example-site--example-org.aem.reviews/en/sidekick</code>. The Sidekick bar there shows a <strong>Review</strong> menu next to Edit and Publish.</p>'
-           '<p><img src="/images/blog/snapshots/review-page.jpg" alt="A page opened from its aem.reviews address, with the Sidekick bar at the bottom showing the Review menu, Edit and Publish" width="1010" height="828" loading="lazy"></p>'
-           '<p>When the set is ready for sign-off, click <strong>Request review</strong>. <a href="https://www.aem.live/docs/snapshots-reviews">Adobe\'s documentation</a> says this locks the snapshot while the review runs. Approving publishes the snapshot and rejecting unlocks it. In this test only the schedule was set and saved, so the lock stayed on <strong>Unlocked</strong>.</p>'
-           '<h3>Step 5: Check the schedule</h3>'
-           '<p>Open <code>https://da.live/apps/scheduler</code>, enter <code>/example-org/example-site</code> and click <strong>Load schedules</strong>. A green bar says "Found 1 scheduled item." and a table lists it.</p>'
-           '<p><img src="/images/blog/snapshots/scheduler-item.png" alt="The Schedule Publish app after Load schedules, with a green Found 1 scheduled item bar and a table with Type, Item, Publishes on, Requested by and Actions columns" width="1225" height="420" loading="lazy"></p>'
-           '<ul><li><strong>Type</strong>: Snapshot</li><li><strong>Item</strong>: the snapshot name</li><li><strong>Publishes on</strong>: the date and time, with a countdown such as "in 5m"</li><li><strong>Requested by</strong>: who set the schedule</li><li><strong>Actions</strong>: <strong>Open</strong> and <strong>Delete</strong></li></ul>'
-           '<p>Click <strong>Refresh schedule</strong> to reload the list after a change. If the site has never been registered for scheduling, ask an administrator to do it once in this app. <a href="https://www.aem.live/developer/scheduling">Adobe\'s scheduling page</a> describes the registration.</p>'
-           '<h3>A note on timing</h3>'
-           '<p>Adobe\'s reference says the background scheduler <a href="https://www.aem.live/docs/scheduling">runs every 5 minutes</a>, at :00, :05, :10 and so on. A job set for a time before the next run will not work. Schedule a little ahead, and allow a few minutes either side of the time you picked.</p>'
-           '<h3>Wrap-up</h3>'
-           '<p>Snapshots give a launch one name, one review and one publish time. The Scheduler gives you one place to see what is about to go live. For a campaign with several pages, that is easier to check and much easier to hand over than a list of pages to publish by hand.</p>',
-           '<p>/images/blog/snapshots/hero.jpg</p>', ('amol-seth.jpg', 'Amol Seth', 'Associate Architect, AEM &amp; Adobe stack', 'Dec 29, 2026')),
      _post('Why Edge Delivery Services is now part of every Adobe conversation',
            '<p>A few years ago, Edge Delivery Services was something the Adobe community talked about at the edges. Today it comes up in almost every architecture discussion about Adobe Experience Manager. I want to explain why, and what I think leaders should do about it.</p>'
            '<p>There is no public number that tells us how many sites run on it, so I will not invent one. What we can see are signals. Adobe Summit 2026 showed a hybrid model in which Edge Delivery Services and AEM Sites pages share the same domain and the same CDN, so teams can move step by step instead of all at once. Authoring now has several modes, from the Universal Editor to document-based authoring. And AI is arriving in the workflow, with a Document Authoring MCP server for conversational authoring and hands-on labs on vibe coding for Edge Delivery Services.</p>'
@@ -1153,7 +1118,7 @@ nav = ('<body><header></header><main><div><p>Edge Delivery Services Guide</p></d
        '<li><a href="/locales">Locales</a></li><li><a href="/translate-site">Translate</a></li><li><a href="/stale-pages">Stale pages</a></li><li><a href="/stale-page-check-utility">Stale page check</a></li>'
        '<li><a href="/integrate-mcp-server">AI MCP integration</a></li><li><a href="/admin-tools">Admin tools</a></li>'
        '<li><a href="/go-live-checklist">Go-live checklist</a></li><li><a href="/cdn-setup">CDN setup</a></li><li><a href="/push-invalidation">Push invalidation</a></li><li><a href="/staging-environments">Staging</a></li>'
-       '<li><a href="/placeholders">Placeholders</a></li><li><a href="/spreadsheets-json">Spreadsheets as JSON</a></li><li><a href="/custom-headers">Custom headers</a></li><li><a href="/sidekick">Sidekick</a></li></ul></li>'
+       '<li><a href="/placeholders">Placeholders</a></li><li><a href="/spreadsheets-json">Spreadsheets as JSON</a></li><li><a href="/custom-headers">Custom headers</a></li><li><a href="/sidekick">Sidekick</a></li><li><a href="/snapshots-scheduler">Snapshots and Scheduler</a></li></ul></li>'
        '<li><a href="/blogs">Blog</a></li><li><a href="/faq">FAQ</a></li><li><a href="/glossary">Glossary</a></li><li><a href="/embitel">Work with Embitel</a></li></ul></div>'
        '<div><p><strong><a href="/starter-code">Get the starter code</a></strong></p></div></main><footer></footer></body>')
 open(os.path.join(OUT, 'nav.html'), 'w').write(nav)

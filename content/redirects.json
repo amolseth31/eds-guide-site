@@ -1,6 +1,6 @@
 {
-  "total": 26,
-  "limit": 26,
+  "total": 35,
+  "limit": 35,
   "offset": 0,
   "data": [
     {
@@ -28,12 +28,20 @@
       "Destination": "/en/build-your-site"
     },
     {
+      "Source": "/cdn-setup",
+      "Destination": "/en/cdn-setup"
+    },
+    {
       "Source": "/content-fragments",
       "Destination": "/en/content-fragments"
     },
     {
       "Source": "/create-a-block",
       "Destination": "/en/create-a-block"
+    },
+    {
+      "Source": "/custom-headers",
+      "Destination": "/en/custom-headers"
     },
     {
       "Source": "/dalive-config",
@@ -50,6 +58,10 @@
     {
       "Source": "/glossary",
       "Destination": "/en/glossary"
+    },
+    {
+      "Source": "/go-live-checklist",
+      "Destination": "/en/go-live-checklist"
     },
     {
       "Source": "/guides",
@@ -76,12 +88,36 @@
       "Destination": "/en/official-docs"
     },
     {
+      "Source": "/placeholders",
+      "Destination": "/en/placeholders"
+    },
+    {
+      "Source": "/push-invalidation",
+      "Destination": "/en/push-invalidation"
+    },
+    {
       "Source": "/search",
       "Destination": "/en/search"
     },
     {
       "Source": "/setup",
       "Destination": "/en/setup"
+    },
+    {
+      "Source": "/sidekick",
+      "Destination": "/en/sidekick"
+    },
+    {
+      "Source": "/snapshots-scheduler",
+      "Destination": "/en/snapshots-scheduler"
+    },
+    {
+      "Source": "/spreadsheets-json",
+      "Destination": "/en/spreadsheets-json"
+    },
+    {
+      "Source": "/staging-environments",
+      "Destination": "/en/staging-environments"
     },
     {
       "Source": "/stale-page-check-utility",
