@@ -5,7 +5,7 @@ let dataPromise;
 
 async function json(name) {
   try {
-    const r = await fetch(`${window.hlx.codeBasePath}/data/${name}`);
+    const r = await fetch(`${window.hlx.codeBasePath}/data/${name}?v=20270102`);
     return r.ok ? await r.json() : {};
   } catch (e) {
     return {};

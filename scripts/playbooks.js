@@ -7,7 +7,7 @@ function load() {
   if (!dataPromise) {
     dataPromise = (async () => {
       try {
-        const r = await fetch(`${window.hlx.codeBasePath}/data/playbooks.json`);
+        const r = await fetch(`${window.hlx.codeBasePath}/data/playbooks.json?v=20270102`);
         const data = r.ok ? await r.json() : {};
         return (data.playbooks || []).map((p) => ({
           ...p,

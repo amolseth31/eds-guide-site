@@ -1,8 +1,10 @@
 import fetchGuides from './guides.js';
 import { getLocale, localePath, t } from './i18n.js';
 import tokens from './assistant-text.js';
-import searchOfficial from './docsearch.js';
-import matchPlaybooks from './playbooks.js';
+// eslint-disable-next-line import/no-unresolved
+import searchOfficial from './docsearch.js?v=20270102';
+// eslint-disable-next-line import/no-unresolved
+import matchPlaybooks from './playbooks.js?v=20270102';
 
 export { tokens };
 

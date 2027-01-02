@@ -1,7 +1,8 @@
 import { t } from './i18n.js';
 import { playSound, isMuted, setMuted } from './sound.js';
 import { getTheme, setTheme } from './theme.js';
-import { answer, summarizePage, starterQuestions } from './assistant.js';
+// eslint-disable-next-line import/no-unresolved
+import { answer, summarizePage, starterQuestions } from './assistant.js?v=20270102';
 
 const SMALL = [
   ['aiHowAre', /^(how are you|how r u|how('?s| is) it going|how do you do|what'?s up|wie geht'?s( dir)?|wie geht es dir|你好吗|最近怎么样)\b/i],

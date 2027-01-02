@@ -85,9 +85,10 @@ function openAssistant(opts) {
   if (!chatModule) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = `${window.hlx.codeBasePath}/styles/assistant.css`;
+    link.href = `${window.hlx.codeBasePath}/styles/assistant.css?v=20270102`;
     document.head.append(link);
-    chatModule = import('./chat.js');
+    // eslint-disable-next-line import/no-unresolved
+    chatModule = import('./chat.js?v=20270102');
   }
   chatModule.then((m) => m.default(opts));
 }
