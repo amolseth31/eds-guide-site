@@ -2,6 +2,7 @@ import fetchGuides from './guides.js';
 import { getLocale, localePath, t } from './i18n.js';
 import tokens from './assistant-text.js';
 import searchOfficial from './docsearch.js';
+import matchPlaybooks from './playbooks.js';
 
 export { tokens };
 
@@ -155,6 +156,8 @@ export function fixTypos(question, docs) {
 }
 
 /** Questions that ask how to make or set something up get step-by-step answers first. */
+const GENERIC = new Set(['how', 'create', 'make', 'add', 'build', 'set', 'setup', 'step', 'steps', 'eds', 'guide', 'page', 'pages',
+  'edge', 'delivery', 'service', 'services', 'aem', 'use', 'using', 'want', 'need', 'configure', 'new', 'work', 'site']);
 const TASK = /\b(how|create|creating|build|building|make|add|set ?up|setup|configure|configuring|configuration|install|implement|write|steps?|template|enable)\b|如何|怎么|创建|配置|wie |erstellen|einrichten/i;
 
 const currentKey = () => window.location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
@@ -165,7 +168,7 @@ const currentKey = () => window.location.pathname.replace(/\/$/, '').replace(/\.
  * @param {string} question the question
  * @returns {Promise<{items: Object[], pages: Object[]}>} excerpts and related pages
  */
-export async function answer(original) {
+async function searchAnswer(original) {
   const docs = await loadDocs();
   const fix = fixTypos(original, docs);
   const question = fix.text;
@@ -246,8 +249,10 @@ export async function answer(original) {
       };
     });
     const pages = ranked.filter((d) => d.score && !items.some((i) => i.path === d.key)).slice(0, 3);
+    const key = q.filter((w) => !GENERIC.has(w));
+    const loose = key.length > 0 && !items.some((i) => tokens(`${i.heading} ${i.title}`).some((w) => key.includes(w)));
     return {
-      items, pages, task, official: await searchOfficial(question), corrected: fix.changed ? question : '',
+      items, pages, task, loose, official: await searchOfficial(question), corrected: fix.changed ? question : '',
     };
   }
 
@@ -263,6 +268,28 @@ export async function answer(original) {
   return {
     items, pages, task, official: await searchOfficial(question), corrected: fix.changed ? question : '',
   };
+}
+
+/**
+ * Answers a question: a matching playbook first, then the guides and official docs.
+ * @param {string} original the question
+ * @returns {Promise<Object>} playbooks, excerpts, related pages and official passages
+ */
+export async function answer(original) {
+  const books = await matchPlaybooks(original);
+  const specific = books.filter((b) => !b.generic);
+  if (specific.length) {
+    return {
+      playbooks: specific.slice(0, 3),
+      items: [],
+      pages: [],
+      official: { items: [], pages: specific[0].docs.map((d) => ({ title: d.title, url: d.url })) },
+      task: true,
+      corrected: '',
+    };
+  }
+  const res = await searchAnswer(original);
+  return books.length ? { ...res, playbooks: books.slice(0, 1) } : res;
 }
 
 /** A short summary of the open page, built from its own headings and first sentences. */

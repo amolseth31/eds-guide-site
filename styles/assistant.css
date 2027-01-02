@@ -285,3 +285,32 @@
   position: static;
   margin-top: 6px;
 }
+
+.ai-kind {
+  display: inline-block;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  padding: 1px 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ai-fix .ai-kind {
+  color: #b42318;
+}
+
+.ai-howto .ai-kind {
+  color: #1d4ed8;
+}
+
+.ai-tip {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid #f59e0b;
+  background: var(--surface-2);
+  font-size: 14px;
+}

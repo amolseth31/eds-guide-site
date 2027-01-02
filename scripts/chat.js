@@ -156,11 +156,12 @@ function linkList(heading, links) {
 }
 
 /** The links at the end of an answer: our guides first, then Adobe's docs, each page once. */
-function references(items, pages, official) {
+function references(items, pages, official, extra = []) {
   const guides = [];
   const add = (list, title, url, ext) => {
     if (!list.some((x) => x.url === url)) list.push({ title, url, ext });
   };
+  extra.forEach((g) => add(guides, g.title, g.path, false));
   items.forEach((i) => add(guides, i.title, i.path, false));
   pages.forEach((p) => add(guides, p.title, p.path, false));
   const docs = [];
@@ -179,22 +180,50 @@ function references(items, pages, official) {
   return box;
 }
 
+function playbookCard(pb) {
+  const card = el('div', `ai-card ai-playbook ai-${pb.kind}`);
+  card.append(el('span', 'ai-kind', t(pb.kind === 'fix' ? 'aiKindFix' : 'aiKindHow')), el('strong', '', pb.title));
+  const ol = el('ol', 'ai-steps');
+  pb.steps.forEach((x) => ol.append(el('li', '', x)));
+  card.append(ol);
+  if (pb.tip) card.append(el('p', 'ai-tip', pb.tip));
+  card.append(copyButton(pb.steps.map((x, i) => `${i + 1}. ${x}`).join('\n')));
+  return card;
+}
+
 function renderAnswer({
-  items, pages, official, corrected, task,
+  items, pages, official, corrected, task, loose, playbooks, onPick,
 }) {
   const box = el('div', 'ai-bubble');
   if (corrected) box.append(el('p', 'ai-meta', t('aiShowingFor', { q: corrected })));
   const hasOfficial = official && official.items.length;
-  if (!items.length && !hasOfficial) {
+  const [main, ...others] = playbooks || [];
+  if (main) {
+    box.append(el('p', 'ai-lead', t(main.kind === 'fix' ? 'aiFixLead' : 'aiHowLead')), playbookCard(main));
+    if (others.length && onPick) {
+      box.append(el('p', 'ai-meta', t('aiAlso')));
+      const row = el('div', 'ai-chips');
+      others.forEach((o) => {
+        const b = el('button', 'ai-chip', o.title);
+        b.type = 'button';
+        b.addEventListener('click', () => onPick(o));
+        row.append(b);
+      });
+      box.append(row);
+    }
+  }
+  if (!items.length && !hasOfficial && !main) {
     box.append(el('p', '', t('aiNoResult')));
   } else {
     if (items.length) {
-      box.append(el('p', 'ai-lead', t(task ? 'aiHowLead' : 'aiFound')));
+      let lead = task ? 'aiHowLead' : 'aiFound';
+      if (loose) lead = 'aiClosest';
+      box.append(el('p', 'ai-lead', t(lead)));
       items.forEach((it) => box.append(guideCard(it)));
     }
     renderOfficial(box, official);
   }
-  const refs = references(items, pages, official);
+  const refs = references(items, pages, official, main ? main.guides : []);
   if (refs) box.append(refs);
   else {
     const more = el('a', 'ai-src', t('aiOpenDocs'));
@@ -224,6 +253,19 @@ function renderSummary(s) {
   return box;
 }
 
+function showPlaybook(pb) {
+  say('user', el('div', 'ai-bubble', pb.title));
+  const row = say('bot', renderAnswer({
+    items: [],
+    pages: [],
+    official: { items: [], pages: pb.docs.map((d) => ({ title: d.title, url: d.url })) },
+    playbooks: [pb],
+    task: true,
+  }));
+  log.scrollTop = Math.max(0, row.offsetTop - 10);
+  playSound('reply');
+}
+
 async function reply(question) {
   if (busy) return;
   busy = true;
@@ -246,7 +288,7 @@ async function reply(question) {
         const asked = talk.rest || question;
         const res = await answer(withContext(asked));
         lastQuestion = asked;
-        const out = renderAnswer(res);
+        const out = renderAnswer({ ...res, onPick: showPlaybook });
         if (hello) {
           wait.classList.add('ai-multi');
           wait.replaceChildren(hello, out);

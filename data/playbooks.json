@@ -1,0 +1,529 @@
+{
+ "verified": "2027-01-02",
+ "playbooks": [
+  {
+   "id": "create-page",
+   "kind": "howto",
+   "title": "Create a page in da.live",
+   "when": [
+    [
+     "create|creating|add|adding|make|author|write"
+    ],
+    [
+     "pages?|documents?"
+    ]
+   ],
+   "steps": [
+    "Open da.live, sign in and open your site folder, for example https://da.live/#/example-org/example-site.",
+    "Click New and choose Page (some versions label it Document). Name it with lowercase letters, numbers and hyphens only. No spaces, underscores or file extension. The name becomes the URL. A document named index is the home page of its folder.",
+    "Open the page and write the content: headings, paragraphs, images and links. To add a block, insert a table and put the block name in the first row.",
+    "Click Preview (in da.live or in Sidekick) and check the page at its .aem.page address.",
+    "Click Publish. The page goes live on the .aem.live address, or on your own domain if you have one."
+   ],
+   "tip": "Nothing shows at the address yet? A new page only exists after you click Preview. See \"New page shows 404\".",
+   "guides": [
+    {
+     "title": "Build your site with EDS",
+     "path": "/build-your-site"
+    },
+    {
+     "title": "Sidekick guide",
+     "path": "/sidekick"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Authoring",
+     "url": "https://www.aem.live/docs/authoring"
+    },
+    {
+     "title": "Sidekick",
+     "url": "https://www.aem.live/docs/sidekick"
+    }
+   ],
+   "not": "\\bblocks?\\b|metadata|schedule|\\b(404|not|didn.?t|doesn.?t|never|fail\\w*|error|errors|broken|missing|stuck|wrong|can.?t|cannot|won.?t|issue|problem)\\b"
+  },
+  {
+   "id": "create-block",
+   "kind": "howto",
+   "title": "Create a block",
+   "when": [
+    [
+     "create|creating|add|adding|new|make|build|write"
+    ],
+    [
+     "blocks?|components?"
+    ]
+   ],
+   "steps": [
+    "Plan the content model first: one row per repeated item, one cell per field.",
+    "Create the folder blocks/<name>/ with <name>.js and <name>.css. The folder and file names must match the block name exactly.",
+    "In <name>.js export a default decorate(block) function that reads the rows and rebuilds the markup.",
+    "In <name>.css style only selectors that start with .<name>, so other blocks are not affected.",
+    "Commit and push to your repository (use a branch to test first).",
+    "On a page, insert a table with the block name in the first row and one row per item, then Preview."
+   ],
+   "tip": "Table shows as plain rows? The name does not match the folder, or the code is not pushed. See \"Block not styled\".",
+   "guides": [
+    {
+     "title": "Create a block",
+     "path": "/create-a-block"
+    },
+    {
+     "title": "Starter code",
+     "path": "/starter-code"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Developer Tutorial",
+     "url": "https://www.aem.live/developer/tutorial"
+    },
+    {
+     "title": "Block Collection",
+     "url": "https://www.aem.live/developer/block-collection"
+    },
+    {
+     "title": "Markup: Sections and Blocks",
+     "url": "https://www.aem.live/developer/markup-sections-blocks"
+    }
+   ],
+   "not": "fragment|\\b(404|not|didn.?t|doesn.?t|never|fail\\w*|error|errors|broken|missing|stuck|wrong|can.?t|cannot|won.?t|issue|problem)\\b"
+  },
+  {
+   "id": "add-metadata",
+   "kind": "howto",
+   "title": "Add page metadata",
+   "when": [
+    [
+     "add|adding|set|create|change|edit|write|update"
+    ],
+    [
+     "metadata|meta tags?|meta description|seo|open graph|og:"
+    ]
+   ],
+   "steps": [
+    "Open the page in the da.live editor and scroll to the bottom.",
+    "Insert a table with two columns. Type Metadata in the first cell of the first row.",
+    "Add one row per property: the name on the left (title, description, image) and the value on the right.",
+    "Preview the page and check the <head> for the new tags.",
+    "For values shared by many pages, use the site-wide metadata sheet instead."
+   ],
+   "tip": "Page values are added to the site-wide values. Properties you do not set stay as the sheet defined them.",
+   "guides": [
+    {
+     "title": "Metadata guide",
+     "path": "/metadata"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Bulk Metadata",
+     "url": "https://www.aem.live/docs/bulk-metadata"
+    }
+   ],
+   "not": "\\b(404|not|didn.?t|doesn.?t|never|fail\\w*|error|errors|broken|missing|stuck|wrong|can.?t|cannot|won.?t|issue|problem)\\b"
+  },
+  {
+   "id": "schedule-publish",
+   "kind": "howto",
+   "title": "Publish pages together at a set time",
+   "when": [
+    [
+     "schedule|scheduled|scheduling|snapshots?|together|batch|timed|specific time|set time|at a time|later|future|date and time"
+    ],
+    [
+     "publish|publishing|pages?|release|go live"
+    ]
+   ],
+   "steps": [
+    "One time, an administrator registers the site in the Scheduler app at https://da.live/apps/scheduler.",
+    "Open the Snapshots app at https://da.live/apps/snapshots and enter your site as /example-org/example-site.",
+    "Create a snapshot, give it a name and add the pages to launch together.",
+    "Set the publish date and time and save. The snapshot shows as scheduled.",
+    "Request a review and share the review link so others can check the pages as a set.",
+    "Open the Scheduler app and click Load schedules to confirm the entry."
+   ],
+   "tip": "The scheduler runs every 5 minutes, so allow a few minutes either side of the time you chose.",
+   "guides": [
+    {
+     "title": "Snapshots and Scheduler",
+     "path": "/snapshots-scheduler"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Publishing",
+     "url": "https://www.aem.live/docs/sidekick"
+    }
+   ],
+   "not": "\\b(not|didn.?t|doesn.?t|never|fail\\w*|stuck|error)\\b"
+  },
+  {
+   "id": "preview-publish",
+   "kind": "howto",
+   "title": "Preview and publish a page",
+   "when": [
+    [
+     "preview|publish|publishing|go live|push live"
+    ]
+   ],
+   "steps": [
+    "Edit the page.",
+    "Click Preview in Sidekick. The result opens on the .aem.page address. Use Update if something looks stale.",
+    "Check the page, then click Publish.",
+    "The page is now on the .aem.live address, or on your own domain."
+   ],
+   "tip": "Live still shows old content? See \"Old content still shows\".",
+   "guides": [
+    {
+     "title": "Sidekick guide",
+     "path": "/sidekick"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Sidekick",
+     "url": "https://www.aem.live/docs/sidekick"
+    }
+   ],
+   "not": "schedule|snapshot|\\b(not|didn.?t|doesn.?t|never|fail\\w*|stuck|error)\\b|old|stale|cache|specific time|later|future|together|batch"
+  },
+  {
+   "id": "page-404",
+   "kind": "fix",
+   "title": "New page shows 404 or does not open",
+   "when": [
+    [
+     "404|not found|blank|missing|doesn.?t open|does not open|not showing|not loading|cannot find|can.?t find|won.?t load"
+    ],
+    [
+     "pages?|url|preview|live|new|link"
+    ]
+   ],
+   "steps": [
+    "Click Preview on the page first. A new page only exists on .aem.page after its first preview, and on .aem.live after Publish.",
+    "Check the name: lowercase letters, numbers and hyphens only. Spaces, capitals, underscores and extensions give a different URL than you expect.",
+    "Check the address: .aem.page shows previewed pages, .aem.live shows published pages. The path is /folder/name with no .html.",
+    "Check the folder. The page must be inside the mounted site folder you are authoring in.",
+    "For a spreadsheet, open the address ending in .json."
+   ],
+   "tip": "Still stuck? Open https://admin.hlx.page/status/example-org/example-site/main/your-page while signed in. It shows whether the page is previewed and published.",
+   "guides": [
+    {
+     "title": "Sidekick guide",
+     "path": "/sidekick"
+    },
+    {
+     "title": "Build your site with EDS",
+     "path": "/build-your-site"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Sidekick",
+     "url": "https://www.aem.live/docs/sidekick"
+    },
+    {
+     "title": "FAQ",
+     "url": "https://www.aem.live/docs/faq"
+    }
+   ],
+   "not": "\\b401|403|deleted|image|block"
+  },
+  {
+   "id": "block-unstyled",
+   "kind": "fix",
+   "title": "Block shows as a plain table or looks unstyled",
+   "when": [
+    [
+     "blocks?|table|carousel|cards?|component"
+    ],
+    [
+     "plain|unstyled|not styled|no style|rows|not working|doesn.?t work|not loading|not applied|not rendering|broken|not showing"
+    ]
+   ],
+   "steps": [
+    "Check the names. The block folder, the .js file and the .css file must use exactly the block name. The first cell of the table must match it.",
+    "Check the code is pushed: run git status --ignored. If the folder is git-ignored, add it with git add -f blocks/<name>.",
+    "Works locally but not on .aem.page? The code is not pushed to the branch you are previewing, or code sync has not finished.",
+    "Old code after a push? Hard refresh the browser and wait for code sync to finish.",
+    "Open the browser console and the Network tab. A red request for <name>.js or <name>.css points to a wrong path or an unpushed file."
+   ],
+   "guides": [
+    {
+     "title": "Create a block",
+     "path": "/create-a-block"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Anatomy of a Project",
+     "url": "https://www.aem.live/developer/anatomy-of-a-helix-project"
+    },
+    {
+     "title": "Developer Tutorial",
+     "url": "https://www.aem.live/developer/tutorial"
+    }
+   ]
+  },
+  {
+   "id": "stale-content",
+   "kind": "fix",
+   "title": "Old content still shows",
+   "when": [
+    [
+     "old|stale|outdated|not updating|not updated|still shows?|still showing|cache|cached|not changing|changes? (are|is)? ?not|not reflect\\w*|not visible"
+    ],
+    [
+     "pages?|content|live|site|domain|code|css|js|change|changes|update|edit"
+    ]
+   ],
+   "steps": [
+    "Did you publish? Preview updates .aem.page only. Publish updates .aem.live.",
+    "In Sidekick click Update to force a refresh of the preview.",
+    "Hard refresh the browser (Ctrl+Shift+R) or try a private window.",
+    "On your own domain with a bring-your-own CDN, set up push invalidation, then publish again. Without it the CDN can serve cached copies.",
+    "For code or style changes, wait for code sync after the push, then hard refresh."
+   ],
+   "guides": [
+    {
+     "title": "Push invalidation",
+     "path": "/push-invalidation"
+    },
+    {
+     "title": "CDN setup",
+     "path": "/cdn-setup"
+    },
+    {
+     "title": "Go-live checklist",
+     "path": "/go-live-checklist"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Push Invalidation",
+     "url": "https://www.aem.live/docs/setup-byo-cdn-push-invalidation"
+    },
+    {
+     "title": "Sidekick",
+     "url": "https://www.aem.live/docs/sidekick"
+    }
+   ],
+   "not": "deleted|unpublish"
+  },
+  {
+   "id": "auth-errors",
+   "kind": "fix",
+   "title": "401, 403 or 404 from the Admin API",
+   "when": [
+    [
+     "401|403|unauthori[sz]ed|forbidden|permission|access denied|token|sign.?in|login"
+    ],
+    [
+     "error|fail\\w*|api|admin|denied|expired|invalid|not|can.?t|cannot|problem|issue"
+    ]
+   ],
+   "steps": [
+    "401 unauthorized: the token expired or was not sent. Sign in again and copy a fresh token.",
+    "403 forbidden: your user lacks the role for the org or site. Ask an org admin to grant it (for example config-admin).",
+    "404 on a site configuration: the site does not exist in the configuration service yet. Create it first.",
+    "In PowerShell use Invoke-RestMethod or curl.exe. Plain curl is an alias for Invoke-WebRequest."
+   ],
+   "tip": "Never paste a real token into a chat, ticket or public repo. Use <your-auth-token> as a stand-in in notes.",
+   "guides": [
+    {
+     "title": "Setup guide (Troubleshooting)",
+     "path": "/setup"
+    },
+    {
+     "title": "Admin tools",
+     "path": "/admin-tools"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Admin API",
+     "url": "https://www.hlx.live/docs/admin.html"
+    },
+    {
+     "title": "Security Overview",
+     "url": "https://www.aem.live/docs/security"
+    }
+   ]
+  },
+  {
+   "id": "deleted-live",
+   "kind": "fix",
+   "title": "Deleted page is still live",
+   "when": [
+    [
+     "deleted|delete|removed|remove|unpublish|unpublished"
+    ],
+    [
+     "pages?|live|site|still|url"
+    ]
+   ],
+   "steps": [
+    "Deleting the source in da.live only removes the draft. The preview and live copies stay until you unpublish them.",
+    "Unpublish the page from Sidekick, or with the Admin API, before or after you delete the source.",
+    "To find pages that were deleted without unpublishing, run the Stale Page Check tool. Tick only real stale pages, then Unpublish selected.",
+    "For a big clean-up use Bulk Operations."
+   ],
+   "guides": [
+    {
+     "title": "Find and unpublish deleted pages",
+     "path": "/stale-pages"
+    },
+    {
+     "title": "Stale Page Check utility",
+     "path": "/stale-page-check-utility"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Sidekick",
+     "url": "https://www.aem.live/docs/sidekick"
+    }
+   ]
+  },
+  {
+   "id": "schedule-fails",
+   "kind": "fix",
+   "title": "Scheduled publish did not run",
+   "when": [
+    [
+     "schedule|scheduled|scheduling|snapshots?"
+    ],
+    [
+     "not|didn.?t|doesn.?t|never|fail\\w*|stuck|error|wrong|late|nothing|empty"
+    ]
+   ],
+   "steps": [
+    "The scheduler runs every 5 minutes. A page may go live a few minutes after the time you chose, and a time before the next run does not work. Schedule a little ahead.",
+    "\"No scheduled pages or snapshots found\": nothing is scheduled yet. Save a snapshot with a publish time, then click Refresh schedule.",
+    "Empty schedule for a site you know has one: check the org and site path, for example /example-org/example-site.",
+    "Cannot change pages in the snapshot: it is locked for review. Use Reject & unlock, fix the pages, then request the review again.",
+    "Check that an administrator registered the site in the Scheduler app."
+   ],
+   "guides": [
+    {
+     "title": "Snapshots and Scheduler",
+     "path": "/snapshots-scheduler"
+    }
+   ],
+   "docs": []
+  },
+  {
+   "id": "image-missing",
+   "kind": "fix",
+   "title": "Image is missing or broken",
+   "when": [
+    [
+     "images?|photos?|pictures?|assets?"
+    ],
+    [
+     "missing|broken|blank|not showing|not loading|doesn.?t|not working|not found|404"
+    ]
+   ],
+   "steps": [
+    "On the page, check the image was uploaded with the document and the page was previewed again after adding it.",
+    "In code, open the image path directly in the browser. It must start with /images/ and the file must be committed and pushed.",
+    "With AEM Assets, a broken image in the editor usually means the asset is not published. Publish it in AEM Assets.",
+    "If the asset dialog shows nothing, check you are signed in with the allowed org and that the repository ID setting is spelled correctly."
+   ],
+   "guides": [
+    {
+     "title": "Assets guide",
+     "path": "/assets"
+    },
+    {
+     "title": "Create a block",
+     "path": "/create-a-block"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Authoring",
+     "url": "https://www.aem.live/docs/authoring"
+    }
+   ]
+  },
+  {
+   "id": "code-sync",
+   "kind": "fix",
+   "title": "Code pushed but not on the site",
+   "when": [
+    [
+     "push|pushed|commit|committed|deploy|deployed|github|code|branch"
+    ],
+    [
+     "not|didn.?t|doesn.?t|missing|sync|fail\\w*|nothing|old"
+    ]
+   ],
+   "steps": [
+    "Confirm the push landed on the branch you are previewing. main serves .aem.page and .aem.live. Other branches use https://<branch>--<site>--<org>.aem.page.",
+    "Check that the AEM Code Sync GitHub app is installed for the repository.",
+    "Wait until code sync finishes, then hard refresh.",
+    "Check the file path and the case of the file name. Paths are case-sensitive."
+   ],
+   "guides": [
+    {
+     "title": "Setup guide",
+     "path": "/setup"
+    },
+    {
+     "title": "Staging and environments",
+     "path": "/staging-environments"
+    }
+   ],
+   "docs": [
+    {
+     "title": "Staging and Environments",
+     "url": "https://www.aem.live/docs/staging"
+    },
+    {
+     "title": "Development Collaboration and Good Practices",
+     "url": "https://www.aem.live/docs/dev-collab-and-good-practices"
+    }
+   ],
+   "not": "block|image"
+  },
+  {
+   "id": "generic-debug",
+   "kind": "fix",
+   "generic": true,
+   "title": "Troubleshooting checklist",
+   "when": [
+    [
+     "error|errors|bug|bugs|issue|issues|problem|not working|broken|fail|fails|failing|failed|fix|fixing|doesn.?t work|debug|debugging|troubleshoot\\w*|wrong|crash\\w*"
+    ]
+   ],
+   "steps": [
+    "Say where it happens: the editor, .aem.page (preview), .aem.live (live) or your own domain. Each has its own cache.",
+    "Hard refresh, or try a private window, to rule out the browser cache.",
+    "Open the browser console and the Network tab. Look for red lines and failed requests, and note the exact message.",
+    "Check the page status with https://admin.hlx.page/status/example-org/example-site/main/your-page while signed in.",
+    "If code is involved, check it is pushed to the right branch and code sync finished.",
+    "Compare with a page that works. The difference is usually a name, a path or a missing publish."
+   ],
+   "tip": "Ask again with the exact error text, for example \"block shows as plain table\" or \"401 from Admin API\", and I will give specific steps.",
+   "guides": [
+    {
+     "title": "Go-live checklist",
+     "path": "/go-live-checklist"
+    },
+    {
+     "title": "Setup guide (Troubleshooting)",
+     "path": "/setup"
+    }
+   ],
+   "docs": [
+    {
+     "title": "FAQ",
+     "url": "https://www.aem.live/docs/faq"
+    }
+   ]
+  }
+ ]
+}
